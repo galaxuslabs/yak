@@ -104,6 +104,11 @@ test(
     await expect(page.getByTestId("guarded-fall-through")).toHaveCSS("padding-left", "6px");
     await expect(page.getByTestId("guarded-nothing")).toHaveCSS("padding-left", "0px");
 
+    // a CSS value that returns `$width` inside the guard block, and one that
+    // goes on after the block
+    await expect(page.getByTestId("guarded-width-set")).toHaveCSS("width", "64px");
+    await expect(page.getByTestId("guarded-width-missing")).toHaveCSS("width", "40px");
+
     // `(cond && css) || css` applies the styles of the side that `||` returns
     await expect(page.getByTestId("bordered-primary")).toHaveCSS("border-left-width", "3px");
     await expect(page.getByTestId("bordered-default")).toHaveCSS("border-left-width", "1px");
