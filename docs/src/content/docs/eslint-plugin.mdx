@@ -64,6 +64,7 @@ const myDiv = styled.div`
   "rules": {
     "@yak/css-nesting-operator": "error",
     "@yak/enforce-semicolon": "error",
+    "@yak/no-next-yak-import": "error",
     "@yak/style-conditions": "warn",
     "@yak/styled-function-fast-path": "error",
     "@yak/styled-function-returns": "error"
@@ -139,11 +140,27 @@ styled.div`
 `
 ```
 
+### no-next-yak-import
+
+Reports imports from `next-yak`, the old name of `@yak/react`.
+
+`@yak/swc` only compiles imports from the new package names. A file that still imports from `next-yak` builds without errors, but its styles are missing. The fix replaces `next-yak` with `@yak/react` and keeps the subpath:
+
+```tsx title="example.tsx"
+import { styled } from "next-yak"; // [!code --]
+import { styled } from "@yak/react"; // [!code ++]
+
+import { withYak } from "next-yak/withYak"; // [!code --]
+import { withYak } from "@yak/react/withYak"; // [!code ++]
+```
+
+The rule also reports `export ... from`, `import()`, `require()` and `declare module "next-yak"`. A subpath that `@yak/react` does not export gets reported without a fix.
+
 ### style-conditions
 
 Warns if runtime performance could be improved by using css literals.
 
-The rule checks arrow functions used as CSS declaration values, where yak creates runtime CSS variables. Arrow functions outside declarations are runtime class expressions and may return local css mixins, or imported ones wrapped in a `css` literal.
+The rule checks arrow functions used as CSS declaration values, where yak creates runtime CSS variables. Arrow functions outside declarations are runtime class expressions and may return local css mixins, or imported ones wrapped in a `css` literal. An arrow function that returns an imported mixin without a `css` literal around it fails the build, see [styled-function-returns](#styled-function-returns).
 
 Example:
 
@@ -297,9 +314,9 @@ A function that needs another statement can turn the rule off with `// eslint-di
 
 ### styled-function-returns
 
-Reports a function that stands on its own in a `styled` or `css` literal and returns a value without styles, like a string or a call.
+Reports a function in a `styled` or `css` literal that returns a value without styles, like a string or a call like `size($big)`.
 
-A function in a `styled` or `css` literal either sets a CSS value, when it stands after a property, or adds class names, when it stands on its own. At the second place a string drops the styles without any sign. Wrap the CSS in a `css` literal. A number, `true`, a calculation, an object or an array adds no styles either.
+A function in a `styled` or `css` literal either sets a CSS value, when it stands after a property, or works as a mixin and adds styles, when it stands on its own. Wrap the CSS in a `css` literal. Without it, the component gets no styles from this function.
 
 Example:
 
@@ -310,21 +327,18 @@ styled.button<{ $active: boolean }>`
 `;
 ```
 
-A returned call adds no styles either: yak only reads a `css` literal that the function itself holds, so one that a helper returns arrives empty. A call that only checks something, like `assertNever`, needs no `return` in front of it:
+A function can return a mixin from the same file as is. A mixin imported from another file needs a `css` literal around it, or the build fails:
 
 ```tsx title="example.tsx"
-styled.div<{ $size: "s" | "m" }>`
-  ${({ $size }) => {
-    switch ($size) {
-      case "s":
-        return css`padding: 2px;`;
-      default:
-        return assertNever($size); // [!code --]
-        assertNever($size); // [!code ++]
-    }
-  }}
+import { outlined } from "./mixins";
+
+styled.button<{ $active: boolean }>`
+  ${({ $active }) => $active && outlined} // [!code --]
+  ${({ $active }) => $active && css`${outlined}`} // [!code ++]
 `;
 ```
+
+An `atoms()` value imported from another file does not work in a `css` literal either. See [Troubleshooting](/docs/troubleshooting#an-atoms-value-from-another-file).
 
 ## Next steps
 

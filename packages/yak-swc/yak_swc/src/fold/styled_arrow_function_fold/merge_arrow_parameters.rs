@@ -37,6 +37,12 @@ pub(super) struct FoldParams {
 }
 
 impl FoldParams {
+  /// The props the function reads, in order of their first read, with their
+  /// parameter
+  pub(super) fn read(&self) -> &[(Atom, Ident)] {
+    &self.read
+  }
+
   /// The parameter that stands for a prop. Every runtime expression which
   /// reads the prop shares it, however it spells the read: `({ $on })`,
   /// `({ $on: on })` or `(p) => p.$on`
@@ -52,7 +58,7 @@ impl FoldParams {
   ///   ${(p) => p.$on && $size > 2 && css`margin: 8px;`}
   /// `
   /// // after the hygiene pass
-  /// __yak.__yak_button("yB", 0, ({ $size: $size1, $on }) =>
+  /// __yak.__yak_button(0, ({ $size: $size1, $on }) =>
   ///   "yB" + ($size1 > 2 ? " yB1" : "") + ($on && $size > 2 ? " yB2" : ""))
   /// ```
   ///

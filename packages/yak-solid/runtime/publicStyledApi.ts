@@ -51,43 +51,65 @@ export interface YakComponent<T> extends AnyComponent<T> {
  * Extends StyledLiteral with the ability to specify default attributes.
  */
 export interface LiteralWithAttrs<T extends object> extends StyledLiteral<T> {
-  attrs: <
-    TAttrsIn extends object = {},
-    TAttrsOut extends AttrsMerged<T, TAttrsIn> = AttrsMerged<T, TAttrsIn>,
-  >(
+  attrs: <TAttrsIn extends object = {}, TAttrsOut extends object = {}>(
     attrs: Attrs<T, TAttrsIn, TAttrsOut>,
-  ) => StyledLiteral<Substitute<T, TAttrsIn>>;
+  ) => StyledLiteral<
+    Substitute<T, TAttrsIn>,
+    Substitute<Substitute<T, TAttrsIn>, TAttrsOut>,
+    keyof TAttrsOut
+  >;
 }
 
 /**
  * Template literal function for defining CSS styles with interpolation support.
  * Accepts CSS template strings and interpolated values with proper typing.
  */
-export interface StyledLiteral<T> {
+export interface StyledLiteral<T, TInterpolationProps = T, TAttrsKeys extends PropertyKey = never> {
   <TCSSProps>(
     styles: TemplateStringsArray,
     ...values: Array<
       CSSInterpolation<
-        T &
+        TInterpolationProps &
           // Prevent TypeScript from inferring types from template literal usage
           // This ensures proper typing and enables destructuring hints
           NoInfer<TCSSProps> & { theme: Accessor<YakTheme> }
       >
     >
-  ): YakComponent<TCSSProps & T>;
+  ): YakComponent<MakeOptional<TCSSProps, TAttrsKeys> & MakeOptional<T, TAttrsKeys>>;
 }
+
+/**
+ * Makes the props that `attrs` sets optional. If they already are, it returns
+ * `TProps` itself for shorter types in editors
+ *
+ * `TProps extends object` handles each member of a union on its own, so a prop
+ * that only one member has is not lost
+ */
+type MakeOptional<TProps, TKeys extends PropertyKey> = [TKeys] extends [never]
+  ? TProps
+  : TProps extends object
+    ? {} extends Pick<TProps, TKeys & keyof TProps>
+      ? TProps
+      : FastOmit<TProps, TKeys> & Partial<Pick<TProps, TKeys & keyof TProps>>
+    : TProps;
 
 /**
  * Function variant of attrs that receives current props and returns additional props.
  * Allows for dynamic prop generation based on component state.
  */
-export interface AttrsFunction<
-  TBaseProps,
-  TIn extends object = {},
-  TOut extends AttrsMerged<TBaseProps, TIn> = AttrsMerged<TBaseProps, TIn>,
-> {
-  (p: Substitute<TBaseProps & { theme: Accessor<YakTheme> }, TIn>): Partial<TOut>;
+export interface AttrsFunction<TBaseProps, TIn extends object = {}, TOut extends object = {}> {
+  (
+    p: Substitute<TBaseProps & { theme: Accessor<YakTheme> }, TIn>,
+  ): AttrsResult<TBaseProps, TIn, TOut>;
 }
+
+/**
+ * A bare `TOut` would also infer the attrs function itself, and
+ * `Partial<TOut>` would drop `undefined` from the inferred props
+ */
+type AttrsResult<TBaseProps, TIn extends object, TOut extends object> = Partial<
+  AttrsMerged<TBaseProps, NoInfer<TIn>>
+> & { [K in keyof TOut]: TOut[K] };
 
 /**
  * Merges provided props with initial props, making specified props optional.
@@ -110,17 +132,21 @@ export type MappedHtmlTags = {
  * The attrs function allows adding additional props to a styled component.
  * Props can be specified as an object or as a function that receives current props.
  */
-export type Attrs<
-  TBaseProps,
-  TIn extends object = {},
-  TOut extends AttrsMerged<TBaseProps, TIn> = AttrsMerged<TBaseProps, TIn>,
-> = Partial<TOut> | AttrsFunction<TBaseProps, TIn, TOut>;
+export type Attrs<TBaseProps, TIn extends object = {}, TOut extends object = {}> =
+  | AttrsResult<TBaseProps, TIn, TOut>
+  | AttrsFunction<TBaseProps, TIn, TOut>;
 
 /**
  * Utility type to merge two object types, with properties from B taking precedence.
  * If a property exists in both A and B, the property from B is used.
  */
-export type Substitute<A extends object, B extends object> = FastOmit<A, keyof B> & B;
+export type Substitute<A extends object, B extends object> = OmitIfAny<A, keyof B> & B;
+
+/**
+ * Returns `T` itself if there is nothing to omit, for faster type checks and
+ * shorter types in editors
+ */
+type OmitIfAny<T extends object, U extends PropertyKey> = [U] extends [never] ? T : FastOmit<T, U>;
 
 /**
  * Union type of all valid HTML element tag names.
