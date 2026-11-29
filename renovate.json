@@ -21,11 +21,6 @@
       "groupName": "dev dependencies"
     },
     {
-      "description": "We don't support the release version 2 yet",
-      "matchPackageNames": ["@solidjs/babel-plugin", "@solidjs/vite-plugin"],
-      "enabled": false
-    },
-    {
       "description": "@monaco-editor/react does not resolve 0.55 and later",
       "matchPackageNames": ["monaco-editor"],
       "enabled": false

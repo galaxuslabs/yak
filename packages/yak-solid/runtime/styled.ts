@@ -9,9 +9,9 @@
 // attrs, class and style.
 //
 // both hand the target a RenderMeta and a props view. on the server
-// serializeElement (the writer) prints a tag, on the client bindElement
-// spreads onto a cloned template, a component target gets targetProps
-// (a copy or a proxy).
+// serializeElement (the writer) prints a tag, or ssrElement for a select or
+// option. on the client bindElement spreads onto a cloned template, a
+// component target gets targetProps (a copy or a proxy).
 //
 // the one rule every path keeps: a prop getter may render a child and take
 // hydration keys of its own, so the element takes its key first and reads
@@ -57,6 +57,7 @@ import {
   spread,
   ssr,
   ssrClassName,
+  ssrElement,
   ssrHydrationKey,
   ssrStyle,
   SVGElements,
@@ -175,6 +176,14 @@ const SSR_NODE = Symbol.for("solid.ssrNode");
  * although ssr() sets it at runtime
  */
 type ServerNode = { t: string; $?: symbol };
+
+/**
+ * the tags the server writer leaves to solid's ssrElement. html has no value
+ * attribute on a select, so solid marks the matching option instead:
+ *   <Select value="b"><Option value="b" /></Select> -> <select><option value="b" selected>
+ * the option finds the value through the select's owner, which only solid creates
+ */
+const SELECT_ELEMENTS = /^(?:select|option)$/;
 
 const styledFactory: StyledFn = (Component) =>
   Object.assign(yakStyled(Component), {
@@ -440,8 +449,10 @@ const createStaticComponent = (
     processor(props, classes);
     return classes.value || undefined;
   };
+  // an option's text can match the select's value, so on the server every
+  // option goes to ssrElement (see `SELECT_ELEMENTS`)
   const renderChildrenOnly =
-    tag && !VOID_ELEMENTS.test(tag)
+    tag && !VOID_ELEMENTS.test(tag) && !(isServer && tag === "option")
       ? createChildrenOnlyRenderer(tag, staticClass, attrString)
       : undefined;
   const meta: RenderMeta = {
@@ -664,6 +675,18 @@ const createTargetRenderer = (
     return (props, meta) => createComponent(target, targetProps(props, meta));
   }
   if (isServer) {
+    if (SELECT_ELEMENTS.test(target)) {
+      // a thunk: ssrElement takes the hydration key before it reads the sources
+      return (props, meta) =>
+        ssrElement(
+          target,
+          () => targetSources(props, meta),
+          undefined,
+          true,
+          undefined,
+          attrString || undefined,
+        ) as unknown as JSX.Element;
+    }
     const head = `<${target}${attrString}`;
     const closing = VOID_ELEMENTS.test(target) ? undefined : `</${target}>`;
     return (props, meta) => serializeElement(target, head, closing, props, meta);
@@ -672,7 +695,8 @@ const createTargetRenderer = (
 };
 
 /**
- * the server writer: writes the html string by hand instead of using ssrElement.
+ * the server writer for every tag but select and option: writes the html
+ * string by hand instead of using ssrElement.
  * ssrElement needs a filtered props object with getters to keep the
  * read order, that costs more than writing directly
  */
