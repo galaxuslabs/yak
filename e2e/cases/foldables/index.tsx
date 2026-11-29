@@ -211,6 +211,18 @@ const Framed = styled.p<{ $on?: boolean; $variant?: "s" | "m" | "l" }>`
     `}
 `;
 
+// the css call on the left side of `||` is truthy, so its styles apply instead of the right side
+const Bordered = styled.p<{ $variant?: "primary" }>`
+  ${({ $variant }) =>
+    ($variant === "primary" &&
+      css`
+        border-left: 3px solid rgb(255, 0, 0);
+      `) ||
+    css`
+      border-left: 1px solid rgb(0, 0, 255);
+    `}
+`;
+
 export default function App() {
   const [active, setActive] = useState(false);
   const spreadProps = { $active: true };
@@ -305,6 +317,13 @@ export default function App() {
       <Framed data-testid="framed-off" $variant="l">
         framed off
       </Framed>
+      <Bordered data-testid="bordered-primary" $variant="primary">
+        bordered primary
+      </Bordered>
+      <Bordered data-testid="bordered-default">bordered default</Bordered>
+      <Bordered data-testid="bordered-runtime" {...{ $variant: "primary" as const }}>
+        bordered runtime
+      </Bordered>
       {/* entity spelling decodes to "Food & Drink" - must match like the runtime twin below */}
       <Category data-testid="entity" $label="Food &amp; Drink">
         Food &amp; Drink
