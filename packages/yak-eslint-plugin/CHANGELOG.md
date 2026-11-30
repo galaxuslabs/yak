@@ -1,5 +1,17 @@
 # @yak/eslint-plugin
 
+## 2.2.0
+
+### Minor Changes
+
+- Adds the rule `@yak/no-next-yak-import`, an error in the recommended config: it reports an import from the old package name like `import { styled } from "next-yak";` and `--fix` changes it to `import { styled } from "@yak/react";` ([#816](https://github.com/galaxuslabs/yak/pull/816))
+
+### Patch Changes
+
+- `@yak/styled-function-fast-path` no longer reports a dynamic value like ``styled.div<{ $on?: boolean; $big?: boolean; $width?: number }>`width: ${({ $on, $big, $width }) => { if ($on) { if ($big) return $width; } if ($big) return 4; return 2; }}px;` `` whose `if` can end without `return` ([#823](https://github.com/galaxuslabs/yak/pull/823))
+
+- Fixes a bug where `styled-function-returns` showed `assertNever($size);` as the fix for any returned call, its message now names your call and shows both fixes: a css constant for styles, or calling it without returning its result ([#817](https://github.com/galaxuslabs/yak/pull/817))
+
 ## 2.1.1
 
 ### Patch Changes
