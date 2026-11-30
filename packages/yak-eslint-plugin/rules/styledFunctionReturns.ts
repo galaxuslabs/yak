@@ -9,6 +9,9 @@ const expected =
 const callWhy =
   "That's why a function here can't return a call. If the call builds styles, make them a css constant and";
 
+/** The conditions that bind weaker than `&&`, like `$a || $b` or `$a ? $b : $c` */
+const NEEDS_PARENS = /^(?:Logical|Conditional|Assignment|Sequence)Expression$/;
+
 const callDocs = "See https://yak.style/docs/troubleshooting#a-call-returned-from-a-function";
 
 /**
@@ -85,8 +88,9 @@ export const styledFunctionReturns = createRule("styled-function-returns", {
       arrow: ESTree.ArrowFunctionExpression,
       name: string,
     ) => {
-      // `getFocusRing` -> `focusRing`, any other name -> `styles`
-      const getter = /^get([A-Z])(\w*)$/.exec(name);
+      // `getFocusRing` -> `focusRing`, any other name -> `styles`. A name like
+      // `getDefault` would become a keyword
+      const getter = /^get(?!(?:Class|Default|Delete|New)$)([A-Z])(\w*)$/.exec(name);
       const constant = getter ? `${getter[1].toLowerCase()}${getter[2]}` : "styles";
       const body = arrow.body;
       if (body.type === "LogicalExpression" && body.operator === "&&" && body.right === node) {
@@ -96,7 +100,8 @@ export const styledFunctionReturns = createRule("styled-function-returns", {
         if (condition !== undefined && call !== undefined && !params.includes(undefined)) {
           return {
             name,
-            constant: `${condition} && ${constant}`,
+            // the text of `$a || $b` in `($a || $b) && call()` has no parens
+            constant: `${NEEDS_PARENS.test(body.left.type) ? `(${condition})` : condition} && ${constant}`,
             example: `(${params.join(", ")}) => { if (${condition}) ${call}; }`,
           };
         }
