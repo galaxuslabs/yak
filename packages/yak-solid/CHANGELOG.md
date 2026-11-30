@@ -1,5 +1,24 @@
 # @yak/solid
 
+## 0.7.0
+
+### Minor Changes
+
+- `@yak/solid` now needs `solid-js` and `@solidjs/web` 2.0.0 or newer and `@solidjs/vite-plugin` 3.0.0 or newer, upgrade from the release candidates with `npm i solid-js@2 @solidjs/web@2` and `npm i -D @solidjs/vite-plugin@3` ([#770](https://github.com/galaxuslabs/yak/pull/770))
+
+### Patch Changes
+
+- Fixes a bug where a component lost the styles on the left side of `||`: ``const Button = styled.button<{ $primary?: boolean }>`${({ $primary }) => ($primary && css`color: red;`) || css`color: blue;`}` `` now sets `color: red` for `<Button $primary />` ([#836](https://github.com/galaxuslabs/yak/pull/836))
+
+- Fixes a bug where a style function that changes a prop rendered wrong styles, changed the variable passed to the prop or broke the build: ``const Box = styled.div<{ $n: number }>`left: ${({ $n }) => $n++}px; top: ${({ $n }) => $n}px;` `` now sets `left` and `top` to `3px` for `$n={3}` ([#831](https://github.com/galaxuslabs/yak/pull/831))
+
+- Fixes a bug where styled components rendered nothing on the server with Solid 2.0, and a styled `<select value="b">` did not mark the matching `<option>` as `selected` ([#770](https://github.com/galaxuslabs/yak/pull/770))
+
+  Fixes a bug where the server output of a styled element differed from Solid's: a router link had no `aria-current`, `<Input defaultValue="a" />` printed no `value`, and lowercase handlers like `onclick="..."` were dropped
+
+- Updated dependencies:
+  - @yak/swc@10.2.2
+
 ## 0.6.1
 
 ### Patch Changes

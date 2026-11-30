@@ -1,5 +1,19 @@
 # @yak/react
 
+## 10.2.2
+
+### Patch Changes
+
+- A dynamic value whose `if` can end without `return` now renders faster, like ``const Sidebar = styled.aside<{ $open?: boolean; $pinned?: boolean; $width?: number; $railWidth?: number }>`width: ${({ $open, $pinned, $width, $railWidth }) => { if ($open) { if ($pinned) return $width; if ($width) return 240; } if ($pinned) return $railWidth; return 0; }}px;` `` ([#823](https://github.com/galaxuslabs/yak/pull/823))
+
+- Fixes a bug where a dynamic value without a unit, like ``const Box = styled.div<{ $bg?: string }>`background: ${({ $bg }) => $bg};` ``, threw no error in development for a missing `$bg` and took the background of an outer `Box` in production ([#825](https://github.com/galaxuslabs/yak/pull/825))
+
+- Fixes a bug where a component lost the styles on the left side of `||`: ``const Button = styled.button<{ $primary?: boolean }>`${({ $primary }) => ($primary && css`color: red;`) || css`color: blue;`}` `` now sets `color: red` for `<Button $primary />` ([#836](https://github.com/galaxuslabs/yak/pull/836))
+
+- Fixes a bug where a style function that changes a prop rendered wrong styles, changed the variable passed to the prop or broke the build: ``const Box = styled.div<{ $n: number }>`left: ${({ $n }) => $n++}px; top: ${({ $n }) => $n}px;` `` now sets `left` and `top` to `3px` for `$n={3}` ([#831](https://github.com/galaxuslabs/yak/pull/831))
+- Updated dependencies:
+  - @yak/swc@10.2.2
+
 ## 10.2.1
 
 ### Patch Changes
