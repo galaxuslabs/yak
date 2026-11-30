@@ -1,6 +1,6 @@
-# Contributing to next-yak
+# Contributing to yak
 
-Thank you for your interest in contributing to next-yak! This document provides guidelines and instructions for contributing to the project.
+Thank you for your interest in contributing to yak! This document provides guidelines and instructions for contributing to the project.
 
 ## Table of contents
 
@@ -42,7 +42,7 @@ Clone the repository
 
 ```bash
 git clone https://github.com/galaxuslabs/yak.git
-cd next-yak
+cd yak
 ```
 
 Install dependencies

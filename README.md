@@ -74,7 +74,7 @@ export default function HomePage() {
 }
 ```
 
-Try it in the [StackBlitz demo](https://stackblitz.com/edit/stackblitz-starters-dfykqy?file=app%2Fpage.tsx) or fork the [StackBlitz starter](https://stackblitz.com/fork/next-yak-starter?file=app%2Fpage.tsx).
+Try it in the [playground](https://yak.style/playground).
 
 ### Vite
 
@@ -368,7 +368,7 @@ Thanks for merging our PRs and fixes in Next.js, webpack, PostCSS, and more ‚ù§Ô
 - https://github.com/solidjs/solid/issues/3090 (register factory-created components with solid-refresh)
 - https://github.com/solidjs/solid/issues/3099 (fail the compile on parser-restructured templates)
 
-[![next-yak-yak-shaving](https://github.com/user-attachments/assets/720ffc22-d61a-45de-a689-5536160ef079)](https://en.wiktionary.org/wiki/yak_shaving)
+[![yak shaving](https://github.com/user-attachments/assets/720ffc22-d61a-45de-a689-5536160ef079)](https://en.wiktionary.org/wiki/yak_shaving)
 
 </details>
 
