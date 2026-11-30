@@ -1,0 +1,72 @@
+{
+  "name": "yak",
+  "version": "0.1.0",
+  "description": "Command line tool for yak: check a file with the yak lint rules and print the JSX and CSS that yak compiles it to.",
+  "keywords": [
+    "cli",
+    "css-in-js",
+    "styled-components",
+    "yak",
+    "zero-runtime"
+  ],
+  "homepage": "https://yak.style/docs/cli",
+  "bugs": {
+    "url": "https://github.com/galaxuslabs/yak/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Jan Nicklas"
+  },
+  "maintainers": [
+    {
+      "name": "Luca Schneider"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/galaxuslabs/yak.git",
+    "directory": "packages/cli"
+  },
+  "bin": {
+    "yak": "./dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "type": "module",
+  "exports": {
+    "./display": {
+      "types": "./dist/display.d.ts",
+      "default": "./dist/display.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "prepublishOnly": "node ../../scripts/check-pnpm.js && pnpm build && pnpm test",
+    "build": "tsdown",
+    "pretest": "pnpm build",
+    "test": "vitest run",
+    "test:types": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@yak/eslint-plugin": "workspace:^",
+    "oxc-resolver": "catalog:core",
+    "oxlint": "catalog:dev",
+    "prettier": "catalog:dev"
+  },
+  "devDependencies": {
+    "@swc/core": "catalog:core",
+    "@types/node": "catalog:dev",
+    "@yak/react": "workspace:*",
+    "react": "catalog:dev",
+    "tsdown": "catalog:dev",
+    "typescript": "catalog:dev",
+    "vitest": "catalog:dev"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=23.6.0"
+  }
+}
