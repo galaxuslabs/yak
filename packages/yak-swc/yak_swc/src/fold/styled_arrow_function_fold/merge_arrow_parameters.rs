@@ -7,7 +7,8 @@ use swc_core::{
   ecma::ast::{
     AssignPatProp, BinaryOp, BindingIdent, Callee, EsReserved, Expr, Id, Ident, IdentName,
     KeyValuePatProp, KeyValueProp, Lit, MemberExpr, MemberProp, NewExpr, Number, ObjectPat,
-    ObjectPatProp, OptCall, Pat, Prop, PropName, TaggedTpl, UnaryExpr, UnaryOp,
+    ObjectPatProp, OptCall, Pat, Prop, PropName, SimpleAssignTarget, TaggedTpl, UnaryExpr, UnaryOp,
+    UpdateExpr,
   },
   ecma::visit::{VisitMut, VisitMutWith},
 };
@@ -113,6 +114,12 @@ impl FoldParams {
     *self
       .ctxt
       .get_or_insert_with(|| SyntaxContext::empty().apply_mark(Mark::new()))
+  }
+
+  /// Returns true for a parameter that `substitute` wrote
+  pub(super) fn is_param(&self, ident: &Ident) -> bool {
+    // a parameter like `__yak_class` has a syntax context of its own
+    self.ctxt == Some(ident.ctxt) || self.read.iter().any(|(_, param)| param == ident)
   }
 
   /// The second parameter, reserved for the style object the folded function
@@ -244,6 +251,22 @@ impl SubstituteReads<'_> {
   fn is_unsafe_callee(&self, expr: &Expr) -> bool {
     self.is_props_member(expr) || self.is_const_read(expr)
   }
+
+  /// Fails the fold for a write to a prop, e.g. `$on++`, `p.$on--`,
+  /// `delete p.$on`, `($on) = 1` or `[p.$on] = [1]`
+  ///
+  /// The component keeps its unfolded output:
+  /// `({ $n }) => $n++ > 0 && css("yB1")` stays as it is. The folded
+  /// function can not replace the prop in a write:
+  /// - The runtime expressions share `$n`, so the next one would read the new
+  ///   value, where the source reads the prop again
+  /// - For `({ $n = 1 })` the write would go to `($n === void 0 ? 1 : $n)`
+  /// - The styled JSX fold turns `$n++` into `count++` for `<Box $n={count} />`
+  ///   and into `1++` for `<Box $n={1} />`
+  fn fail_for_write(&mut self, target: &Expr) {
+    self.failed |= self.is_props_member(target)
+      || matches!(unwrap_type_casts(target), Expr::Ident(ident) if self.params.locals.contains_key(&ident.to_id()));
+  }
 }
 
 impl VisitMut for SubstituteReads<'_> {
@@ -357,9 +380,38 @@ impl VisitMut for SubstituteReads<'_> {
     prop.visit_mut_children_with(self);
   }
 
+  /// `$on++` and `--p.$on`, see `fail_for_write`
+  fn visit_mut_update_expr(&mut self, update: &mut UpdateExpr) {
+    self.fail_for_write(&update.arg);
+    update.visit_mut_children_with(self);
+  }
+
+  /// `delete p.$on`, see `fail_for_write`
+  fn visit_mut_unary_expr(&mut self, unary: &mut UnaryExpr) {
+    if unary.op == UnaryOp::Delete {
+      self.fail_for_write(&unary.arg);
+    }
+    unary.visit_mut_children_with(self);
+  }
+
+  /// `($on) = 1` and `(p.$on) += 1`: a target in parens or a type cast is an
+  /// expression, see `fail_for_write`
+  fn visit_mut_simple_assign_target(&mut self, target: &mut SimpleAssignTarget) {
+    self.fail_for_write(&Box::<Expr>::from(target.clone()));
+    target.visit_mut_children_with(self);
+  }
+
+  /// `[p.$on] = [1]` and `for (p.$on of list)`, see `fail_for_write`
+  fn visit_mut_pat(&mut self, pat: &mut Pat) {
+    if let Pat::Expr(target) = pat {
+      self.fail_for_write(target);
+    }
+    pat.visit_mut_children_with(self);
+  }
+
   /// A props or const binding left after the expression rewrite sits
-  /// somewhere the rewrite cannot reach, e.g. the target of `p.$on = 1` or
-  /// `$on++`
+  /// somewhere the rewrite cannot reach, e.g. the name in the pattern of
+  /// `[$on] = [1]` or the `p` of `calc(p)`
   fn visit_mut_ident(&mut self, ident: &mut Ident) {
     let id = ident.to_id();
     if self.params.locals.contains_key(&id)
