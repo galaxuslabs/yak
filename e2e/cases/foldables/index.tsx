@@ -173,6 +173,20 @@ const Guarded = styled.p<{ $size: "s" | "l"; $n: number }>`
   }}
 `;
 
+// A smoke test of the folded path: the `return $width` in the guard block gets
+// a wrapper, because the compiler can't prove that `$width` is never
+// `undefined`. The test can't render a missing `$width` at that `return`,
+// because a development build throws for it, so the guard checks it first
+const GuardedWidth = styled.div<{ $wide?: boolean; $width?: number }>`
+  width: ${({ $wide, $width }) => {
+    if ($wide) {
+      if ($width !== undefined) return $width;
+    }
+    if ($wide) return 40;
+    return 20;
+  }}px;
+`;
+
 // a switch picks one of three classes, and usages fold with literal, state
 // and call values
 const Picked = styled.p<{ $variant?: "s" | "m" | "l" }>`
@@ -208,6 +222,18 @@ const Framed = styled.p<{ $on?: boolean; $variant?: "s" | "m" | "l" }>`
         css`
           padding-top: 4px;
         `}
+    `}
+`;
+
+// the css call on the left side of `||` is truthy, so its styles apply instead of the right side
+const Bordered = styled.p<{ $variant?: "primary" }>`
+  ${({ $variant }) =>
+    ($variant === "primary" &&
+      css`
+        border-left: 3px solid rgb(255, 0, 0);
+      `) ||
+    css`
+      border-left: 1px solid rgb(0, 0, 255);
     `}
 `;
 
@@ -286,6 +312,12 @@ export default function App() {
       <Guarded data-testid="guarded-nothing" $size="l" $n={0}>
         guarded nothing
       </Guarded>
+      <GuardedWidth data-testid="guarded-width-set" $wide $width={64}>
+        guarded width set
+      </GuardedWidth>
+      <GuardedWidth data-testid="guarded-width-missing" $wide>
+        guarded width missing
+      </GuardedWidth>
       <Picked data-testid="picked-default">picked default</Picked>
       <Picked data-testid="picked-literal" $variant="m">
         picked literal
@@ -305,6 +337,13 @@ export default function App() {
       <Framed data-testid="framed-off" $variant="l">
         framed off
       </Framed>
+      <Bordered data-testid="bordered-primary" $variant="primary">
+        bordered primary
+      </Bordered>
+      <Bordered data-testid="bordered-default">bordered default</Bordered>
+      <Bordered data-testid="bordered-runtime" {...{ $variant: "primary" as const }}>
+        bordered runtime
+      </Bordered>
       {/* entity spelling decodes to "Food & Drink" - must match like the runtime twin below */}
       <Category data-testid="entity" $label="Food &amp; Drink">
         Food &amp; Drink
