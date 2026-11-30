@@ -175,8 +175,7 @@ export type FastOmit<T extends object, U extends string | number | symbol> = {
  * out. A Set would need a split and a join on every render for the same string.
  */
 export type ClassCollector = {
-  /** generated is false for an author string such as an atom; the server writer escapes those */
-  add(name: string, generated?: boolean): void;
+  add(name: string): void;
   has(name: string): boolean;
   delete(name: string): void;
 };
