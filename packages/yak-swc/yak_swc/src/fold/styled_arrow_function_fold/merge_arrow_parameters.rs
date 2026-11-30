@@ -116,6 +116,12 @@ impl FoldParams {
       .get_or_insert_with(|| SyntaxContext::empty().apply_mark(Mark::new()))
   }
 
+  /// Returns true for a parameter that `substitute` wrote
+  pub(super) fn is_param(&self, ident: &Ident) -> bool {
+    // a parameter like `__yak_class` has a syntax context of its own
+    self.ctxt == Some(ident.ctxt) || self.read.iter().any(|(_, param)| param == ident)
+  }
+
   /// The second parameter, reserved for the style object the folded function
   /// writes CSS variables into
   pub(super) fn style_param(&mut self) -> Ident {
