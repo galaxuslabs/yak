@@ -8,10 +8,9 @@
 // so no memo and no theme read. dynamic: one memo per element resolves
 // attrs, class and style.
 //
-// both hand the target a RenderMeta and a props view. on the server
-// serializeElement (the writer) prints a tag, on the client bindElement
-// spreads onto a cloned template, a component target gets targetProps
-// (a copy or a proxy).
+// both hand the target a RenderMeta and a props view. on the server solid's
+// ssrElement prints a tag, on the client bindElement spreads onto a cloned
+// template, a component target gets targetProps (a copy or a proxy).
 //
 // the one rule every path keeps: a prop getter may render a child and take
 // hydration keys of its own, so the element takes its key first and reads
@@ -57,10 +56,13 @@ import {
   spread,
   ssr,
   ssrClassName,
+  ssrElement,
   ssrHydrationKey,
   ssrStyle,
   SVGElements,
   template,
+  VoidElements,
+  RawTextElements,
   type JSX,
 } from "@solidjs/web";
 import { mergeClasses, normalizeClass } from "./internals/mergeClasses.js";
@@ -89,8 +91,6 @@ type RuntimeAttrs = Props | RuntimeAttrsFn;
 
 type ComputedStyles = {
   class: string | undefined;
-  /** true when the class holds generated names only, nothing from the author or attrs; the writer prints it unescaped then */
-  generatedClass: boolean;
   style: StyleObject | undefined;
   attrs: Props | undefined;
 };
@@ -109,8 +109,6 @@ type StaticMeta = {
   compute: undefined;
   classOf: (props: Props) => string | undefined;
   attrsAddKeys: false;
-  /** the static class when every name in it is generated, so the writer prints it unescaped; undefined when an atom put author text in it */
-  unescapedClass: string | undefined;
 };
 
 /**
@@ -129,7 +127,6 @@ type DynamicMeta = {
    * nothing about later runs
    */
   attrsAddKeys: boolean;
-  unescapedClass: undefined;
 };
 
 /** what a styled component built on another yak component inherits from it */
@@ -155,10 +152,6 @@ export type StyledInternal = <
   Substitute<Substitute<T, TAttrsIn>, TAttrsOut>,
   keyof TAttrsOut
 >;
-
-/** solid's server regex (not exported); its VoidElements set lacks keygen and menuitem */
-const VOID_ELEMENTS =
-  /^(?:area|base|br|col|embed|hr|img|input|keygen|link|menuitem|meta|param|source|track|wbr)$/i;
 
 const styledFactory: StyledFn = (Component) =>
   Object.assign(yakStyled(Component), {
@@ -202,7 +195,10 @@ const yakStyled: StyledInternal = (Component, attrs) => {
     // string and template; the component stays static. baked keys reach the
     // dom only through that string: skip drops them from the target
     const baked =
+      // solid reads a link's href from its props to set aria-current, so an
+      // `a` keeps its attrs as props: styled.a.attrs({ href: "/" })
       isTag &&
+      targetComponent !== "a" &&
       mergedAttrs &&
       typeof mergedAttrs !== "function" &&
       bakeable(targetComponent, mergedAttrs)
@@ -247,8 +243,8 @@ const yakStyled: StyledInternal = (Component, attrs) => {
 
 /**
  * object attrs bake when every entry is a plain attribute with a primitive
- * value. rejected keys are the union of what skip drops, what attribute()
- * treats specially, and what solid sets as a dom property (DOMWithState:
+ * value. rejected keys are the union of what skip drops, what solid's
+ * ssrElement treats specially, and what solid sets as a dom property (DOMWithState:
  * value, checked, ...), which a template would turn into a markup
  * attribute. enumerable value keys only, so the three walks (here,
  * bakeAttributes, skip) see the same keys; a getter blocks baking and runs
@@ -263,7 +259,7 @@ const bakeable = (tag: string, attrs: Props): boolean => {
     return (
       (type === "string" || type === "number" || type === "boolean" || descriptor.value == null) &&
       // the name goes into the template and the opening string unescaped; anything
-      // else (a computed key with markup in it) takes the writer, whose attribute() escapes names
+      // else (a computed key with markup in it) goes to ssrElement as a prop
       ATTRIBUTE_NAME.test(key) &&
       key.charCodeAt(0) !== 36 &&
       key !== "class" &&
@@ -280,7 +276,7 @@ const bakeable = (tag: string, attrs: Props): boolean => {
 
 /**
  * the attribute string of baked attrs, built once at definition. the value
- * rules follow attribute(), which prints one prop on the server; the escaping
+ * rules follow solid's ssrElement, which prints every other attribute; the escaping
  * is local because the client build's escape is an empty stub, and the names
  * passed the ATTRIBUTE_NAME check. `<` stays unescaped, harmless in a quoted value
  */
@@ -369,7 +365,7 @@ const valueDescriptor = (value: unknown): PropertyDescriptor => ({
 
 /**
  * a getter is only defined for a read through its own object: solid's
- * compiled props getters (2.0.0-rc.10, `hoistProps`) reach their captured
+ * compiled props getters (`hoistProps`) reach their captured
  * values through `this`, so a descriptor moved to another object reads
  * nothing. re-homing keeps the laziness (nothing is read here) and reads
  * the source when the target is read; a data descriptor passes as it is
@@ -424,8 +420,11 @@ const createStaticComponent = (
     processor(props, classes);
     return classes.value || undefined;
   };
+  // on the server ssrElement renders the tags with rules of their own for
+  // content: script and style are not escaped, an option's text can match the
+  // select's value
   const renderChildrenOnly =
-    tag && !VOID_ELEMENTS.test(tag)
+    tag && !VoidElements.has(tag) && !(isServer && (RawTextElements.has(tag) || tag === "option"))
       ? createChildrenOnlyRenderer(tag, staticClass, attrString)
       : undefined;
   const meta: RenderMeta = {
@@ -433,7 +432,6 @@ const createStaticComponent = (
     compute: undefined,
     classOf,
     attrsAddKeys: false,
-    unescapedClass: collected.generated ? staticClass : undefined,
   };
   return (props) => {
     // no props or only children: no skip walk, no props copy, no spread.
@@ -460,18 +458,14 @@ const createChildrenOnlyRenderer = (
     const open = `${className ? ` class="${ssrClassName(className)}"` : ""}>`;
     const closing = `</${tag}>`;
     const parts = [head, open, closing];
-    // as in childContent: script and style content is not escaped
-    const raw = tag === "script" || tag === "style";
-    return (props, hasChildren): { t: string } => {
-      // key first: the child getter may render
-      const hk = ssrHydrationKey();
-      const children = hasChildren ? (raw ? props.children : escape(props.children)) : undefined;
-      // text joins in place; anything else goes through ssr() like a compiled
-      // template's hole, which handles async children and text separators
-      const text = plainContent(children);
-      if (text !== undefined) return { t: `${head}${hk}${open}${text}${closing}` };
-      return ssr(parts, hk, children);
-    };
+    // what solid's compiler emits for <div class="x">{children}</div>. key
+    // first: the child getter may render
+    return (props, hasChildren) =>
+      ssr(
+        parts,
+        ssrHydrationKey(),
+        hasChildren ? escape(props.children) : undefined,
+      ) as unknown as JSX.Element;
   }
   const create = createElementTemplate(tag, attrString, className);
   return (props, hasChildren) => {
@@ -527,7 +521,6 @@ const createDynamicComponent =
       classOf: undefined,
       // baked attrs sit in the template and cannot add keys, the copy path serves them
       attrsAddKeys: !!attrsFn && !baked,
-      unescapedClass: undefined,
     });
   };
 
@@ -556,7 +549,6 @@ const computeStyles = (
   );
   return {
     class: classes.value || undefined,
-    generatedClass: !authorClass && !attrsClass && classes.generated,
     style: style && hasKeys(style) ? style : undefined,
     attrs,
   };
@@ -648,119 +640,37 @@ const createTargetRenderer = (
     return (props, meta) => createComponent(target, targetProps(props, meta));
   }
   if (isServer) {
-    const head = `<${target}${attrString}`;
-    const closing = VOID_ELEMENTS.test(target) ? undefined : `</${target}>`;
-    return (props, meta) => serializeElement(target, head, closing, props, meta);
+    // styled.p`color: ${fn};` as <P title="a" class="b" $fn={fn} /> is
+    //   ssrElement("p", () => props, undefined, true, skip, () => ` class="y b" style="--y:red"`)
+    // solid prints title, skip drops class and $fn, and the last argument is
+    // the markup that yak adds to the opening tag
+    return (props, meta) => {
+      let computed: ComputedStyles | undefined;
+      return ssrElement(
+        target,
+        // a thunk: ssrElement takes the hydration key before it reads the props
+        () => {
+          computed = meta.compute?.();
+          return meta.attrsAddKeys && computed?.attrs ? [props, computed.attrs] : props;
+        },
+        undefined,
+        true,
+        meta.skip,
+        () => {
+          const className = computed ? computed.class : meta.classOf?.(props);
+          return (
+            attrString +
+            (className === undefined ? "" : ` class="${ssrClassName(className)}"`) +
+            (computed?.style
+              ? ` style="${ssrStyle(computed.style as Record<string, string>)}"`
+              : "")
+          );
+        },
+      ) as unknown as JSX.Element;
+    };
   }
   return createElementRenderer(target, attrString);
 };
-
-/**
- * the server writer: writes the html string by hand instead of using ssrElement.
- * ssrElement needs a filtered props object with getters to keep the
- * read order, that costs more than writing directly
- */
-const serializeElement = (
-  tag: string,
-  head: string,
-  closing: string | undefined,
-  props: Props,
-  meta: RenderMeta,
-): { t: string } => {
-  // key first: a prop getter may render a child and take keys
-  const hk = ssrHydrationKey();
-  // one memo read for class, style and attrs. branch on meta.compute, not
-  // on computed, so the static writer makes no call here
-  let computed: ComputedStyles | undefined;
-  let className: string | undefined;
-  if (meta.compute) {
-    computed = meta.compute();
-    className = computed.class;
-  } else {
-    className = meta.classOf(props);
-  }
-  const attrs = computed?.attrs;
-  const style = computed?.style;
-  const skip = meta.skip;
-  let result = head + hk;
-  let children: unknown;
-  // a textarea's value is its content, like solid's ssrElement writes it
-  const textarea = tag === "textarea";
-  // author keys first, an attrs value wins; then the keys only attrs has.
-  // two loops on purpose: one loop over both key sets is slower on the
-  // attrs path, it needs a push and a second `in` per key.
-  // only the first child prop is read, and none on a void tag: a child
-  // getter may render and take hydration keys
-  for (const key of Object.keys(props)) {
-    if (skip(key)) continue;
-    const source = attrs && key in attrs ? attrs : props;
-    if (!isChildKey(key, textarea)) result += attribute(key, source[key]);
-    else if (children === undefined && closing) children = childContent(tag, key, source[key]);
-  }
-  if (attrs) {
-    for (const key of Object.keys(attrs)) {
-      if (skip(key) || key in props) continue;
-      if (!isChildKey(key, textarea)) result += attribute(key, attrs[key]);
-      else if (children === undefined && closing) children = childContent(tag, key, attrs[key]);
-    }
-  }
-  // generated class names need no escaping, an author or attrs class does
-  if (className !== undefined) {
-    const generated = computed ? computed.generatedClass : className === meta.unescapedClass;
-    result += ` class="${generated ? className : ssrClassName(className)}"`;
-  }
-  if (style !== undefined) result += ` style="${ssrStyle(style as Record<string, string>)}"`;
-  // a void tag has no children: the finished string is the node, no ssr() call.
-  // the space keeps an unquoted hydration key from swallowing the slash
-  if (!closing) return { t: result + " />" };
-  // text and finished nodes join in place, as solid's own resolver does.
-  // functions, arrays and nodes with pending holes go to ssr(): async wrap,
-  // error boundary routing, and the separator marker between adjacent
-  // text items so the client can claim two text nodes
-  const text = plainContent(children);
-  if (text !== undefined) return { t: result + ">" + text + closing };
-  return ssr([result + ">", closing], children);
-};
-
-/** a prop that becomes the element's content: solid's child properties, and a textarea's value */
-const isChildKey = (key: string, textarea: boolean) =>
-  ChildProperties.has(key) || (textarea && (key === "value" || key === "defaultValue"));
-
-/**
- * the string a child resolves to without ssr(), else undefined. a server
- * node is { t: html, h?: pending async holes }; one with holes needs ssr()
- */
-const plainContent = (node: unknown): string | undefined => {
-  if (typeof node === "string") return node;
-  if (typeof node === "number") return String(node);
-  if (node == null || typeof node === "boolean") return "";
-  if (typeof node !== "object" || Array.isArray(node)) return undefined;
-  const server = node as { t?: unknown; h?: unknown[] };
-  if (server.h && server.h.length > 0) return undefined;
-  if (typeof server.t === "string") return server.t;
-  return undefined;
-};
-
-/**
- * one server attribute with its leading space, the value rules of solid's
- * ssrElement; bakeAttributes applies the same rules once at definition
- */
-const attribute = (prop: string, value: unknown): string => {
-  if (prop === "style") return ` style="${ssrStyle(value as string)}"`;
-  // class never reaches here, skip drops it; the branch stays, the static
-  // writer is slower without it (jit code placement)
-  if (prop === "class") return ` class="${ssrClassName(value as string)}"`;
-  // refs, event handlers and prop: bindings only exist on the client
-  if (value == undefined || prop === "ref" || prop.startsWith("on") || prop.startsWith("prop:")) {
-    return "";
-  }
-  if (typeof value === "boolean") return value ? ` ${escape(prop)}` : "";
-  return value === "" ? ` ${escape(prop)}` : ` ${escape(prop)}="${escape(value, true)}"`;
-};
-
-/** raw markup stays as is, every other child value is escaped */
-const childContent = (tag: string, prop: string, value: unknown): unknown =>
-  tag === "script" || tag === "style" || prop === "innerHTML" ? value : escape(value);
 
 /** the cached template for a fixed tag; svg and mathml tags parse inside their namespace root */
 const createElementTemplate = (tag: string, attrString: string, className?: string) => {
@@ -799,8 +709,8 @@ const bindElement = (el: Element, props: Props, meta: RenderMeta): Element => {
     // attrs or a reactive spread can add keys — children too — so the target
     // reads views. the sources as an array, like a compiled <tag {...a} {...b}>:
     // spread() reads a function source inline, no memo and no hydration id.
-    // that matters here: the server writer for a tag builds none of this, so
-    // an owner created only on the client would shift every later element's id
+    // that matters here: the server creates no owner for a tag, so one created
+    // only on the client would shift every later element's id
     spread(el, targetSources(props, meta), false);
   }
   // replay events once the element's bindings are ready

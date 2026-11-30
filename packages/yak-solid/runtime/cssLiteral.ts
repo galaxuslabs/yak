@@ -17,17 +17,10 @@ export const yakComponentSymbol = Symbol.for("@yak/solid:component");
  */
 export class Classes implements ClassCollector {
   value: string;
-  /**
-   * false once a name came from the author, such as an atom. compiler names
-   * are safe to print as they are; serializeElement in styled.ts escapes the
-   * class once this is false
-   */
-  generated = true;
   constructor(initial?: string) {
     this.value = initial || "";
   }
-  add(name: string, generated = true) {
-    if (!generated) this.generated = false;
+  add(name: string) {
     if (!this.value) {
       this.value = name;
     } else if (!this.has(name)) {

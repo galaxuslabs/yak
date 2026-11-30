@@ -33,8 +33,7 @@ export const atoms = <T>(
     staticClasses.length > 0
       ? [
           (_, classes) => {
-            // author strings, not compiler names: the server writer must escape them
-            staticClasses.forEach((cls) => classes.add(cls, false));
+            staticClasses.forEach((cls) => classes.add(cls));
           },
           ...dynamicFunctions,
         ]
