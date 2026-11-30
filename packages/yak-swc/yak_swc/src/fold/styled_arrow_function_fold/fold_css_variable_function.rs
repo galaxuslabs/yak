@@ -86,7 +86,7 @@ impl ClassNameFolder<'_> {
   pub(super) fn fold_style_value(&mut self, value: &Expr) -> Option<Box<Expr>> {
     match unwrap_type_casts(value) {
       Expr::Arrow(_) => {
-        // `null` is a value here, so no branch falls through, see `BodyEnd`
+        // `null` is a value here, see `BodyEnd::CssValueFallThrough`
         let body = self.bind_arrow(value, BodyEnd::CssValue)?;
         self.params.substitute(&body)
       }
@@ -138,8 +138,10 @@ impl ClassNameFolder<'_> {
   }
 }
 
-/// Turns the value a function returns into text. The plugin option `minify`
-/// picks the form, and both give the same text for a string or a number:
+/// Turns the value a function returns into text. It also wraps a `return` in
+/// a CSS value function that `??` could skip, see
+/// `BodyEnd::CssValueFallThrough`. The plugin option `minify` picks the form,
+/// and both give the same text for a string or a number:
 ///
 /// - `` `${$bg}` `` with `minify`. It checks nothing, so a development build
 ///   with `minify` turned on has no check. Only a Symbol throws here, which

@@ -29,6 +29,8 @@
  * // color: ${({ $color }) => $color};
  * style["--color"] = cssValue($color, "");
  * ```
+ * It also wraps a `return` that `??` could skip, also in a value with a unit:
+ * `cssValue($width, "")` inside `cssValue(..., "px")`.
  * A direct value without a unit in a nested `css` never gets here: the folded
  * function writes it as text without a check.
  *

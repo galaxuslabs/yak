@@ -308,7 +308,8 @@ where
   /// Naming convention to generate unique css identifiers
   naming_convention: NamingConvention,
   /// The plugin option `minify`. Besides the css names it picks how the fold
-  /// turns the value of a function without a unit into text, see `CssValueText`
+  /// turns the value of a function without a unit, or a `return` that `??` could
+  /// skip, into text, see `CssValueText`
   minify: bool,
   /// Expression replacement to replace a yak library call with the transformed one
   expression_replacement: Option<Box<Expr>>,
