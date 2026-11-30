@@ -34,6 +34,10 @@ const config: KnipConfig = {
     "packages/yak-internals": {
       ignore: ["isolated-source-eval/__tests__/fixtures/**"],
     },
+    "packages/cli": {
+      // the files the CLI runs on in the tests
+      ignore: ["test/fixtures/**"],
+    },
     "packages/yak-eslint-plugin": {
       ignore: ["rules/fixtures/**"],
     },
@@ -72,6 +76,8 @@ const config: KnipConfig = {
         "@types/react",
         "@yak/solid",
         "e2e-installed-tokens-excluded",
+        // Lets `npx yak` run the local CLI build in the e2e folder
+        "yak",
       ],
     },
     "e2e/bundlers/next-app-turbopack": bundler({ ignoreDependencies: yakSwc }),

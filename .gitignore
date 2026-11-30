@@ -4,6 +4,7 @@ node_modules
 **/yak-solid/dist
 **/yak-eslint-plugin/dist
 **/yak-storybook/dist
+packages/cli/dist
 examples/**/dist
 storybook-static
 target
