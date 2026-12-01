@@ -1058,7 +1058,7 @@ where
     }
 
     // Skip this program only if yak is not used at all
-    if !self.yak_imports().is_using_next_yak() {
+    if !self.yak_imports().is_using_yak() {
       return;
     }
 
@@ -1323,7 +1323,7 @@ where
   /// To store the current name which can be used for class names
   /// e.g. Button for const Button = styled.button`color: red;`
   fn visit_mut_var_decl(&mut self, n: &mut VarDecl) {
-    if !self.yak_imports().is_using_next_yak() {
+    if !self.yak_imports().is_using_yak() {
       return;
     }
     for decl in &mut n.decls {
@@ -1362,7 +1362,7 @@ where
   /// To store the current name which can be used for class names
   /// e.g. Button for const obj = { Button: styled.button`color: red;` }
   fn visit_mut_object_lit(&mut self, n: &mut ObjectLit) {
-    if !self.yak_imports().is_using_next_yak() {
+    if !self.yak_imports().is_using_yak() {
       return;
     }
     if self.current_variable_name.is_none() {
@@ -1401,7 +1401,7 @@ where
 
   // Visit JSX expressions for css prop support
   fn visit_mut_jsx_opening_element(&mut self, n: &mut JSXOpeningElement) {
-    if !self.yak_imports().is_using_next_yak() {
+    if !self.yak_imports().is_using_yak() {
       return;
     }
     let css_prop = n.has_css_prop();

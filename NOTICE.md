@@ -1,4 +1,4 @@
-`next-yak` re-distributes the following third-party works or parts thereof:
+`yak` re-distributes the following third-party works or parts thereof:
 
 # [swc](https://github.com/swc-project/swc)
 

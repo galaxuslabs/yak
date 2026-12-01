@@ -165,7 +165,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          MARKER='<!-- next-yak-benchmark-results -->'
+          MARKER='<!-- yak-benchmark-results -->'
           TABLE=$(cat benchmarks/bench-table.html)
 
           BODY=$(cat <<EOF

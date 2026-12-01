@@ -1,15 +1,15 @@
 # CLAUDE.md
 
-This file provides guidance for Claude Code when working with the next-yak repository.
+This file provides guidance for Claude Code when working with the yak repository.
 
 ## Project Overview
 
-next-yak is a CSS-in-JS solution for Next.js that combines styled-components syntax with build-time CSS extraction. It uses an SWC plugin (written in Rust) to transform TypeScript/JavaScript and extract CSS at compile time.
+yak is a CSS-in-JS solution for Next.js, Vite, Rsbuild and Solid that combines styled-components syntax with build-time CSS extraction. It uses an SWC plugin (written in Rust) to transform TypeScript/JavaScript and extract CSS at compile time.
 
 ## Repository Structure
 
 ```
-next-yak/
+yak/
 ├── packages/
 │   ├── yak-react/         # Main TypeScript/JavaScript package (@yak/react)
 │   ├── yak-internals/     # Private shared loader infrastructure (bundled, never published)

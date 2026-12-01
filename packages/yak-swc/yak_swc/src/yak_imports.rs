@@ -176,7 +176,7 @@ impl YakImports {
   }
 
   /// Check if the current AST has imports to the yak library
-  pub fn is_using_next_yak(&self) -> bool {
+  pub fn is_using_yak(&self) -> bool {
     !self.yak_library_imports.is_empty()
   }
 
@@ -188,7 +188,7 @@ impl YakImports {
   /// Get the name of the used yak library function
   /// e.g. styled.button`color: red;` -> styled
   pub fn get_yak_library_function_name(&self, n: &TaggedTpl) -> Option<Atom> {
-    if !self.is_using_next_yak() {
+    if !self.is_using_yak() {
       return None;
     }
 
@@ -216,7 +216,7 @@ impl YakImports {
   /// Get the name of the used yak library function
   /// e.g. atom("flex") -> atom
   pub fn get_yak_library_name_for_ident(&self, id: &Id) -> Option<Atom> {
-    if !self.is_using_next_yak() {
+    if !self.is_using_yak() {
       return None;
     }
     self.yak_library_imports.get(id).map(|id| id.0.clone())
@@ -410,7 +410,7 @@ mod tests {
       code,
     );
     let imports: YakImports = visitor.into();
-    assert!(!imports.is_using_next_yak());
+    assert!(!imports.is_using_yak());
   }
 
   #[test]
@@ -427,7 +427,7 @@ mod tests {
       code,
     );
     let imports: YakImports = visitor.into();
-    assert!(!imports.is_using_next_yak());
+    assert!(!imports.is_using_yak());
   }
 
   #[test]
@@ -457,7 +457,7 @@ mod tests {
     "#,
     );
     let imports: YakImports = visitor.into();
-    assert!(imports.is_using_next_yak());
+    assert!(imports.is_using_yak());
   }
 
   #[test]
@@ -561,7 +561,7 @@ mod tests {
       "#,
     );
     let imports: YakImports = visitor.into();
-    assert!(imports.is_using_next_yak());
+    assert!(imports.is_using_yak());
     assert_eq!(imports.internal_specifier(), "@yak/solid/internal");
   }
 

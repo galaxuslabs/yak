@@ -104,7 +104,7 @@ it("should filter out properties starting with $ when passing to custom", () => 
   expect(forwardedProps).toEqual({});
 });
 
-it("should forward properties to the next yak component", () => {
+it("should forward properties to the wrapped yak component", () => {
   const Component = styled.input.attrs(({ $text }) => ({
     "aria-label": $text,
   }))``;

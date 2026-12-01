@@ -35,7 +35,7 @@ impl YakFileVisitor {
     matches!(expr, Expr::Fn(_) | Expr::Arrow(_))
   }
 
-  fn remove_next_yak_imports(&self, module: &mut Module) {
+  fn remove_yak_imports(&self, module: &mut Module) {
     let internal_specifier = self.yak_imports().internal_specifier();
     module.body.retain(|item| {
       if let ModuleItem::ModuleDecl(ModuleDecl::Import(import_decl)) = item {
@@ -56,8 +56,8 @@ impl YakFileVisitor {
 impl VisitMut for YakFileVisitor {
   fn visit_mut_module(&mut self, module: &mut Module) {
     self.yak_imports = Some(visit_module_imports(module));
-    if self.yak_imports().is_using_next_yak() {
-      self.remove_next_yak_imports(module);
+    if self.yak_imports().is_using_yak() {
+      self.remove_yak_imports(module);
       module.visit_mut_children_with(self);
     }
   }
