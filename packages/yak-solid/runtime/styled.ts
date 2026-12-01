@@ -640,25 +640,29 @@ const createTargetRenderer = (
     return (props, meta) => createComponent(target, targetProps(props, meta));
   }
   if (isServer) {
-    // styled.p`color: ${fn};` as <P title="a" class="b" $fn={fn} /> is
-    //   ssrElement("p", () => props, undefined, true, skip, () => ` class="y b" style="--y:red"`)
+    // the parser reads a comment inside textarea, title, script, style or noscript
+    // as text, so the texts of solid's RawTextElements stay joined
+    const childrenOf = RawTextElements.has(target) ? undefined : separateChildren;
+    // styled.p`color: ${fn};` as <P title="a" class="b" $fn={fn}>hi {name}</P> is
+    //   ssrElement("p", props, () => [["hi ", name]], false, skip, () => ` _hk=0 class="y b" style="--y:red"`)
     // solid prints title, skip drops class and $fn, and the last argument is
     // the markup that yak adds to the opening tag
     return (props, meta) => {
-      let computed: ComputedStyles | undefined;
+      // key first. yak takes it, not ssrElement: attrs run after the key and
+      // before the call, because they can supply the children
+      const key = ssrHydrationKey();
+      const computed = meta.compute?.();
+      const attrs = meta.attrsAddKeys ? computed?.attrs : undefined;
       return ssrElement(
         target,
-        // a thunk: ssrElement takes the hydration key before it reads the props
-        () => {
-          computed = meta.compute?.();
-          return meta.attrsAddKeys && computed?.attrs ? [props, computed.attrs] : props;
-        },
-        undefined,
-        true,
+        attrs ? [props, attrs] : props,
+        childrenOf?.(props, attrs),
+        false,
         meta.skip,
         () => {
           const className = computed ? computed.class : meta.classOf?.(props);
           return (
+            key +
             attrString +
             (className === undefined ? "" : ` class="${ssrClassName(className)}"`) +
             (computed?.style
@@ -670,6 +674,38 @@ const createTargetRenderer = (
     };
   }
   return createElementRenderer(target, attrString);
+};
+
+/** solid's ChildProperties without children. literal keys: a loop over the set slows every element */
+const hasContentProp = (source: Props): boolean =>
+  "innerHTML" in source || "textContent" in source || "innerText" in source;
+
+/**
+ * the children argument for ssrElement. the client claims one text node per
+ * text, but ssrElement writes no comment between two texts of a flat array:
+ * compiled jsx puts its own markers there. it does in a nested array, so
+ * <Button title="t">Buy {count()}</Button> becomes
+ *   [["Buy ", count]]  ->  Buy <!--!$-->0
+ * instead of
+ *   ["Buy ", count]    ->  Buy 0
+ * a function child is called here, at the same point where ssrElement calls it
+ */
+const separateChildren = (
+  props: Props,
+  attrs: Props | undefined,
+): (() => JSX.Element) | undefined => {
+  // attrs win over props, as in the sources ssrElement gets
+  const source = attrs && "children" in attrs ? attrs : props;
+  // a children argument makes ssrElement ignore every child prop, so next
+  // to innerHTML, textContent or innerText solid picks the first one itself
+  if (!("children" in source) || hasContentProp(props) || (attrs && hasContentProp(attrs))) {
+    return undefined;
+  }
+  return () => {
+    let children = escape(source.children as JSX.Element) as unknown;
+    if (typeof children === "function") children = children();
+    return (Array.isArray(children) ? [children] : children) as JSX.Element;
+  };
 };
 
 /** the cached template for a fixed tag; svg and mathml tags parse inside their namespace root */
