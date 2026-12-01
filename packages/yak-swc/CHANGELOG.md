@@ -1,5 +1,11 @@
 # @yak/swc
 
+## 10.2.3
+
+### Patch Changes
+
+- Fixes a bug where dev builds of `@storybook/nextjs` and other webpack setups with `@pmmmwh/react-refresh-webpack-plugin` failed with `Module parse failed` ([#845](https://github.com/galaxuslabs/yak/pull/845))
+
 ## 10.2.2
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @yak/solid
 
+## 0.7.1
+
+### Patch Changes
+
+- Updated dependencies:
+  - @yak/swc@10.2.3
+
 ## 0.7.0
 
 ### Minor Changes
