@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="670" height="544" viewBox="0 0 670 544">
+<rect width="100%" height="100%" rx="8" fill="#0d1117"/>
+<circle cx="20" cy="18" r="6" fill="#ff5f57"/><circle cx="40" cy="18" r="6" fill="#febc2e"/><circle cx="60" cy="18" r="6" fill="#28c840"/>
+<text font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#c9d1d9" xml:space="preserve">
+<tspan x="20" y="52.2"><tspan fill="#6e7681">$</tspan> npx yak debug Button.tsx</tspan>
+<tspan x="20" y="72.5"><tspan fill="#e3b341">yak debug</tspan> using @yak/react 10.2.1 + @yak/swc 10.2.1 from this project</tspan>
+<tspan x="20" y="92.8"><tspan fill="#e3b341">── </tspan><tspan fill="#e3b341" font-weight="bold">JSX  Button.tsx</tspan><tspan fill="#e3b341"> ─────────────────────────────────────────</tspan></tspan>
+<tspan x="20" y="113.1"><tspan fill="#ff7eb6">import</tspan> * <tspan fill="#ff7eb6">as</tspan> __yak <tspan fill="#ff7eb6">from</tspan> <tspan fill="#7ee787">"@yak/react/internal"</tspan>;</tspan>
+<tspan x="20" y="133.4"><tspan fill="#ff7eb6">import</tspan> <tspan fill="#7ee787">"./Button.yak.css"</tspan>;</tspan>
+<tspan x="20" y="153.7"></tspan>
+<tspan x="20" y="174.0"><tspan fill="#ff7eb6">export</tspan> <tspan fill="#ff7eb6">const</tspan> Button = __yak.<tspan fill="#79c0ff">__yak_button</tspan>(</tspan>
+<tspan x="20" y="194.3">  <tspan fill="#e3b341">2</tspan>,</tspan>
+<tspan x="20" y="214.6">  ({ $primary }, style) =&gt;</tspan>
+<tspan x="20" y="234.9">    <tspan fill="#7ee787">"yWgtjWE"</tspan> + ((style[<tspan fill="#7ee787">"--yWgtjWE1"</tspan>] = $primary ? <tspan fill="#7ee787">"white"</tspan> : <tspan fill="#7ee787">"black"</tspan>), <tspan fill="#7ee787">""</tspan>),</tspan>
+<tspan x="20" y="255.2">);</tspan>
+<tspan x="20" y="275.5"></tspan>
+<tspan x="20" y="295.8"><tspan fill="#e3b341">── </tspan><tspan fill="#e3b341" font-weight="bold">CSS  Button.yak.css</tspan><tspan fill="#e3b341"> ─────────────────────────────────────</tspan></tspan>
+<tspan x="20" y="316.1"><tspan fill="#ff7b72">.yWgtjWE</tspan> {</tspan>
+<tspan x="20" y="336.4">  <tspan fill="#56d4dd">padding</tspan>: <tspan fill="#e3b341">8px</tspan> <tspan fill="#e3b341">16px</tspan>;</tspan>
+<tspan x="20" y="356.7">  <tspan fill="#56d4dd">color</tspan>: <tspan fill="#79c0ff">var</tspan>(--yWgtjWE1);</tspan>
+<tspan x="20" y="377.0">  <tspan fill="#ff7b72">&amp;:hover</tspan> {</tspan>
+<tspan x="20" y="397.3">    <tspan fill="#56d4dd">opacity</tspan>: <tspan fill="#e3b341">0.8</tspan>;</tspan>
+<tspan x="20" y="417.6">  }</tspan>
+<tspan x="20" y="437.9">}</tspan>
+<tspan x="20" y="458.2"></tspan>
+<tspan x="20" y="478.5">⚠️ <tspan fill="#56d4dd">Button.tsx:5:31</tspan>  <tspan fill="#e3b341">warning</tspan>  @yak/style-conditions</tspan>
+<tspan x="20" y="498.8"><tspan fill="#6e7681">yak doctor Button.tsx shows how to fix them</tspan></tspan>
+<tspan x="20" y="519.1"></tspan>
+</text>
+</svg>
