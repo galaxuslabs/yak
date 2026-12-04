@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { docsLlms, getPageMarkdownUrl, getPostsNewestFirst, source } from "@/lib/source";
+import { docsLlms, getPagePublicMarkdownUrl, getPostsNewestFirst, source } from "@/lib/source";
 import { absoluteUrl, SITE_DESCRIPTION } from "@/lib/site";
 
 export const revalidate = false;
@@ -19,7 +19,7 @@ export async function GET() {
   // `index()` titles the list with the root of the page tree ("ui" in meta.json) and links the
   // HTML pages relative to the site, so swap in the site name and absolute Markdown links
   const markdownUrls = new Map(
-    source.getPages().map((page) => [page.url, absoluteUrl(getPageMarkdownUrl(page).url)]),
+    source.getPages().map((page) => [page.url, absoluteUrl(getPagePublicMarkdownUrl(page))]),
   );
   const index = (await docsLlms.index())
     .replace(/^# .*\n/, "")

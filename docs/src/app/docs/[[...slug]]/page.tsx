@@ -1,4 +1,4 @@
-import { getPageMarkdownUrl, source } from "@/lib/source";
+import { getPagePublicMarkdownUrl, source } from "@/lib/source";
 import { pageMetadata } from "@/lib/page-metadata";
 import { findNeighbour } from "fumadocs-core/page-tree";
 import { notFound } from "next/navigation";
@@ -31,7 +31,7 @@ export default async function DocumentationPage(props: PageProps) {
       />
       <TitleRow>
         <Title>{page.data.title}</Title>
-        <PageActions markdownUrl={getPageMarkdownUrl(page).url} />
+        <PageActions markdownUrl={getPagePublicMarkdownUrl(page)} />
       </TitleRow>
       {page.data.description ? <Description>{page.data.description}</Description> : null}
       <Prose>
@@ -62,7 +62,6 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     /** The card draws `title`, not `seoTitle`, so its alt text names what the image shows */
     cardTitle: page.data.cardTitle ?? page.data.title,
     cardSubtitle: page.data.cardSubtitle,
-    // scripts/copy-markdown-pages.ts writes this file after `next build`
-    markdownPath: `/docs/${slug.join("/")}.md`,
+    markdownPath: getPagePublicMarkdownUrl(page),
   });
 }
