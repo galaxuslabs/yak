@@ -30,4 +30,6 @@ The [yak CLI](/docs/cli) lets an agent check its own work without a build. Both 
 - `npx yak doctor src/Button.tsx` runs the yak lint rules, compiles the file and prints one finding per line. It exits with 1 when it finds an error.
 - `npx yak debug src/Button.tsx` prints the JSX and CSS that yak compiles the file to. It shows whether a styled component became a plain element.
 
+Neither command checks types. Only the type check of your project, like `npx tsc --noEmit`, reports the `as` prop, `.withConfig` and object styles, which yak does not support.
+
 The [ESLint plugin](/docs/eslint-plugin) reports the same lint findings in the editor. `no-next-yak-import` finds imports from the old package and fixes them, and `enforce-semicolon` finds mixins without a semicolon.
