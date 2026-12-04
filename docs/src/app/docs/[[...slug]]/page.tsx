@@ -62,6 +62,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     /** The card draws `title`, not `seoTitle`, so its alt text names what the image shows */
     cardTitle: page.data.cardTitle ?? page.data.title,
     cardSubtitle: page.data.cardSubtitle,
-    markdownPath: getPageMarkdownUrl(page).url,
+    // scripts/copy-markdown-pages.ts writes this file after `next build`
+    markdownPath: `/docs/${slug.join("/")}.md`,
   });
 }

@@ -579,6 +579,17 @@ const Box = styled.div`
 
 The component sets each variable through its `style` prop. Variable names are scoped to the file and component, so they don't clash with your own custom properties.
 
+A unit or a minus sign may follow the function. yak adds it to the value when it sets the variable, so the function can return a plain number:
+
+```tsx
+const Bar = styled.div<{ $width: number }>`
+  width: ${(props) => props.$width}px;
+  margin-left: -${(props) => props.$width}px;
+`;
+
+// <Bar $width={120} /> sets the CSS variables for width and margin-left to 120px and -120px
+```
+
 <details>
 <summary>See transformed output</summary>
 
