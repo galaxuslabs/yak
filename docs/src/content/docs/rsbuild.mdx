@@ -81,6 +81,25 @@ createRoot(document.getElementById("root")!).render(
 
 Migration is mostly about imports, because the styled API stays familiar. For details and edge cases, see the [Migration from styled-components](/docs/migration-from-styled-components) guide.
 
+## An override stops applying after a lazy import
+
+When two lazy chunks share a base styled component, Rspack can include its CSS in both chunks. Loading the second
+stylesheet can put the base rule after an override of equal specificity.
+
+Use `&&` in the extension to give the override higher specificity.
+
+```tsx
+const Extended = styled(Base)`
+  && {
+    color: blue;
+  }
+`;
+```
+
+You can also use Rsbuild's `splitChunks` to group all extracted yak styles into one stylesheet. In a production build,
+an entry that uses yak loads the combined stylesheet up front. If all yak styles are lazy, the first import that uses
+yak loads the entire stylesheet. [Cache group example](https://github.com/galaxuslabs/yak/issues/809)
+
 ## Next steps
 
 - [Features](/docs/features): everything you can write with yak
