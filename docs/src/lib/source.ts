@@ -69,6 +69,18 @@ export function getPageMarkdownUrl(page: { slugs: string[] }) {
   return { segments, url: getContentUrl(segments) };
 }
 
+/**
+ * The Markdown URL that llms.txt, the Markdown button and `rel="alternate"` link:
+ * `/docs/getting-started.md` in a build, where scripts/copy-markdown-pages.ts copies the route
+ * output, and the route URL `/llms.mdx/docs/getting-started/content.md` in `next dev`, which
+ * has no such copy
+ */
+export function getPagePublicMarkdownUrl(page: { slugs: string[] }) {
+  return process.env.NODE_ENV === "production"
+    ? `/docs/${page.slugs.join("/")}.md`
+    : getPageMarkdownUrl(page).url;
+}
+
 export const blog = loader({
   baseUrl: "/blog",
   source: posts.toFumadocsSource(),
