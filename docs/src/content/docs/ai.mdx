@@ -27,8 +27,8 @@ When an agent has web access, give it one of these URLs:
 
 The [yak CLI](/docs/cli) lets an agent check its own work without a build. Both commands print plain text when no terminal is attached:
 
-- `npx yak doctor src/Button.tsx` runs the yak lint rules, compiles the file and prints one finding per line. It exits with 1 when it finds an error.
-- `npx yak debug src/Button.tsx` prints the JSX and CSS that yak compiles the file to. It shows whether a styled component became a plain element.
+- `npx @yak/cli doctor src/Button.tsx` runs the yak lint rules, compiles the file and prints one finding per line. It exits with 1 when it finds an error.
+- `npx @yak/cli debug src/Button.tsx` prints the JSX and CSS that yak compiles the file to. It shows whether a styled component became a plain element.
 
 Neither command checks types. Only the type check of your project, like `npx tsc --noEmit`, reports the `as` prop, `.withConfig` and object styles, which yak does not support.
 
