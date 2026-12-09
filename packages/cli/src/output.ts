@@ -29,7 +29,7 @@ import { VIEWS } from "./flags.ts";
 import type { Snippet } from "./input.ts";
 import { lintPaths, lintSnippet, sortFindings, type Finding } from "./lint.ts";
 
-function supportsColor(stream: NodeJS.WriteStream): boolean {
+export function supportsColor(stream: NodeJS.WriteStream): boolean {
   if (process.env.NO_COLOR) return false;
   if (process.env.FORCE_COLOR) return true;
   return Boolean(stream.isTTY) && process.env.TERM !== "dumb";

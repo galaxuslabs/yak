@@ -32,7 +32,8 @@
   },
   "files": [
     "dist",
-    "LICENSE"
+    "LICENSE",
+    "mascot.ansi"
   ],
   "type": "module",
   "exports": {
