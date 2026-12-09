@@ -7,7 +7,8 @@ import { checkInstall, cliVersion, describeInstall } from "./compiler.ts";
 import { debugHelp, runDebug } from "./debug.ts";
 import { doctorHelp, runDoctor } from "./doctor.ts";
 import { EXIT_OK, EXIT_USAGE, ISSUES_URL, UsageError } from "./errors.ts";
-import { stderrStyles, stdoutStyles } from "./output.ts";
+import { mascot } from "./mascot.ts";
+import { stderrStyles, stdoutStyles, supportsColor } from "./output.ts";
 import { replHelp, runRepl } from "./repl.ts";
 
 const COMMANDS: Record<string, { run: (args: string[]) => Promise<number>; help: string }> = {
@@ -96,8 +97,15 @@ const AGENT_NOTES = `For agents and scripts:
 async function main(args: string[]): Promise<number> {
   const [command, ...rest] = args;
   if (command === undefined || command === "--help" || command === "-h") {
-    const tty = Boolean(process.stdout.isTTY);
-    process.stdout.write(tty ? terminalHelp(command !== undefined) : help());
+    if (!process.stdout.isTTY) {
+      process.stdout.write(help());
+      return EXIT_OK;
+    }
+    const text = terminalHelp(command !== undefined);
+    // `yak` alone greets a person with the mascot, `yak --help` goes straight to the help
+    const greeting =
+      command === undefined ? mascot(supportsColor(process.stdout), text.split("\n").length) : "";
+    process.stdout.write(greeting + text);
     return EXIT_OK;
   }
   if (command === "help") {
