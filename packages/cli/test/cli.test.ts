@@ -144,7 +144,7 @@ describe("yak debug", () => {
   it("exits with 2 and shows the npx command without @yak/react", () => {
     const { status, stderr } = yak(["debug", "a.tsx"], { cwd: empty });
     expect(status).toBe(2);
-    expect(stderr).toContain("npx -p yak -p @yak/react");
+    expect(stderr).toContain("npx -p @yak/cli -p @yak/react");
   });
 });
 

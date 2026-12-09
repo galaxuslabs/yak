@@ -1,5 +1,5 @@
 {
-  "name": "yak",
+  "name": "@yak/cli",
   "version": "0.1.0",
   "description": "Command line tool for yak: check a file with the yak lint rules and print the JSX and CSS that yak compiles it to.",
   "keywords": [
@@ -28,7 +28,7 @@
     "directory": "packages/cli"
   },
   "bin": {
-    "yak": "./dist/bin.js"
+    "yak": "dist/bin.js"
   },
   "files": [
     "dist",

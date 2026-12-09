@@ -76,8 +76,8 @@ const config: KnipConfig = {
         "@types/react",
         "@yak/solid",
         "e2e-installed-tokens-excluded",
-        // Lets `npx yak` run the local CLI build in the e2e folder
-        "yak",
+        // Lets `npx yak` run the local CLI build in the e2e folder: @yak/cli installs the `yak` command
+        "@yak/cli",
       ],
     },
     "e2e/bundlers/next-app-turbopack": bundler({ ignoreDependencies: yakSwc }),

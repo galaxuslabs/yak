@@ -120,7 +120,7 @@ async function main(args: string[]): Promise<number> {
 
 /**
  * npx runs a command in the nearest folder with a package.json, not in the folder it was
- * called from, so `npx yak debug Button.tsx` in `src/` would look for `./Button.tsx`.
+ * called from, so `npx @yak/cli debug Button.tsx` in `src/` would look for `./Button.tsx`.
  * npm keeps the folder the user called it from in INIT_CWD. `pnpm exec` stays in that
  * folder and sets INIT_CWD to it too.
  */

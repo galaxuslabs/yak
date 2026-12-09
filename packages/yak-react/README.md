@@ -107,8 +107,8 @@ const Button = styled.button`
 
 ### Debugging
 
-When the styles don't look right, `npx yak debug src/Button.tsx` prints the JSX and CSS that yak compiles the file
-to, and `npx yak doctor src/Button.tsx` checks it with the yak lint rules and compiles it. Without a terminal both
+When the styles don't look right, `npx @yak/cli debug src/Button.tsx` prints the JSX and CSS that yak compiles the file
+to, and `npx @yak/cli doctor src/Button.tsx` checks it with the yak lint rules and compiles it. Without a terminal both
 print plain text that coding agents can read. See the [CLI docs](https://yak.style/docs/cli).
 
 ### Jest

@@ -20,7 +20,7 @@
     "@yak/react": "workspace:*",
     "@yak/solid": "workspace:*",
     "typescript": "catalog:dev",
-    "yak": "workspace:*",
+    "@yak/cli": "workspace:*",
     "yaml": "catalog:dev"
   }
 }
