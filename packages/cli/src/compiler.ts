@@ -10,7 +10,7 @@
  *
  * Words used in this file:
  * - local: installed in the user's project, found from the current directory
- * - npx tree: the temporary install of `npx -p yak -p @yak/react yak ...`, which puts
+ * - npx tree: the temporary install of `npx -p @yak/cli -p @yak/react yak ...`, which puts
  *   `@yak/react` next to the CLI
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -216,7 +216,7 @@ export async function requireCompiler(command: string): Promise<Compiler> {
       [
         `yak ${command} needs @yak/react to compile.`,
         `  In a project:       npm i -D @yak/react`,
-        `  Without a project:  npx -p yak -p @yak/react yak ${command} ...`,
+        `  Without a project:  npx -p @yak/cli -p @yak/react yak ${command} ...`,
       ].join("\n"),
     );
   }

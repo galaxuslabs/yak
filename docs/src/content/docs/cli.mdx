@@ -5,16 +5,17 @@ description: Check a file with the yak lint rules and see the JSX and CSS that y
 cardTitle: Debug yak code | from the terminal
 ---
 
-The `yak` command checks yak code and shows what yak compiles it to, without a Next.js or Vite build.
+The `yak` command of the `@yak/cli` package checks yak code and shows what yak compiles it to, without a Next.js or Vite build.
 It needs no install: `npx` downloads it.
 
 ```bash
-npx yak doctor src/Button.tsx    # check a file with the yak lint rules and compile it
-npx yak debug src/Button.tsx     # print the JSX and CSS yak compiles the file to
-npx yak repl                     # compile code as you type it
+npx @yak/cli doctor src/Button.tsx    # check a file with the yak lint rules and compile it
+npx @yak/cli debug src/Button.tsx     # print the JSX and CSS yak compiles the file to
+npx @yak/cli repl                     # compile code as you type it
 ```
 
-`npx yak` alone prints the help.
+`npx @yak/cli` alone prints the help.
+A project that installs `@yak/cli` can run the short `npx yak doctor`. Without the install, `npx yak` downloads a different package named `yak`.
 
 ## Which compiler it uses
 
@@ -31,7 +32,7 @@ names then match your production build.
 Outside a project, pass `@yak/react` to `npx`:
 
 ```bash
-npx -p yak -p @yak/react yak debug -e 'const A = styled.div`color: red;`'
+npx -p @yak/cli -p @yak/react yak debug -e 'const A = styled.div`color: red;`'
 ```
 
 ## yak doctor
@@ -41,7 +42,7 @@ lint config, so it reports the same on every machine. It also compiles the files
 folders you name, which finds errors the rules can't see:
 
 ```
-$ npx yak doctor src/Box.tsx src/Card.tsx
+$ npx @yak/cli doctor src/Box.tsx src/Card.tsx
 src/Box.tsx
   4:3  error    Nesting selector missing. Did you forget the &?  @yak/css-nesting-operator
 
@@ -80,7 +81,7 @@ export const App = () => <Button>Hi</Button>;
 it prints:
 
 ```
-$ npx yak debug src/Button.tsx
+$ npx @yak/cli debug src/Button.tsx
 // jsx: src/Button.tsx
 import "./theme";
 import "./Button.yak.css";
@@ -136,9 +137,9 @@ To compile a snippet, pass it with `-e` or on stdin. Use single quotes, because 
 template literal inside double quotes as a command:
 
 ```bash
-npx yak debug -e 'const Box = styled.div`color: red;`; export const App = () => <Box />;'
+npx @yak/cli debug -e 'const Box = styled.div`color: red;`; export const App = () => <Box />;'
 
-npx yak debug - <<'EOF'
+npx @yak/cli debug - <<'EOF'
 const Box = styled.div`color: red;`;
 export const App = () => <Box />;
 EOF

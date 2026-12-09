@@ -574,6 +574,9 @@ importers:
       '@types/react':
         specifier: catalog:dev
         version: 19.3.0
+      '@yak/cli':
+        specifier: workspace:*
+        version: link:../packages/cli
       '@yak/react':
         specifier: workspace:*
         version: link:../packages/yak-react
@@ -583,9 +586,6 @@ importers:
       typescript:
         specifier: catalog:dev
         version: 6.0.3
-      yak:
-        specifier: workspace:*
-        version: link:../packages/cli
       yaml:
         specifier: catalog:dev
         version: 2.9.1

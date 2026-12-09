@@ -1,4 +1,4 @@
-# yak
+# @yak/cli
 
 The command line tool of [yak](https://yak.style): check yak code with the yak lint rules and see the JSX and CSS
 that yak compiles it to, without running a build.
@@ -6,9 +6,9 @@ that yak compiles it to, without running a build.
 ![yak debug prints the JSX and CSS that yak compiles Button.tsx to, and a lint warning](https://raw.githubusercontent.com/galaxuslabs/yak/main/packages/cli/preview.svg)
 
 ```bash
-npx yak doctor src/Button.tsx    # check a file with the yak lint rules and compile it
-npx yak debug src/Button.tsx     # print the JSX and CSS yak compiles the file to
-npx yak repl                     # compile code as you type it
+npx @yak/cli doctor src/Button.tsx    # check a file with the yak lint rules and compile it
+npx @yak/cli debug src/Button.tsx     # print the JSX and CSS yak compiles the file to
+npx @yak/cli repl                     # compile code as you type it
 ```
 
 `yak debug` and `yak repl` compile with the `@yak/react` your project has installed. Without a terminal the CLI
