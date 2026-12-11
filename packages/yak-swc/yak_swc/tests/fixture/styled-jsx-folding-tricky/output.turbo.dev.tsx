@@ -52,7 +52,7 @@ const Fancy = /*YAK Extracted CSS:
 .input_Fancy_m7uBBu {
   padding: 4px;
 }
-*/ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div("input_Card_m7uBBu input_Fancy_m7uBBu"), {
+*/ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div("input_Fancy_m7uBBu input_Card_m7uBBu"), {
     "displayName": "Fancy"
 });
 // bails: an .attrs() chain is never registered as foldable
@@ -119,7 +119,7 @@ const Cases = ()=><>
     </div>
 
     { /* the chain collapses, so the usage folds to a plain div */ }
-    <div className={"extra input_Card_m7uBBu input_Fancy_m7uBBu"}>wrapper fold</div>
+    <div className={"extra input_Fancy_m7uBBu input_Card_m7uBBu"}>wrapper fold</div>
 
     { /* bails: the spread renders the collapsed Fancy declaration at runtime */ }
     <Fancy {...props}>spread bail</Fancy>

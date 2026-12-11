@@ -252,7 +252,7 @@ it("overrides attrs of the wrapped component and appends its style class", () =>
   `);
   expect(getSnapshot(<ResetButton />)).toMatchInlineSnapshot(`
     <button
-      class="submit_btn reset_btn"
+      class="reset_btn submit_btn"
       type="reset"
     />
   `);

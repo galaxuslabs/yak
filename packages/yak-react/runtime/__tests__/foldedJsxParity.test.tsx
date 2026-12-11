@@ -23,7 +23,7 @@ const Base = (props) => <p {...props} />;
 const Extended = styledFn(Base)("extendedClass");
 const ExtendedCard = styledFn(Card)("extendedCardClass");
 // A styled(Card) chain of same-file static components collapses to a plain
-// element carrying every class, parent-first
+// element carrying every class, outermost first
 const ExtendedCardTwice = styledFn(ExtendedCard)("extendedTwiceClass");
 
 const renderedHtml = (element) => render(element).container.innerHTML;
@@ -65,28 +65,26 @@ it("renders the same DOM as the wrapped component with the static class", () => 
   );
 });
 
-// sorted because the compiler cannot tell a wrapped yak component from another
-// file, which then puts its own class after the class of the wrapper
 it("renders the same class names as a wrapped yak component", () => {
-  expect(renderedClassNames(<Card className="extendedCardClass">hi</Card>).sort()).toEqual(
-    renderedClassNames(<ExtendedCard>hi</ExtendedCard>).sort(),
+  expect(renderedClassNames(<Card className="extendedCardClass">hi</Card>)).toEqual(
+    renderedClassNames(<ExtendedCard>hi</ExtendedCard>),
   );
 });
 
 it("renders the same class names as a collapsed chain", () => {
-  expect(renderedClassNames(<div className="yakClass extendedCardClass">hi</div>)).toEqual(
+  expect(renderedClassNames(<div className="extendedCardClass yakClass">hi</div>)).toEqual(
     renderedClassNames(<ExtendedCard>hi</ExtendedCard>),
   );
 });
 
 it("renders the same class names as a collapsed three-level chain", () => {
   expect(
-    renderedClassNames(<div className="yakClass extendedCardClass extendedTwiceClass">hi</div>),
+    renderedClassNames(<div className="extendedTwiceClass extendedCardClass yakClass">hi</div>),
   ).toEqual(renderedClassNames(<ExtendedCardTwice>hi</ExtendedCardTwice>));
 });
 
 it("merges a className into a collapsed chain", () => {
-  expect(renderedClassNames(<div className="user yakClass extendedCardClass" />)).toEqual(
+  expect(renderedClassNames(<div className="user extendedCardClass yakClass" />)).toEqual(
     renderedClassNames(<ExtendedCard className="user" />),
   );
 });

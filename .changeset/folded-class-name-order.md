@@ -4,4 +4,4 @@
 "@yak/solid": patch
 ---
 
-Fixes a bug where a folded usage like `<Card className="mine" />` rendered `class="yB mine"` while the same component without folding rendered `class="mine yB"`, both now put your class first
+Fixes a bug where the order of class names changed between a folded and a runtime render, now your `className` comes first and the class of `styled(Card)` comes before the class of `Card`, like `<Fancy className="mine" />` renders `class="mine yFancy yCard"`

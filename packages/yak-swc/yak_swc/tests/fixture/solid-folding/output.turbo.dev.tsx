@@ -35,10 +35,10 @@ export const Extended = /*YAK EXPORTED STYLED:Extended:input_Extended_m7uBBu*//*
 .input_Extended_m7uBBu {
   padding: 4px;
 }
-*/ /* @refresh component */ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_span("input_Base_m7uBBu input_Extended_m7uBBu"), {
+*/ /* @refresh component */ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_span("input_Extended_m7uBBu input_Base_m7uBBu"), {
     "displayName": "Extended"
 });
-export const Chain = ()=><span class="input_Base_m7uBBu input_Extended_m7uBBu">hey</span>;
+export const Chain = ()=><span class="input_Extended_m7uBBu input_Base_m7uBBu">hey</span>;
 // the class-toggling condition folds into the class attribute, where the
 // Solid compiler keeps it reactive
 const Box = /*YAK Extracted CSS:

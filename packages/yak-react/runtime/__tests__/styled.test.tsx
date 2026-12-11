@@ -330,7 +330,7 @@ it("should remove theme on wrapped element", () => {
   expect(container).toMatchInlineSnapshot(`
     <div>
       <input
-        class="test test-wrapper"
+        class="test-wrapper test"
       />
     </div>
   `);
@@ -353,7 +353,7 @@ it("should not remove theme if theme is passed to wrapped element", () => {
   expect(container).toMatchInlineSnapshot(`
     <div>
       <pre
-        class="test test-wrapper"
+        class="test-wrapper test"
       >
         {"anything":"test"}
       </pre>

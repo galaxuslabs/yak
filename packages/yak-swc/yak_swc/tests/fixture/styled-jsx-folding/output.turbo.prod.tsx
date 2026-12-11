@@ -45,19 +45,19 @@ const Extended = /*YAK Extracted CSS:
 .ym7uBBu7 {
   color: yellow;
 }
-*/ /*#__PURE__*/ __yak.__yak_div("ym7uBBu1 ym7uBBu7");
+*/ /*#__PURE__*/ __yak.__yak_div("ym7uBBu7 ym7uBBu1");
 // collapses: three-level chain, classes merged parent-first
 const ExtendedTwice = /*YAK Extracted CSS:
 .ym7uBBu8 {
   color: coral;
 }
-*/ /*#__PURE__*/ __yak.__yak_div("ym7uBBu1 ym7uBBu7 ym7uBBu8");
+*/ /*#__PURE__*/ __yak.__yak_div("ym7uBBu8 ym7uBBu7 ym7uBBu1");
 // collapses: exported chain keeps its folded declaration
 export const FancyTitle = /*YAK EXPORTED STYLED:FancyTitle:ym7uBBu9*//*YAK Extracted CSS:
 .ym7uBBu9 {
   letter-spacing: 1px;
 }
-*/ /*#__PURE__*/ __yak.__yak_h1("ym7uBBu3 ym7uBBu9");
+*/ /*#__PURE__*/ __yak.__yak_h1("ym7uBBu9 ym7uBBu3");
 // folds to the wrapped component: a cross-file parent never collapses
 const ExtendedImport = /*YAK Extracted CSS:
 .ym7uBBuA {
@@ -183,12 +183,12 @@ const Optimizable = ({ active }: {
     </div>
     <h1 className="ym7uBBu3">folds</h1>
     <div className="ym7uBBuP">folds through the type cast</div>
-    <div className="ym7uBBu1 ym7uBBu7">collapses to a plain div</div>
-    <div className={"user ym7uBBu1 ym7uBBu7"}>collapses and merges the className</div>
-    <div className="ym7uBBu1 ym7uBBu7 ym7uBBu8">
+    <div className="ym7uBBu7 ym7uBBu1">collapses to a plain div</div>
+    <div className={"user ym7uBBu7 ym7uBBu1"}>collapses and merges the className</div>
+    <div className="ym7uBBu8 ym7uBBu7 ym7uBBu1">
       collapses the whole three-level chain and drops the $prop
     </div>
-    <h1 className="ym7uBBu3 ym7uBBu9">collapses the exported chain</h1>
+    <h1 className="ym7uBBu9 ym7uBBu3">collapses the exported chain</h1>
     <ToggleBase $on={active} className="ym7uBBuD">
       folds to the dynamic parent, which still reads the $prop
     </ToggleBase>

@@ -31,8 +31,8 @@ export const Extended = /*YAK EXPORTED STYLED:Extended:ym7uBBu2*//*YAK Extracted
 .ym7uBBu2 {
   padding: 4px;
 }
-*/ /* @refresh component */ /*#__PURE__*/ __yak.__yak_span("ym7uBBu1 ym7uBBu2");
-export const Chain = ()=><span class="ym7uBBu1 ym7uBBu2">hey</span>;
+*/ /* @refresh component */ /*#__PURE__*/ __yak.__yak_span("ym7uBBu2 ym7uBBu1");
+export const Chain = ()=><span class="ym7uBBu2 ym7uBBu1">hey</span>;
 // the class-toggling condition folds into the class attribute, where the
 // Solid compiler keeps it reactive
 const Box = /*YAK Extracted CSS:
