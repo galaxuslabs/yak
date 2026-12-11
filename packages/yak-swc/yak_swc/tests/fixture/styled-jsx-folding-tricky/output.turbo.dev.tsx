@@ -95,17 +95,22 @@ const Cases = ()=><>
     {((__yak_disabled)=><button disabled={__yak_disabled} className={"input_ActionButton_m7uBBu" + (!__yak_disabled ? " input_ActionButton___m7uBBu" : "")}>disabled forces the wrap</button>)(f())}
 
     { /* runtime className value merges with the dynamic class via mergeClassNames */ }
-    <button className={__yak_mergeClassNames("input_Toggle_m7uBBu" + (on ? " input_Toggle__$on_m7uBBu" : ""), cn(x))}>
+    <button className={__yak_mergeClassNames(cn(x), "input_Toggle_m7uBBu" + (on ? " input_Toggle__$on_m7uBBu" : ""))}>
       runtime className merge
     </button>
 
-    { /* a className that ran before the bound prop wraps the element */ }
-    {((__yak_className, __yak_$on)=><button className={__yak_mergeClassNames("input_Toggle_m7uBBu" + (__yak_$on ? " input_Toggle__$on_m7uBBu" : ""), __yak_className)}>
+    { /* a className that ran before the bound prop composes around the block */ }
+    <button className={__yak_mergeClassNames(cn(x), ((__yak_$on)=>"input_Toggle_m7uBBu" + (__yak_$on ? " input_Toggle__$on_m7uBBu" : ""))(f()))}>
       className composes before the prop
-    </button>)(cn(x), f())}
+    </button>
+
+    { /* a className that ran after the bound prop wraps the element */ }
+    {((__yak_$on, __yak_className)=><button className={__yak_mergeClassNames(__yak_className, "input_Toggle_m7uBBu" + (__yak_$on ? " input_Toggle__$on_m7uBBu" : ""))}>
+      className after the prop
+    </button>)(f(), cn(x))}
 
     { /* static component: a string className merges at compile time */ }
-    <div className={"input_Card_m7uBBu user"}>static merge</div>
+    <div className={"user input_Card_m7uBBu"}>static merge</div>
 
     { /* a static component reads no prop, so its $props are dropped with their
         values - an unread $prop never evaluates, like on a dynamic component */ }
@@ -114,7 +119,7 @@ const Cases = ()=><>
     </div>
 
     { /* the chain collapses, so the usage folds to a plain div */ }
-    <div className={"input_Card_m7uBBu input_Fancy_m7uBBu extra"}>wrapper fold</div>
+    <div className={"extra input_Card_m7uBBu input_Fancy_m7uBBu"}>wrapper fold</div>
 
     { /* bails: the spread renders the collapsed Fancy declaration at runtime */ }
     <Fancy {...props}>spread bail</Fancy>

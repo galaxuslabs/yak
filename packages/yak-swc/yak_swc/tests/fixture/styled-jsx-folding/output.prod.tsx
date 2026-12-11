@@ -165,17 +165,17 @@ const Optimizable = ({ active }: {
     }} onClick={()=>{}} ref={someRef} data-x="1" className="ym7uBBu1">
       forwards attributes
     </div>
-    <div className={"ym7uBBu1 user"}>static class name merge</div>
-    <div className={__yak_mergeClassNames("ym7uBBu1", active && "active")}>runtime class name merge</div>
+    <div className={"user ym7uBBu1"}>static class name merge</div>
+    <div className={__yak_mergeClassNames(active && "active", "ym7uBBu1")}>runtime class name merge</div>
     <div className="ym7uBBu1">$props never reach the element</div>
-    <div className={"ym7uBBu1 user"}>
+    <div className={"user ym7uBBu1"}>
       every $prop is dropped, whatever its value
     </div>
     <div className={/*YAK Extracted CSS:
 .ym7uBBuR {
   color: orange;
 }
-*/ "ym7uBBu1 ym7uBBuR"}>
+*/ "ym7uBBuR ym7uBBu1"}>
       css prop merge
     </div>
     <div className="ym7uBBu1">
@@ -184,7 +184,7 @@ const Optimizable = ({ active }: {
     <h1 className="ym7uBBu3">folds</h1>
     <div className="ym7uBBuP">folds through the type cast</div>
     <div className="ym7uBBu1 ym7uBBu7">collapses to a plain div</div>
-    <div className={"ym7uBBu1 ym7uBBu7 user"}>collapses and merges the className</div>
+    <div className={"user ym7uBBu1 ym7uBBu7"}>collapses and merges the className</div>
     <div className="ym7uBBu1 ym7uBBu7 ym7uBBu8">
       collapses the whole three-level chain and drops the $prop
     </div>

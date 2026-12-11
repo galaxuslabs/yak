@@ -237,6 +237,12 @@ pub(crate) fn is_yak_atoms_callee(callee: &Callee, yak_imports: &YakImports) -> 
 /// emoji and any other content survive intact, where a lossy String round-trip
 /// would replace unpaired surrogates with U+FFFD
 pub(super) fn merge_class_names(first: &Wtf8Atom, second: &Wtf8Atom) -> Wtf8Atom {
+  if first.is_empty() {
+    return second.clone();
+  }
+  if second.is_empty() {
+    return first.clone();
+  }
   let mut buf = Wtf8Buf::with_capacity(first.len() + 1 + second.len());
   buf.push_wtf8(first);
   buf.push_str(" ");
@@ -254,6 +260,18 @@ pub(super) fn with_leading_space(class_name: &Wtf8Atom) -> Wtf8Atom {
   let mut buf = Wtf8Buf::with_capacity(1 + class_name.len());
   buf.push_str(" ");
   buf.push_wtf8(class_name);
+  buf.into()
+}
+
+/// Suffixes a class name with a space so a base class can be concatenated
+/// onto it, e.g. `"a"` -> `"a "`
+pub(super) fn with_trailing_space(class_name: &Wtf8Atom) -> Wtf8Atom {
+  if class_name.is_empty() {
+    return "".into();
+  }
+  let mut buf = Wtf8Buf::with_capacity(class_name.len() + 1);
+  buf.push_wtf8(class_name);
+  buf.push_str(" ");
   buf.into()
 }
 

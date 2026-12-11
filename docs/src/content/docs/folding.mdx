@@ -57,8 +57,8 @@ Attributes stay on the element. A `className` merges at build time when both sid
 
 ```tsx title="output"
 ⟦1:<div className="yCard" />⟧
-<div ⟦2:className="yCard user"⟧ />
-<div ⟦3:className={__yak_mergeClassNames("yCard", on && "on")}⟧ />
+<div ⟦2:className="user yCard"⟧ />
+<div ⟦3:className={__yak_mergeClassNames(on && "on", "yCard")}⟧ />
 ```
 
 </div>

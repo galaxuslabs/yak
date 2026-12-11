@@ -17,9 +17,9 @@ export const Static = ()=><section>
     { /* folds into <button class="..."> */ }
     <button type="button" class="ym7uBBu">click</button>
     { /* a user class string merges at compile time */ }
-    <button class={"ym7uBBu user"}>merged</button>
+    <button class={"user ym7uBBu"}>merged</button>
     { /* a user class expression merges through the runtime helper */ }
-    <button class={__yak_mergeClassNames("ym7uBBu", someClass())}>runtime merged</button>
+    <button class={__yak_mergeClassNames(someClass(), "ym7uBBu")}>runtime merged</button>
   </section>;
 // a styled(Parent) chain of static components collapses to the element
 export const Base = /*YAK EXPORTED STYLED:Base:ym7uBBu1*//*YAK Extracted CSS:

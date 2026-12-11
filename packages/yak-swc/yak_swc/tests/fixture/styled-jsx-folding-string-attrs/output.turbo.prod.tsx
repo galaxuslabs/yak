@@ -36,6 +36,6 @@ const Emoji = /*YAK Extracted CSS:
 export const Menu = ()=><>
     <li className={"ym7uBBu" + ("Food & Drink" === "Food & Drink" ? " ym7uBBu1" : "")}>Food &amp; Drink</li>
     <kbd className={"ym7uBBu2" + ("a\\tb" === "a\\tb" ? " ym7uBBu3" : "")}>a\tb</kbd>
-    <span className={"ym7uBBu4 before:content-['\\00d7'] icon & more"}>x</span>
-    <span className={"ym7uBBu5 🔥 mark"}>x</span>
+    <span className={"before:content-['\\00d7'] icon & more ym7uBBu4"}>x</span>
+    <span className={"🔥 mark ym7uBBu5"}>x</span>
   </>;

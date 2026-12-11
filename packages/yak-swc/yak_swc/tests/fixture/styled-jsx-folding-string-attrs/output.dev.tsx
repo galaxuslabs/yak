@@ -44,6 +44,6 @@ const Emoji = /*YAK Extracted CSS:
 export const Menu = ()=><>
     <li className={"input_Category_m7uBBu" + ("Food & Drink" === "Food & Drink" ? " input_Category___m7uBBu" : "")}>Food &amp; Drink</li>
     <kbd className={"input_Shortcut_m7uBBu" + ("a\\tb" === "a\\tb" ? " input_Shortcut___m7uBBu" : "")}>a\tb</kbd>
-    <span className={"input_Cross_m7uBBu before:content-['\\00d7'] icon & more"}>x</span>
-    <span className={"input_Emoji_m7uBBu 🔥 mark"}>x</span>
+    <span className={"before:content-['\\00d7'] icon & more input_Cross_m7uBBu"}>x</span>
+    <span className={"🔥 mark input_Emoji_m7uBBu"}>x</span>
   </>;

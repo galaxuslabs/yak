@@ -1,6 +1,7 @@
 /**
  * Merges two optional class name values with a space.
  *
+ * The incoming class names come first, then the generated ones.
  * Used by the styled runtime to combine incoming and generated class names,
  * and injected by the compiler (as `__yak_mergeClassNames`) when it replaces
  * a JSX usage of a fully static styled component with a plain DOM element:
@@ -10,7 +11,7 @@
  * ```
  * becomes
  * ```tsx
- * <div className={__yak_mergeClassNames("yX", active && "active")} />
+ * <div className={__yak_mergeClassNames(active && "active", "yX")} />
  * ```
  */
 export const mergeClassNames = (
