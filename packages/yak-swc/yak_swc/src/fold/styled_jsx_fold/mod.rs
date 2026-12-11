@@ -370,7 +370,7 @@ struct Collapse {
 }
 
 /// Resolves a chain of `styled(Parent)` components to the native element and
-/// merged class names it collapses into, parent-first
+/// merged class names it collapses into, outermost first
 ///
 /// Returns `None` unless every link is a same-file, immutable, fully static
 /// foldable component ending in a native element - a dynamic link keeps the
@@ -406,7 +406,7 @@ fn resolve_chain(
       let (element, parent_class) = resolve_chain(components, immutable, &parent_id, seen)?;
       Some((
         element,
-        merge_class_names(&parent_class, &component.class_name),
+        merge_class_names(&component.class_name, &parent_class),
       ))
     }
   }

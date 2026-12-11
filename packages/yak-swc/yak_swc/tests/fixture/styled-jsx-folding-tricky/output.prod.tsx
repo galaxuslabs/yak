@@ -44,7 +44,7 @@ const Fancy = /*YAK Extracted CSS:
 .ym7uBBu8 {
   padding: 4px;
 }
-*/ /*#__PURE__*/ __yak.__yak_div("ym7uBBu7 ym7uBBu8");
+*/ /*#__PURE__*/ __yak.__yak_div("ym7uBBu8 ym7uBBu7");
 // bails: an .attrs() chain is never registered as foldable
 const WithAttrs = /*YAK Extracted CSS:
 .ym7uBBu9 {
@@ -81,17 +81,22 @@ const Cases = ()=><>
     {((__yak_disabled)=><button disabled={__yak_disabled} className={"ym7uBBu5" + (!__yak_disabled ? " ym7uBBu6" : "")}>disabled forces the wrap</button>)(f())}
 
     { /* runtime className value merges with the dynamic class via mergeClassNames */ }
-    <button className={__yak_mergeClassNames("ym7uBBu" + (on ? " ym7uBBu1" : ""), cn(x))}>
+    <button className={__yak_mergeClassNames(cn(x), "ym7uBBu" + (on ? " ym7uBBu1" : ""))}>
       runtime className merge
     </button>
 
-    { /* a className that ran before the bound prop wraps the element */ }
-    {((__yak_className, __yak_$on)=><button className={__yak_mergeClassNames("ym7uBBu" + (__yak_$on ? " ym7uBBu1" : ""), __yak_className)}>
+    { /* a className that ran before the bound prop composes around the block */ }
+    <button className={__yak_mergeClassNames(cn(x), ((__yak_$on)=>"ym7uBBu" + (__yak_$on ? " ym7uBBu1" : ""))(f()))}>
       className composes before the prop
-    </button>)(cn(x), f())}
+    </button>
+
+    { /* a className that ran after the bound prop wraps the element */ }
+    {((__yak_$on, __yak_className)=><button className={__yak_mergeClassNames(__yak_className, "ym7uBBu" + (__yak_$on ? " ym7uBBu1" : ""))}>
+      className after the prop
+    </button>)(f(), cn(x))}
 
     { /* static component: a string className merges at compile time */ }
-    <div className={"ym7uBBu7 user"}>static merge</div>
+    <div className={"user ym7uBBu7"}>static merge</div>
 
     { /* a static component reads no prop, so its $props are dropped with their
         values - an unread $prop never evaluates, like on a dynamic component */ }
@@ -100,7 +105,7 @@ const Cases = ()=><>
     </div>
 
     { /* the chain collapses, so the usage folds to a plain div */ }
-    <div className={"ym7uBBu7 ym7uBBu8 extra"}>wrapper fold</div>
+    <div className={"extra ym7uBBu8 ym7uBBu7"}>wrapper fold</div>
 
     { /* bails: the spread renders the collapsed Fancy declaration at runtime */ }
     <Fancy {...props}>spread bail</Fancy>

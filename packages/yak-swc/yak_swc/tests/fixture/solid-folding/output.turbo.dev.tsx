@@ -19,9 +19,9 @@ export const Static = ()=><section>
     { /* folds into <button class="..."> */ }
     <button type="button" class="input_Button_m7uBBu">click</button>
     { /* a user class string merges at compile time */ }
-    <button class={"input_Button_m7uBBu user"}>merged</button>
+    <button class={"user input_Button_m7uBBu"}>merged</button>
     { /* a user class expression merges through the runtime helper */ }
-    <button class={__yak_mergeClassNames("input_Button_m7uBBu", someClass())}>runtime merged</button>
+    <button class={__yak_mergeClassNames(someClass(), "input_Button_m7uBBu")}>runtime merged</button>
   </section>;
 // a styled(Parent) chain of static components collapses to the element
 export const Base = /*YAK EXPORTED STYLED:Base:input_Base_m7uBBu*//*YAK Extracted CSS:
@@ -35,10 +35,10 @@ export const Extended = /*YAK EXPORTED STYLED:Extended:input_Extended_m7uBBu*//*
 .input_Extended_m7uBBu {
   padding: 4px;
 }
-*/ /* @refresh component */ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_span("input_Base_m7uBBu input_Extended_m7uBBu"), {
+*/ /* @refresh component */ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_span("input_Extended_m7uBBu input_Base_m7uBBu"), {
     "displayName": "Extended"
 });
-export const Chain = ()=><span class="input_Base_m7uBBu input_Extended_m7uBBu">hey</span>;
+export const Chain = ()=><span class="input_Extended_m7uBBu input_Base_m7uBBu">hey</span>;
 // the class-toggling condition folds into the class attribute, where the
 // Solid compiler keeps it reactive
 const Box = /*YAK Extracted CSS:

@@ -3,7 +3,7 @@
 exports[`renders ClockHands component 1`] = `
 <DocumentFragment>
   <div
-    class="ClockHands_ClockHand_Y1HSyQ ClockHands_SecondHand_Y1HSyQ ClockHands_SecondHand__theme_highContrast_Y1HSyQ-01"
+    class="ClockHands_SecondHand_Y1HSyQ ClockHands_SecondHand__theme_highContrast_Y1HSyQ-01 ClockHands_ClockHand_Y1HSyQ"
     style="--ClockHands_ClockHand__transform_Y1HSyQ: 0deg;"
   />
   <div

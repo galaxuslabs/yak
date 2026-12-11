@@ -89,9 +89,14 @@ const Cases = () => (
       runtime className merge
     </Toggle>
 
-    {/* a className that ran before the bound prop wraps the element */}
+    {/* a className that ran before the bound prop composes around the block */}
     <Toggle className={cn(x)} $on={f()}>
       className composes before the prop
+    </Toggle>
+
+    {/* a className that ran after the bound prop wraps the element */}
+    <Toggle $on={f()} className={cn(x)}>
+      className after the prop
     </Toggle>
 
     {/* static component: a string className merges at compile time */}

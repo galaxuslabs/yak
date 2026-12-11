@@ -15,8 +15,9 @@ export const normalizeClass = (value: unknown): string => {
 };
 
 /**
- * Merges the folded yak class name with a user `class` value.
+ * Merges a user `class` value with the folded yak class name.
  *
+ * The user class comes first, like in the runtime styled component.
  * Injected by the compiler (as `__yak_mergeClassNames`) when it replaces a JSX
  * usage of a fully static styled component with a plain element:
  * ```tsx
@@ -25,13 +26,14 @@ export const normalizeClass = (value: unknown): string => {
  * ```
  * becomes
  * ```tsx
- * <div class={__yak_mergeClassNames("yX", active() && "active")} />
+ * <div class={__yak_mergeClassNames(active() && "active", "yX")} />
  * ```
  * combineProps in styled.ts uses it for two attrs layers' classes as well.
  */
-export const mergeClasses = (yakClass: string, userClass: unknown): string | undefined => {
-  const user = normalizeClass(userClass);
-  if (!yakClass) return user || undefined;
-  if (!user) return yakClass;
-  return yakClass + " " + user;
+export const mergeClasses = (first: unknown, second: unknown): string | undefined => {
+  const a = normalizeClass(first);
+  const b = normalizeClass(second);
+  if (!a) return b || undefined;
+  if (!b) return a;
+  return a + " " + b;
 };
