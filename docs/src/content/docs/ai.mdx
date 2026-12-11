@@ -1,0 +1,35 @@
+---
+title: AI agents
+seoTitle: Use yak with AI coding agents
+description: Give coding agents the rules where yak differs from styled-components and next-yak, through AGENTS.md, llms.txt and a Markdown copy of every docs page.
+cardTitle: Use yak with | AI agents
+---
+
+Coding agents learned CSS-in-JS from styled-components, and most know yak only by its old name `next-yak`. Without yak docs in their context they write `createGlobalStyle`, use the `as` prop or import from `next-yak`. While `next-yak` 9 is still installed, a file that imports from it even builds without an error, but its styles are missing.
+
+## AGENTS.md
+
+Agents read `AGENTS.md` at the start of every task; Claude Code reads `CLAUDE.md`. A rule in that file applies without the agent having to look anything up. Paste this block into the file at the root of your project:
+
+<include lang="md" meta='title="AGENTS.md"'>../../../../packages/yak-react/agent-rules.md</include>
+
+The same block ships with the package as `node_modules/@yak/react/agent-rules.md`, in the version you installed. The README of the package points agents to it.
+
+## llms.txt and Markdown pages
+
+When an agent has web access, give it one of these URLs:
+
+- [`/llms.txt`](https://yak.style/llms.txt) holds the same rules and lists every docs page with a one-line summary.
+- [`/llms-full.txt`](https://yak.style/llms-full.txt) holds all docs pages in one file.
+- Every docs page has a Markdown copy at its URL plus `.md`, for example [`/docs/getting-started.md`](https://yak.style/docs/getting-started.md). The Markdown button at the top of each page links the same file.
+
+## Check the code
+
+The [yak CLI](/docs/cli) lets an agent check its own work without a build. Both commands print plain text when no terminal is attached:
+
+- `npx @yak/cli doctor src/Button.tsx` runs the yak lint rules, compiles the file and prints one finding per line. It exits with 1 when it finds an error.
+- `npx @yak/cli debug src/Button.tsx` prints the JSX and CSS that yak compiles the file to. It shows whether a styled component became a plain element.
+
+Neither command checks types. Only the type check of your project, like `npx tsc --noEmit`, reports the `as` prop, `.withConfig` and object styles, which yak does not support.
+
+The [ESLint plugin](/docs/eslint-plugin) reports the same lint findings in the editor. `no-next-yak-import` finds imports from the old package and fixes them, and `enforce-semicolon` finds mixins without a semicolon.
