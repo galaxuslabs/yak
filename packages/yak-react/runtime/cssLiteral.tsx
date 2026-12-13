@@ -103,8 +103,13 @@ export function css<TProps>(...args: Array<any>): StyleFunction<TProps> {
     // A CSS-module class name which got auto generated during build from static css
     // e.g. css`color: red;`
     // compiled -> css("yak31e4")
+    // An empty string is a condition that added nothing and must not replace the class name
+    // e.g. css`color: red; ${$label && css`font-weight: bold;`}` with $label = ""
+    // compiled -> css("yak31e4", "")
     if (typeof arg === "string") {
-      className = arg;
+      if (arg) {
+        className = arg;
+      }
     }
     // Dynamic CSS e.g.
     // css`${props => props.active && css`color: red;`}`

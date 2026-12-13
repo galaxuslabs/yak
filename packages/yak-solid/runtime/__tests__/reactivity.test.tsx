@@ -48,6 +48,22 @@ it("should toggle conditional classes when a signal-driven prop changes", () => 
   expect(element.className).toBe("base");
 });
 
+it("should keep the class of a nested css when a condition inside it is an empty string", () => {
+  const Component = styled.div(
+    "base",
+    (props) => props.$open && css("open", props.$label && css("label")),
+  );
+  const [label, setLabel] = createSignal("");
+  const container = renderInto(() => <Component $open $label={label()} />);
+
+  const element = container.querySelector("div")!;
+  expect(element.className).toBe("base open");
+
+  setLabel("x");
+  flush();
+  expect(element.className).toBe("base open label");
+});
+
 it("should only re-run the style memo for props used by the css", () => {
   const styleFn = vi.fn((props) => `${props.$used}px`);
   const Component = styled.div("box", { "--used": styleFn });

@@ -104,8 +104,13 @@ export function css<TProps>(...args: Array<any>): CompiledStyleProcessor<TProps>
   for (const arg of args as Array<string | NestedRuntimeStyleProcessor | CSSVariables<any>>) {
     // static css became a css-module class name at build time:
     //   css`color: red;`  ->  css("yak31e4")
+    // an empty string is a condition that added nothing, it keeps the class:
+    //   css`color: red; ${$label && css`font-weight: bold;`}` with $label = ""
+    //   ->  css("yak31e4", "")
     if (typeof arg === "string") {
-      staticClass = arg;
+      if (arg) {
+        staticClass = arg;
+      }
     }
     // conditional css stays a callback that returns another compiled css():
     //   css`${props => props.active && css`color: red;`}`
