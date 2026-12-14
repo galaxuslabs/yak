@@ -3,7 +3,7 @@ use self::fold_class_name_condition::join_folded_class_names;
 use self::fold_css_variable_function::{create_folded_css_variable_definition, CssValueText};
 use self::merge_arrow_parameters::FoldParams;
 use crate::utils::ast_helper::{str_expr, unwrap_type_casts};
-use crate::yak_imports::{YakImports, YakRuntime};
+use crate::yak_imports::YakImports;
 use rustc_hash::FxHashMap;
 use std::borrow::Cow;
 use swc_core::{
@@ -102,7 +102,7 @@ impl FoldedClassNames {
 ///
 /// `runtime_expressions` holds the compiled form of each `${...}` in the
 /// template. The builder works for every runtime: `fold_class_names` wraps the
-/// result into the folded function of the React runtime, and the styled JSX
+/// result into the folded function of the runtime, and the styled JSX
 /// fold inlines it at the usages of a component
 ///
 /// Each runtime expression must be an arrow that toggles class names or an
@@ -161,8 +161,7 @@ pub(crate) fn build_class_names(
   })
 }
 
-/// Turns the class name expression of a styled component into the "folded"
-/// function of the React runtime
+/// Turns the class name expression of a styled component into the "folded" function
 ///
 /// ```js
 /// // compiled without the folded function
@@ -182,10 +181,9 @@ pub(crate) fn build_class_names(
 /// only to add a class name
 ///
 /// Returns the flags and the folded function, e.g.
-/// `[0, ({ $on }) => "yB" + ($on ? " yB1" : "")]`, or `None` for the Solid
-/// runtime, which takes no folded function, and for a component without a
-/// condition. The component then keeps its compiled shape with one function
-/// per condition, so nothing changes for it
+/// `[0, ({ $on }) => "yB" + ($on ? " yB1" : "")]`, or `None` for a component
+/// without a condition. The component then keeps its compiled shape with one
+/// function per condition, so nothing changes for it.
 ///
 /// It adds the import of `__yak_cssValue` when the folded function needs it,
 /// see `FoldedClassNames::uses_css_value_helper`
@@ -193,9 +191,6 @@ pub(crate) fn fold_class_names(
   folded: FoldedClassNames,
   yak_imports: &mut YakImports,
 ) -> Option<Vec<Expr>> {
-  if yak_imports.runtime() != YakRuntime::React {
-    return None;
-  }
   // a component with nothing but `atoms("flex")` calls has no condition. The
   // runtime joins its class names once at definition, which a folded function
   // would do on every render

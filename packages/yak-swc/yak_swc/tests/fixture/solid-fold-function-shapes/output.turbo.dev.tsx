@@ -29,16 +29,7 @@ const Center = /*YAK Extracted CSS:
     background: black;
   }
 }
-*/ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div("input_Center_m7uBBu", ({ $variant, $on })=>$variant && $on && /*#__PURE__*/ css("input_Center___m7uBBu"), ({ $variant })=>{
-    switch($variant){
-        case "m":
-            return /*#__PURE__*/ css("input_Center___m7uBBu-01");
-        case "l":
-            return /*#__PURE__*/ css("input_Center___m7uBBu-02");
-        default:
-            return /*#__PURE__*/ css("input_Center___m7uBBu-03");
-    }
-}, ({ $foo })=>!!$foo && /*#__PURE__*/ css("input_Center___m7uBBu-04", ({ $variant })=>$variant && /*#__PURE__*/ css("input_Center__-and-$variant_m7uBBu"))), {
+*/ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div(0, ({ $variant, $on, $foo })=>"input_Center_m7uBBu" + ($variant && $on ? " input_Center___m7uBBu" : "") + ($variant === "m" ? " input_Center___m7uBBu-01" : $variant === "l" ? " input_Center___m7uBBu-02" : " input_Center___m7uBBu-03") + (!!$foo ? " input_Center___m7uBBu-04" + ($variant ? " input_Center__-and-$variant_m7uBBu" : "") : "")), {
     "displayName": "Center"
 });
 // the `atoms` call joins its class names next to the condition
@@ -46,7 +37,7 @@ const Atoms = /*YAK Extracted CSS:
 .input_Atoms__\$wide_m7uBBu {
   width: 100%;
 }
-*/ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_span("input_Atoms_m7uBBu", atoms("flex", "gap-2"), ({ $wide })=>$wide && /*#__PURE__*/ css("input_Atoms__$wide_m7uBBu")), {
+*/ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_span(0, ({ $wide })=>"input_Atoms_m7uBBu" + " flex gap-2" + ($wide ? " input_Atoms__$wide_m7uBBu" : "")), {
     "displayName": "Atoms"
 });
 // bails: the runtime passes the theme, which is unknown at build time
@@ -54,7 +45,7 @@ const Themed = /*YAK Extracted CSS:
 .input_Themed___m7uBBu {
   color: white;
 }
-*/ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div("input_Themed_m7uBBu", ({ theme, $on })=>theme.dark && $on && /*#__PURE__*/ css("input_Themed___m7uBBu")), {
+*/ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div(1, ({ $on }, style, theme)=>"input_Themed_m7uBBu" + (theme.dark && $on ? " input_Themed___m7uBBu" : "")), {
     "displayName": "Themed"
 });
 export const Usages = ({ v, $variant }: {
@@ -96,14 +87,7 @@ const Row = /*YAK Extracted CSS:
 .input_Row___m7uBBu-01 {
   opacity: 1;
 }
-*/ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div("input_Row_m7uBBu", ({ disabled })=>{
-    switch(disabled){
-        case true:
-            return /*#__PURE__*/ css("input_Row___m7uBBu");
-        default:
-            return /*#__PURE__*/ css("input_Row___m7uBBu-01");
-    }
-}), {
+*/ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div(0, ({ disabled })=>"input_Row_m7uBBu" + (disabled === true ? " input_Row___m7uBBu" : " input_Row___m7uBBu-01")), {
     "displayName": "Row"
 });
 declare const busy: () => boolean;
