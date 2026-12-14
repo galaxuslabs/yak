@@ -49,7 +49,7 @@
     },
     "./internal": {
       "types": "./dist/internal.d.ts",
-      "default": "./dist/internal.js"
+      "solid": "./dist/internal.jsx"
     },
     "./context": {
       "types": "./dist/context/index.d.ts",

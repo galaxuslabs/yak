@@ -37,5 +37,5 @@ export { cssValue as __yak_cssValue } from "./internals/cssValue.js";
 export { mergeCssProp as __yak_mergeCssProp } from "./internals/mergeCssProp.js";
 export { mergeClasses as __yak_mergeClassNames } from "./internals/mergeClasses.js";
 
-// export shorthand for DOM styled components (e.g. for styled.div)
+// the styled tags (e.g. for styled.div), each with its element as JSX
 export * from "./styledDom.js";

@@ -41,7 +41,9 @@ export default defineConfig([
     outDir: "dist",
     outExtensions,
   },
-  // internal runtime (referenced by compiled code)
+  // internal runtime (referenced by compiled code). the output keeps the JSX
+  // of styledDom.tsx, as dist/internal.jsx: the Solid compiler of the app
+  // compiles it, one way for the server and one way for the browser
   {
     entry: ["runtime/internal.ts"],
     format: ["esm"],
@@ -51,7 +53,8 @@ export default defineConfig([
     deps: { neverBundle: runtimeExternals },
     target: "es2022",
     outDir: "dist",
-    outExtensions,
+    outExtensions: () => ({ js: ".jsx", dts: ".d.ts" }),
+    inputOptions: { transform: { jsx: "preserve" } },
     outputOptions: stripJsdoc,
   },
   // theme context (separate entry so the vite plugin can alias baseContext)
