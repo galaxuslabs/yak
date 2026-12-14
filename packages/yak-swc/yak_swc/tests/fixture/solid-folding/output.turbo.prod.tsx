@@ -42,7 +42,7 @@ const Box = /*YAK Extracted CSS:
 .ym7uBBu4 {
   color: blue;
 }
-*/ /*#__PURE__*/ __yak.__yak_div("ym7uBBu3", ({ $active })=>$active && /*#__PURE__*/ css("ym7uBBu4"));
+*/ /*#__PURE__*/ __yak.__yak_div(0, ({ $active })=>"ym7uBBu3" + ($active ? " ym7uBBu4" : ""));
 export const Dynamic = (props: {
     active: () => boolean;
 })=><div class={((__yak_$active)=>"ym7uBBu3" + (__yak_$active ? " ym7uBBu4" : ""))(props.active())}/>;
@@ -52,7 +52,7 @@ const Row = /*YAK Extracted CSS:
 .ym7uBBu6 {
   opacity: 0.5;
 }
-*/ /*#__PURE__*/ __yak.__yak_div("ym7uBBu5", ({ disabled })=>disabled && /*#__PURE__*/ css("ym7uBBu6"));
+*/ /*#__PURE__*/ __yak.__yak_div(0, ({ disabled })=>"ym7uBBu5" + (disabled ? " ym7uBBu6" : ""));
 export const Wrapped = ()=><Row disabled={maybe()}/>;
 // a static css prop folds into a plain class attribute
 export const CssProp = ()=><p class={/*YAK Extracted CSS:
