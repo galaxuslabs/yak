@@ -10,7 +10,10 @@ export const revalidate = false;
 // to paste into AGENTS.md. It reads "This project styles components with yak 10 ...: <rules>
 // The docs for agents are at <llms.txt>", so this file keeps only the rules between the first
 // and the last paragraph.
-const rulesFile = readFileSync(join(process.cwd(), "../packages/yak-react/agent-rules.md"), "utf8").trim();
+const rulesFile = readFileSync(
+  join(process.cwd(), "../packages/yak-react/agent-rules.md"),
+  "utf8",
+).trim();
 const AGENT_RULES = rulesFile.slice(rulesFile.indexOf("\n\n") + 2, rulesFile.lastIndexOf("\n\n"));
 const AGENT_RULES_LEAD = "Rules for coding agents, where yak differs from styled-components:";
 
