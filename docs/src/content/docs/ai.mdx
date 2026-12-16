@@ -11,7 +11,7 @@ Where yak differs, your project already guides the agent:
 
 - The types reject what yak does not support
 - The compiler explains its errors and shows the fix, for example when a selector holds a runtime value
-- The optional [Oxlint and ESLint plugin](/docs/eslint-plugin) reports more mistakes in the editor and fixes some of them
+- The optional [Oxlint and ESLint plugin](/docs/eslint-plugin) adds additional guidance on best practices and optimizations
 
 The steps below are optional. They give an agent the rules of yak before it writes the first line, so it picks the fastest output from the start: `css` blocks that compile to static classes, and components that compile to plain elements.
 
@@ -27,15 +27,15 @@ The same block ships with the package as `node_modules/@yak/react/agent-rules.md
 
 When an agent has web access, give it one of these URLs:
 
-- [`/llms.txt`](https://yak.style/llms.txt) holds the same rules and lists every docs page with a one-line summary.
-- [`/llms-full.txt`](https://yak.style/llms-full.txt) holds all docs pages in one file.
-- Every docs page has a Markdown copy at its URL plus `.md`, for example [`/docs/getting-started.md`](https://yak.style/docs/getting-started.md). The Markdown button at the top of each page links the same file.
+- [`/llms.txt`](https://yak.style/llms.txt) holds the same rules and lists every docs page with a one-line summary
+- [`/llms-full.txt`](https://yak.style/llms-full.txt) holds all docs pages in one file
+- Every docs page has a Markdown copy at its URL plus `.md`, for example [`/docs/getting-started.md`](https://yak.style/docs/getting-started.md). The Markdown button at the top of each page links the same file
 
 ## Debug the output
 
 The [yak CLI](/docs/cli) helps an agent hunt a bug or check performance without a build. Both commands print plain text when no terminal is attached:
 
-- `npx @yak/cli doctor src/Button.tsx` runs the yak lint rules, compiles the file and prints one finding per line. It exits with 1 when it finds an error.
-- `npx @yak/cli debug src/Button.tsx` prints the JSX and CSS that yak compiles the file to. It shows whether a styled component became a plain element.
+- `npx @yak/cli doctor src/Button.tsx` runs the yak lint rules, compiles the file and prints one finding per line. It exits with 1 when it finds an error
+- `npx @yak/cli debug src/Button.tsx` prints the JSX and CSS that yak compiles the file to. It shows whether a styled component became a plain element
 
 The [ESLint plugin](/docs/eslint-plugin) reports the same lint findings in the editor. `no-next-yak-import` finds imports from the old package and fixes them, and `enforce-semicolon` finds mixins without a semicolon.
