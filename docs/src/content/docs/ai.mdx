@@ -1,11 +1,19 @@
 ---
 title: AI agents
 seoTitle: Use yak with AI coding agents
-description: Give coding agents the rules where yak differs from styled-components and next-yak, through AGENTS.md, llms.txt and a Markdown copy of every docs page.
+description: yak uses plain CSS and the styled-components API, which coding agents already write well. Optional rules for AGENTS.md and llms.txt cover where yak differs.
 cardTitle: Use yak with | AI agents
 ---
 
-Coding agents learned CSS-in-JS from styled-components, and most know yak only by its old name `next-yak`. Without yak docs in their context they write `createGlobalStyle`, use the `as` prop or import from `next-yak`. While `next-yak` 9 is still installed, a file that imports from it even builds without an error, but its styles are missing.
+Coding agents write good yak code without extra help. yak styles components with plain CSS, and models learned CSS from decades of code, specs and guides. The styled-components API is just as familiar: models learned it from styled-components, Emotion, goober and next-yak code.
+
+Where yak differs, your project already guides the agent:
+
+- The types reject what yak does not support, like the `as` prop or object styles.
+- The compiler explains its errors and shows the fix, for example when a selector holds a runtime value.
+- The [ESLint plugin](/docs/eslint-plugin) reports more mistakes in the editor and fixes some of them.
+
+The steps below are optional. They give an agent the rules of yak before it writes the first line, so it picks the fastest output from the start: `css` blocks that compile to static classes, and components that compile to plain elements.
 
 ## AGENTS.md
 
@@ -23,13 +31,11 @@ When an agent has web access, give it one of these URLs:
 - [`/llms-full.txt`](https://yak.style/llms-full.txt) holds all docs pages in one file.
 - Every docs page has a Markdown copy at its URL plus `.md`, for example [`/docs/getting-started.md`](https://yak.style/docs/getting-started.md). The Markdown button at the top of each page links the same file.
 
-## Check the code
+## Debug the output
 
-The [yak CLI](/docs/cli) lets an agent check its own work without a build. Both commands print plain text when no terminal is attached:
+The [yak CLI](/docs/cli) helps an agent hunt a bug or check performance without a build. Both commands print plain text when no terminal is attached:
 
 - `npx @yak/cli doctor src/Button.tsx` runs the yak lint rules, compiles the file and prints one finding per line. It exits with 1 when it finds an error.
 - `npx @yak/cli debug src/Button.tsx` prints the JSX and CSS that yak compiles the file to. It shows whether a styled component became a plain element.
-
-Neither command checks types. Only the type check of your project, like `npx tsc --noEmit`, reports the `as` prop, `.withConfig` and object styles, which yak does not support.
 
 The [ESLint plugin](/docs/eslint-plugin) reports the same lint findings in the editor. `no-next-yak-import` finds imports from the old package and fixes them, and `enforce-semicolon` finds mixins without a semicolon.
