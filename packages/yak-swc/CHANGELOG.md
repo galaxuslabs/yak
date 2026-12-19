@@ -1,5 +1,9 @@
 # @yak/swc
 
+## 10.2.4
+
+No changes in this release.
+
 ## 10.2.3
 
 ### Patch Changes
