@@ -245,6 +245,31 @@ it("should execute runtime styles recursively", () => {
   `);
 });
 
+it("should keep the class of a nested css when a condition inside it is an empty string", () => {
+  const Component = styled.div(
+    "base",
+    ({ $open, $label }) => $open && css("open", $label && css("label")),
+  );
+
+  const { container } = render(
+    <>
+      <Component $open $label="" />
+      <Component $open $label="x" />
+    </>,
+  );
+
+  expect(container).toMatchInlineSnapshot(`
+    <div>
+      <div
+        class="base open"
+      />
+      <div
+        class="base open label"
+      />
+    </div>
+  `);
+});
+
 it("should allow using refs", () => {
   const Component = styled.input();
 

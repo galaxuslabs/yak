@@ -25,6 +25,18 @@ describe("cssLiteral css function", () => {
 
       expect(classNames.size).toBe(0);
     });
+
+    it("should keep the class name when a later argument is an empty string", () => {
+      const classNames = new Set<string>();
+      const style: React.CSSProperties = {};
+      const props = { theme: {} };
+
+      // compiled form of css`color: red; ${$label && css`...`}` for $label = ""
+      const processor = css("static-class-name", "");
+      processor(props, classNames, style);
+
+      expect([...classNames]).toEqual(["static-class-name"]);
+    });
   });
 
   describe("dynamic CSS functions", () => {

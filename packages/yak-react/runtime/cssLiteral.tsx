@@ -104,7 +104,10 @@ export function css<TProps>(...args: Array<any>): StyleFunction<TProps> {
     // e.g. css`color: red;`
     // compiled -> css("yak31e4")
     if (typeof arg === "string") {
-      className = arg;
+      // An empty string is a condition that added nothing and must not replace the class name
+      if (arg) {
+        className = arg;
+      }
     }
     // Dynamic CSS e.g.
     // css`${props => props.active && css`color: red;`}`
