@@ -4,6 +4,7 @@
   // every <Tab>```bash ...``` </Tab> block, so .mdx is off limits. .md has no JSX and
   // stays formatted.
   "ignorePatterns": [
+    "packages/cli/test/fixtures/**",
     "**/*.mdx",
     "**/dist/",
     "**/.next/",

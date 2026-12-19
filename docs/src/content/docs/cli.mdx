@@ -1,0 +1,184 @@
+---
+title: CLI
+seoTitle: The yak command line tool
+description: Check a file with the yak lint rules and see the JSX and CSS that yak compiles it to, without running a build. Works for people and for coding agents.
+cardTitle: Debug yak code | from the terminal
+---
+
+The `yak` command of the `@yak/cli` package checks yak code and shows what yak compiles it to, without a Next.js or Vite build.
+It needs no install: `npx` downloads it.
+
+```bash
+npx @yak/cli doctor src/Button.tsx    # check a file with the yak lint rules and compile it
+npx @yak/cli debug src/Button.tsx     # print the JSX and CSS yak compiles the file to
+npx @yak/cli repl                     # compile code as you type it
+```
+
+`npx @yak/cli` alone prints the help.
+A project that installs `@yak/cli` can run the short `npx yak doctor`. Without the install, `npx yak` downloads a different package named `yak`.
+
+## Which compiler it uses
+
+`yak debug` and `yak repl` compile with the `@yak/react`, `@yak/swc` and `@swc/core` that your project has installed.
+Each run of `yak debug` and `yak repl` names the versions on stderr:
+
+```
+yak debug using @yak/react 10.2.0 + @yak/swc 10.2.0 from this project
+```
+
+Run the CLI in the folder where you start your dev server. yak builds each class name from the file's path, so the
+names then match your production build.
+
+Outside a project, pass `@yak/react` to `npx`:
+
+```bash
+npx -p @yak/cli -p @yak/react yak debug -e 'const A = styled.div`color: red;`'
+```
+
+## yak doctor
+
+`yak doctor` checks files with the recommended rules of the [ESLint plugin](/docs/eslint-plugin). It ignores your own
+lint config, so it reports the same on every machine. It also compiles the files you name and the files in the
+folders you name, which finds errors the rules can't see:
+
+```
+$ npx @yak/cli doctor src/Box.tsx src/Card.tsx
+src/Box.tsx
+  4:3  error    Nesting selector missing. Did you forget the &?  @yak/css-nesting-operator
+
+src/Card.tsx
+  5:14  error    Dynamic values in CSS properties must be wrapped in arrow functions to make runtime behavior explicit. Example: ${() => getValue()} instead of ${getValue()}  compile
+
+✖ 2 errors, 0 warnings in 2 files
+```
+
+A finding that ends with `compile` in place of a rule name comes from compiling the file, like a value imported from
+another file that doesn't exist.
+
+Without arguments, `yak doctor` lints every file below the current folder. It checks the files that `.gitignore` lists
+too, and skips `node_modules` and folders that start with a dot, like `.next`. It doesn't compile them, because that
+takes too long on a large project. `yak doctor` doesn't check types: run `tsc --noEmit` for that.
+
+`yak doctor -e '<code>'` and `yak doctor -` check a snippet. The [yak debug](#yak-debug) section explains how a
+snippet compiles.
+
+## yak debug
+
+`yak debug` prints what yak compiles a file to and exits. Each part of the output is a view: by default the JSX with
+yak applied and the CSS, and the flags below pick others. For this file:
+
+```tsx title="src/Button.tsx"
+import { styled } from "@yak/react";
+import { colors } from "./theme";
+
+const Button = styled.button`
+  background-color: ${colors.primary};
+`;
+
+export const App = () => <Button>Hi</Button>;
+```
+
+it prints:
+
+```
+$ npx @yak/cli debug src/Button.tsx
+// jsx: src/Button.tsx
+import "./theme";
+import "./Button.yak.css";
+
+export const App = () => <button className="ytGDcu1">Hi</button>;
+
+/* css: src/Button.yak.css */
+.ytGDcu1 {
+  background-color: #007bff;
+}
+```
+
+The styled component became a plain `<button>`, and the CSS shows the color from `theme.ts` filled in, as in the
+build. Values from `.yak.ts` files get filled in the same way.
+
+By default the JSX and JS views are optimized after yak: the output above leaves out the declaration of `Button`,
+because nothing uses it any more. `--no-dce` shows what yak wrote. When no code remains, a note says so.
+
+`yak debug` also runs the lint rules of `yak doctor`. When they find something, it lists the findings after the views
+by rule name, without the messages, and names the `yak doctor` command that shows them:
+
+```
+src/Card.tsx:4:36  warning  @yak/style-conditions
+yak doctor src/Card.tsx shows how to fix them
+```
+
+These lines go to stderr and don't change the exit code. When the code doesn't compile, `yak debug` shows the compile
+errors in place of the views and leaves out a finding on the line of a compile error, which names the same problem.
+
+When yak writes code that doesn't parse, `yak debug` still prints the views, with the JSX and JS unformatted. A line on
+stderr names the position in the view that `--jsx --no-dce` prints, and the exit code is 2:
+
+```
+yak wrote code that doesn't parse: await isn't allowed in non-async function at 8:126 of the --jsx --no-dce view. This is a bug in yak, please report it at https://github.com/galaxuslabs/yak/issues
+```
+
+It checks the code before it gets optimized, because the optimizer can remove the part that doesn't parse.
+
+| Flag | What it does |
+| --- | --- |
+| `--jsx`, `--js`, `--css` | Pick the views. Any of them replaces the default of JSX and CSS. `--js` also compiles the JSX |
+| `--no-minify` | Readable class names and display names, as in development |
+| `--comments` | Show the comments the compiler adds, like the CSS of each component. Your own comments always show |
+| `--no-fold` | Keep each styled component as a component instead of turning its usages into plain elements, see [folding](/docs/folding). Its declaration still folds to a call like `__yak_div(<number>, fn)` |
+| `--no-dce` | Keep unused code and conditions with a known result, which a minifier removes. This shows what yak wrote |
+| `--watch` | Recompile on every save. The keys `m`, `f`, `d` and `o` toggle the options, and the bottom line lists them |
+| `--share` | Print a [playground](/playground) link instead of the views, with the file and the project files it imports, which stderr lists as tabs. The playground renders the default export or an export named `App` in the preview, and the CLI notes when there is neither. In a terminal, the link opens in the browser. When the code doesn't compile, the errors follow the link and the exit code is 1 |
+
+The options and their defaults are the ones of the playground menu. The defaults show the production build, so the
+output matches what ships to your users.
+
+To compile a snippet, pass it with `-e` or on stdin. Use single quotes, because the shell runs the backticks of a
+template literal inside double quotes as a command:
+
+```bash
+npx @yak/cli debug -e 'const Box = styled.div`color: red;`; export const App = () => <Box />;'
+
+npx @yak/cli debug - <<'EOF'
+const Box = styled.div`color: red;`;
+export const App = () => <Box />;
+EOF
+```
+
+A snippet compiles as `repl.tsx` in the current folder, so its relative imports work. When it uses `styled`, `css` or
+`keyframes` without an import, yak adds `import { styled } from "@yak/react"`.
+
+## yak repl
+
+`yak repl` compiles code as you type it. Each time you compile, it adds the code you typed to one file named
+`repl.tsx`, which it never writes to disk, so later code can use a component you defined before. Code that fails to
+compile stays out of the file.
+
+- **Enter** adds a line.
+- **Alt+Enter** compiles. Terminals that report Ctrl+Enter or Shift+Enter as their own key compile with those too.
+- **Ctrl+C** clears the code you are typing, or quits when there is none.
+- **Ctrl+D** quits when there is no code you are typing.
+
+A line that starts with `.` is a command: `.clear`, `.undo`, `.show`, `.editor`, `.copy`, `.share`, `.exit`, the option toggles
+`.minify`, `.fold`, `.dce` and `.comments`, and the view toggles `.jsx`, `.js` and `.css`. `.help` lists them.
+
+## For coding agents
+
+The CLI prints plain text when no terminal is attached:
+
+- No colors and no key hints.
+- Each view starts with a comment that is valid in its language: `// jsx: <file>`, `// js: <file>` and
+  `/* css: <file> */`. A single view, like `--css` alone, prints without a header, so
+  `yak debug a.tsx --css > a.css` writes a clean file.
+- The version line, notes and warnings go to stderr.
+- Compile errors print one per line: `<file>:<line>:<column>  error  <message>`.
+- `yak doctor` findings print one per line too, with the rule at the end:
+  `<file>:<line>:<column>  <error or warning>  <message>  <rule>`.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Success. Warnings alone exit with 0 |
+| `1` | The code has a problem: a lint error or a compile error |
+| `2` | The call or the setup has a problem: a bad flag, a missing file or no `@yak/react`. A bug in yak exits with 2 too: the CLI crashes, or yak writes code that doesn't parse |
+
+`yak repl` and `yak debug --watch` need a terminal and exit with 2 without one.

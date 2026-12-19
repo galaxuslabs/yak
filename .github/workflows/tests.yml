@@ -13,6 +13,9 @@ on:
       - "packages/yak-swc/**"
       - "packages/yak-storybook/**"
       - "packages/yak-eslint-plugin/**"
+      - "packages/cli/**"
+      - "docs/src/lib/playground/options.ts"
+      - "docs/src/lib/playground/share-dictionaries/**"
       - ".github/workflows/tests.yml"
   pull_request:
     branches: ["main"]
@@ -26,6 +29,9 @@ on:
       - "packages/yak-swc/**"
       - "packages/yak-storybook/**"
       - "packages/yak-eslint-plugin/**"
+      - "packages/cli/**"
+      - "docs/src/lib/playground/options.ts"
+      - "docs/src/lib/playground/share-dictionaries/**"
       - ".github/workflows/tests.yml"
   workflow_dispatch:
 
