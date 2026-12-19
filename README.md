@@ -151,6 +151,10 @@ npm install --save-dev @yak/eslint-plugin
 
 See the [ESLint plugin guide](https://yak.style/docs/eslint-plugin).
 
+### AI coding agents
+
+yak differs from styled-components in ways that coding agents get wrong. The [AI agents page](https://yak.style/docs/ai) has a block of rules to paste into `AGENTS.md`, and [llms.txt](https://yak.style/llms.txt) lists every docs page as Markdown.
+
 ## Compatibility
 
 | @yak/react | Next.js   | Vite     | React | swc_core |
@@ -230,7 +234,7 @@ const ExampleComponent = () => {
 
 ### Targeting Components
 
-In yak, you can target other components directly using CSS selectors as long as they are **in the same file**:
+In yak, you can target other components directly in CSS selectors, including components imported from other files:
 
 ```jsx
 import { styled, keyframes } from "@yak/react";

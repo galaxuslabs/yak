@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm run prepare:assets && next dev",
-    "build": "pnpm run prepare:assets && pnpm run build:wasm && next build",
+    "build": "pnpm run prepare:assets && pnpm run build:wasm && next build && node scripts/copy-markdown-pages.ts",
     "start": "next start",
     "postinstall": "fumadocs-mdx",
     "og": "node scripts/generate-og.ts",
