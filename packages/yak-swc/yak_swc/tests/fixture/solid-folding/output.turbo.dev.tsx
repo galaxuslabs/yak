@@ -48,7 +48,7 @@ const Box = /*YAK Extracted CSS:
 .input_Box__\$active_m7uBBu {
   color: blue;
 }
-*/ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div("input_Box_m7uBBu", ({ $active })=>$active && /*#__PURE__*/ css("input_Box__$active_m7uBBu")), {
+*/ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div(0, ({ $active })=>"input_Box_m7uBBu" + ($active ? " input_Box__$active_m7uBBu" : "")), {
     "displayName": "Box"
 });
 export const Dynamic = (props: {
@@ -60,7 +60,7 @@ const Row = /*YAK Extracted CSS:
 .input_Row__disabled_m7uBBu {
   opacity: 0.5;
 }
-*/ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div("input_Row_m7uBBu", ({ disabled })=>disabled && /*#__PURE__*/ css("input_Row__disabled_m7uBBu")), {
+*/ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div(0, ({ disabled })=>"input_Row_m7uBBu" + (disabled ? " input_Row__disabled_m7uBBu" : "")), {
     "displayName": "Row"
 });
 export const Wrapped = ()=><Row disabled={maybe()}/>;
