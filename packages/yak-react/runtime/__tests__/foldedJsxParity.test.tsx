@@ -23,14 +23,11 @@ const Base = (props) => <p {...props} />;
 const Extended = styledFn(Base)("extendedClass");
 const ExtendedCard = styledFn(Card)("extendedCardClass");
 // A styled(Card) chain of same-file static components collapses to a plain
-// element carrying every class, parent-first
+// element carrying every class, outermost first
 const ExtendedCardTwice = styledFn(ExtendedCard)("extendedTwiceClass");
 
 const renderedHtml = (element) => render(element).container.innerHTML;
-// sorted because the runtime puts the incoming className first while the
-// fold puts the static class first - the class names are unique so the
-// order is irrelevant
-const renderedClassNames = (element) => [...render(element).container.firstChild.classList].sort();
+const renderedClassNames = (element) => [...render(element).container.firstChild.classList];
 
 it("renders the same DOM as a plain usage", () => {
   expect(renderedHtml(<div className="yakClass">hi</div>)).toEqual(renderedHtml(<Card>hi</Card>));
@@ -50,14 +47,14 @@ it("renders the same DOM with forwarded attributes", () => {
 });
 
 it("renders the same class names when merging a className", () => {
-  expect(renderedClassNames(<div className={mergeClassNames("yakClass", "user")} />)).toEqual(
+  expect(renderedClassNames(<div className={mergeClassNames("user", "yakClass")} />)).toEqual(
     renderedClassNames(<Card className="user" />),
   );
 });
 
 it("ignores falsy class names", () => {
   const active = false;
-  expect(renderedHtml(<div className={mergeClassNames("yakClass", active && "active")} />)).toEqual(
+  expect(renderedHtml(<div className={mergeClassNames(active && "active", "yakClass")} />)).toEqual(
     '<div class="yakClass"></div>',
   );
 });
@@ -75,19 +72,19 @@ it("renders the same class names as a wrapped yak component", () => {
 });
 
 it("renders the same class names as a collapsed chain", () => {
-  expect(renderedClassNames(<div className="yakClass extendedCardClass">hi</div>)).toEqual(
+  expect(renderedClassNames(<div className="extendedCardClass yakClass">hi</div>)).toEqual(
     renderedClassNames(<ExtendedCard>hi</ExtendedCard>),
   );
 });
 
 it("renders the same class names as a collapsed three-level chain", () => {
   expect(
-    renderedClassNames(<div className="yakClass extendedCardClass extendedTwiceClass">hi</div>),
+    renderedClassNames(<div className="extendedTwiceClass extendedCardClass yakClass">hi</div>),
   ).toEqual(renderedClassNames(<ExtendedCardTwice>hi</ExtendedCardTwice>));
 });
 
 it("merges a className into a collapsed chain", () => {
-  expect(renderedClassNames(<div className="yakClass extendedCardClass user" />)).toEqual(
+  expect(renderedClassNames(<div className="user extendedCardClass yakClass" />)).toEqual(
     renderedClassNames(<ExtendedCard className="user" />),
   );
 });
@@ -110,8 +107,8 @@ it("renders the same DOM as the runtime for inlined $prop conditions", () => {
 });
 
 it("keeps only the static class for undefined class names", () => {
-  expect(mergeClassNames("yakClass", undefined)).toBe("yakClass");
-  expect(mergeClassNames("yakClass", null)).toBe("yakClass");
-  expect(mergeClassNames("yakClass", "")).toBe("yakClass");
-  expect(mergeClassNames("yakClass", "user extra")).toBe("yakClass user extra");
+  expect(mergeClassNames(undefined, "yakClass")).toBe("yakClass");
+  expect(mergeClassNames(null, "yakClass")).toBe("yakClass");
+  expect(mergeClassNames("", "yakClass")).toBe("yakClass");
+  expect(mergeClassNames("user extra", "yakClass")).toBe("user extra yakClass");
 });

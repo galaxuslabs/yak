@@ -159,7 +159,7 @@ const yakStyled: StyledInternal = (Component, attrs) => {
             className?: string;
           };
           // The incoming class names come first, like in the dynamic function:
-          // styled(styled.div("a"))("b") with className="in" renders "in a b".
+          // styled(styled.div("a"))("b") with className="in" renders "in b a".
           // A component without any class name renders no class attribute
           const incoming = source.className;
           filteredProps.className = staticClassName
@@ -469,7 +469,7 @@ const buildRuntimeStylesProcessor = <T,>(
 ): RuntimeStyleProcessor<T> => {
   if (runtimeStylesFn && parentRuntimeStylesFn) {
     // a chain of folded and static levels stays folded: one function returns
-    // the class string of every level, parent first
+    // the class string of every level, outermost first
     const chainFold = joinFoldFunctions(parentRuntimeStylesFn, runtimeStylesFn);
     if (chainFold) {
       return foldedProcessor(
@@ -482,8 +482,37 @@ const buildRuntimeStylesProcessor = <T,>(
       classNames: Parameters<RuntimeStyleProcessor<T>>[1],
       style: React.CSSProperties,
     ) => {
-      parentRuntimeStylesFn(props, classNames, style);
-      runtimeStylesFn(props, classNames, style);
+      // the parent runs first, but its classes go after the classes of this
+      // level, like a className this level passes to the parent. Both levels
+      // can still read and remove every class
+      const parentClassNames = new ClassNames();
+      parentRuntimeStylesFn(
+        props,
+        {
+          add: (className) => parentClassNames.add(className),
+          has: (className) => parentClassNames.has(className) || classNames.has(className),
+          delete: (className) => {
+            parentClassNames.delete(className);
+            classNames.delete(className);
+          },
+        },
+        style,
+      );
+      runtimeStylesFn(
+        props,
+        {
+          add: (className) => classNames.add(className),
+          has: (className) => classNames.has(className) || parentClassNames.has(className),
+          delete: (className) => {
+            classNames.delete(className);
+            parentClassNames.delete(className);
+          },
+        },
+        style,
+      );
+      if (parentClassNames.value) {
+        classNames.add(parentClassNames.value);
+      }
     };
     // the chain is dynamic if any level is dynamic
     return runtimeStylesFn.$dynamic || parentRuntimeStylesFn.$dynamic
@@ -491,8 +520,8 @@ const buildRuntimeStylesProcessor = <T,>(
       : Object.assign(combined, {
           $dynamic: false as const,
           $className: joinStaticClassNames(
-            parentRuntimeStylesFn.$className,
             runtimeStylesFn.$className,
+            parentRuntimeStylesFn.$className,
           ),
         });
   }
@@ -527,7 +556,10 @@ const foldFlagsOf = (processor: RuntimeStyleProcessor<any>) =>
 /**
  * Combines the levels of a `styled(styled(...))` chain into one fold
  * function if every level is folded or static, e.g. a static parent `"yA"`
- * and a folded child `f` give `(p, s, t) => "yA " + f(p, s, t)`
+ * and a folded child `f` give `(p, s, t) => f(p, s, t) + " yA"`
+ *
+ * The child comes first, like a className it passes to the parent, so a
+ * folded usage that renders `<Parent className="yB">` gives the same order
  *
  * Returns undefined if one level is neither, so the chain keeps the generic
  * path
@@ -542,8 +574,11 @@ const joinFoldFunctions = (
     return undefined;
   }
   if (parentFold && ownFold) {
-    return (props, style, theme) =>
-      parentFold(props, style, theme) + " " + ownFold(props, style, theme);
+    return (props, style, theme) => {
+      // the parent runs first, like on the generic path
+      const parentClassName = parentFold(props, style, theme);
+      return ownFold(props, style, theme) + " " + parentClassName;
+    };
   }
   // one level is folded: the other one must be static
   const other = parentFold ? own : parent;
@@ -555,16 +590,16 @@ const joinFoldFunctions = (
     return parentFold || ownFold;
   }
   return parentFold
-    ? (props, style, theme) => parentFold(props, style, theme) + " " + className
-    : (props, style, theme) => className + " " + ownFold!(props, style, theme);
+    ? (props, style, theme) => className + " " + parentFold(props, style, theme)
+    : (props, style, theme) => ownFold!(props, style, theme) + " " + className;
 };
 
 /**
- * Joins the `$className` of two static processors, the parent first:
+ * Joins the `$className` of two static processors, the child first:
  * join("a", "b") gives "a b" and join("", "b") gives "b"
  */
-const joinStaticClassNames = (parent: string, own: string) =>
-  parent && own ? parent + " " + own : parent || own;
+const joinStaticClassNames = (own: string, parent: string) =>
+  own && parent ? own + " " + parent : own || parent;
 
 /**
  * Internal function where attrs are passed to be processed

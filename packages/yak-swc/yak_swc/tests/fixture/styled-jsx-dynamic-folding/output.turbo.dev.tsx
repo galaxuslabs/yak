@@ -305,17 +305,17 @@ const Optimizable = ({ active, size, i: i1 }: {
       inlines the attribute expression and drops all $props
     </span>
     <span className={"input_IconContainer_m7uBBu" + (void 0 ? " input_IconContainer__$hasChildren_m7uBBu" : "")}>absent $props count as undefined</span>
-    <span className={"input_IconContainer_m7uBBu" + (true ? " input_IconContainer__$hasChildren_m7uBBu" : "") + " user"}>
+    <span className={"user " + ("input_IconContainer_m7uBBu" + (true ? " input_IconContainer__$hasChildren_m7uBBu" : ""))}>
       static class merge
     </span>
-    <span className={__yak_mergeClassNames("input_IconContainer_m7uBBu" + (true ? " input_IconContainer__$hasChildren_m7uBBu" : ""), active && "on")}>
+    <span className={__yak_mergeClassNames(active && "on", "input_IconContainer_m7uBBu" + (true ? " input_IconContainer__$hasChildren_m7uBBu" : ""))}>
       runtime class merge
     </span>
-    <span className={"input_IconContainer_m7uBBu" + (true ? " input_IconContainer__$hasChildren_m7uBBu" : "") + /*YAK Extracted CSS:
+    <span className={/*YAK Extracted CSS:
 .input_Optimizable_m7uBBu {
   color: orange;
 }
-*/ " input_Optimizable_m7uBBu"}>
+*/ "input_Optimizable_m7uBBu " + ("input_IconContainer_m7uBBu" + (true ? " input_IconContainer__$hasChildren_m7uBBu" : ""))}>
       css prop merge
     </span>
     <p className={"input_Many_m7uBBu" + ("primary" === "primary" ? " input_Many___m7uBBu" : " input_Many___m7uBBu-01") + (true ? " input_Many__$bold_m7uBBu" : "")}>
@@ -359,10 +359,12 @@ const Optimizable = ({ active, size, i: i1 }: {
     <div id={props.getSize()} className={"input_Boxed_m7uBBu" + (active ? " input_Boxed__$v_m7uBBu" : "")}>inlined: unread attribute stays put</div>
     { /* an arrow may move, so an event handler never forces the element-wrap */ }
     <div className={((__yak_$v)=>"input_Boxed_m7uBBu" + (__yak_$v ? " input_Boxed__$v_m7uBBu" : ""))(props.roll())} onClick={()=>props.track()}>bound: handler may move</div>
-    { /* the user className composes around the block, after it - which is where
-        it already ran */ }
-    <div className={((__yak_$v)=>"input_Boxed_m7uBBu" + (__yak_$v ? " input_Boxed__$v_m7uBBu" : ""))(props.roll()) + " user"}>bound: static className merge</div>
-    <div className={__yak_mergeClassNames(((__yak_$v)=>"input_Boxed_m7uBBu" + (__yak_$v ? " input_Boxed__$v_m7uBBu" : ""))(props.roll()), size)}>bound: runtime className merge</div>
+    { /* the user className composes around the block, before it - a string or
+        a plain identifier evaluates nothing, so its position does not matter */ }
+    <div className={"user " + ((__yak_$v)=>"input_Boxed_m7uBBu" + (__yak_$v ? " input_Boxed__$v_m7uBBu" : ""))(props.roll())}>bound: static className merge</div>
+    <div className={__yak_mergeClassNames(size, ((__yak_$v)=>"input_Boxed_m7uBBu" + (__yak_$v ? " input_Boxed__$v_m7uBBu" : ""))(props.roll()))}>bound: runtime className merge</div>
+    { /* the user className ran BEFORE the roll, which is where it composes */ }
+    <div className={__yak_mergeClassNames(props.getSize(), ((__yak_$v)=>"input_Boxed_m7uBBu" + (__yak_$v ? " input_Boxed__$v_m7uBBu" : ""))(props.roll()))}>bound: className ran first</div>
     <button className={"input_MemberButton_m7uBBu" + (!(i1 % 4 !== 0) ? " input_MemberButton___m7uBBu" : "") + ("primary" === "secondary" ? " input_MemberButton___m7uBBu-01" : "") + ("primary" === "ghost" ? " input_MemberButton___m7uBBu-02" : "") + (i1 % 3 === 0 ? " input_MemberButton__p_$fullWidth_m7uBBu" : "")}>
       {i1}
     </button>
@@ -378,9 +380,9 @@ const Optimizable = ({ active, size, i: i1 }: {
     {((__yak_$a, __yak_id, __yak_$b)=><div id={__yak_id} className={"input_Pair_m7uBBu" + (__yak_$a ? " input_Pair__$a_m7uBBu" : "") + (__yak_$b ? " input_Pair__$b_m7uBBu" : "")}>
       wrapped: nothing may jump the block
     </div>)(props.roll(), props.getSize(), props.roll())}
-    { /* the user className ran BEFORE the roll, and it composes around the
-        block, which would run it after - so this escalates too */ }
-    {((__yak_className, __yak_$v)=><div className={__yak_mergeClassNames("input_Boxed_m7uBBu" + (__yak_$v ? " input_Boxed__$v_m7uBBu" : ""), __yak_className)}>wrapped: className ran first</div>)(props.getSize(), props.roll())}
+    { /* the user className ran AFTER the roll, and it composes around the
+        block, which would run it before - so this escalates too */ }
+    {((__yak_$v, __yak_className)=><div className={__yak_mergeClassNames(__yak_className, "input_Boxed_m7uBBu" + (__yak_$v ? " input_Boxed__$v_m7uBBu" : ""))}>wrapped: className ran last</div>)(props.roll(), props.getSize())}
     { /* an unread $prop is dropped before the DOM, so its value never runs at
         all - a side effect nobody consumes, which React's purity rule already
         forbids */ }

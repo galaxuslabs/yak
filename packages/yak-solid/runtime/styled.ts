@@ -318,13 +318,45 @@ const composeAttrs = (attrs?: RuntimeAttrs, parent?: RuntimeAttrs): RuntimeAttrs
   };
 };
 
-/** parent styles before own styles, with one collector and one style object */
+/**
+ * parent styles run before own styles, with one style object. the parent
+ * classes go after the own classes, like a class this level passes to the
+ * parent. both levels can still read and remove every class
+ */
 const composeStyles = (own: StyleProcessor, parent?: StyleProcessor): StyleProcessor => {
   if (!parent) return own;
   return Object.assign(
     (props: unknown, classes: Parameters<StyleProcessor>[1], style: StyleObject) => {
-      parent(props, classes, style);
-      own(props, classes, style);
+      const parentClasses = new Classes();
+      parent(
+        props,
+        {
+          add: (name) => {
+            if (!classes.has(name)) parentClasses.add(name);
+          },
+          has: (name) => parentClasses.has(name) || classes.has(name),
+          delete: (name) => {
+            parentClasses.delete(name);
+            classes.delete(name);
+          },
+        },
+        style,
+      );
+      own(
+        props,
+        {
+          add: (name) => {
+            if (!parentClasses.has(name)) classes.add(name);
+          },
+          has: (name) => classes.has(name) || parentClasses.has(name),
+          delete: (name) => {
+            classes.delete(name);
+            parentClasses.delete(name);
+          },
+        },
+        style,
+      );
+      if (parentClasses.value) classes.add(parentClasses.value);
     },
     { $dynamic: own.$dynamic || parent.$dynamic },
   ) as StyleProcessor;

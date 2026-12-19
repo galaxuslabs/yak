@@ -250,10 +250,12 @@ const Optimizable = ({ active, size, i }: { active?: boolean; size?: string, i: 
     <Boxed $v={active} id={props.getSize()}>inlined: unread attribute stays put</Boxed>
     {/* an arrow may move, so an event handler never forces the element-wrap */}
     <Boxed $v={props.roll()} onClick={() => props.track()}>bound: handler may move</Boxed>
-    {/* the user className composes around the block, after it - which is where
-        it already ran */}
+    {/* the user className composes around the block, before it - a string or
+        a plain identifier evaluates nothing, so its position does not matter */}
     <Boxed $v={props.roll()} className="user">bound: static className merge</Boxed>
     <Boxed $v={props.roll()} className={size}>bound: runtime className merge</Boxed>
+    {/* the user className ran BEFORE the roll, which is where it composes */}
+    <Boxed className={props.getSize()} $v={props.roll()}>bound: className ran first</Boxed>
     <MemberButton $active={i % 4 !== 0} $fullWidth={i % 3 === 0} $variant="primary">
       {i}
     </MemberButton>
@@ -269,9 +271,9 @@ const Optimizable = ({ active, size, i }: { active?: boolean; size?: string, i: 
     <Pair $a={props.roll()} id={props.getSize()} $b={props.roll()}>
       wrapped: nothing may jump the block
     </Pair>
-    {/* the user className ran BEFORE the roll, and it composes around the
-        block, which would run it after - so this escalates too */}
-    <Boxed className={props.getSize()} $v={props.roll()}>wrapped: className ran first</Boxed>
+    {/* the user className ran AFTER the roll, and it composes around the
+        block, which would run it before - so this escalates too */}
+    <Boxed $v={props.roll()} className={props.getSize()}>wrapped: className ran last</Boxed>
     {/* an unread $prop is dropped before the DOM, so its value never runs at
         all - a side effect nobody consumes, which React's purity rule already
         forbids */}

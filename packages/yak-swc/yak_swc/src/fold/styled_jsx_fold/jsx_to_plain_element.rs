@@ -47,8 +47,8 @@ use swc_core::{
   ecma::ast::{
     ArrowExpr, ArrowFunctionBody, BinaryOp, Bool, CallExpr, Callee, Expr, ExprOrSpread, Id, Ident,
     Invalid, JSXAttr, JSXAttrName, JSXAttrOrSpread, JSXAttrValue, JSXElement, JSXElementChild,
-    JSXElementName, JSXEmptyExpr, JSXExpr, JSXExprContainer, Lit, Module, Number, Pat, UnaryExpr,
-    UnaryOp,
+    JSXElementName, JSXEmptyExpr, JSXExpr, JSXExprContainer, Lit, Module, Number, ParenExpr, Pat,
+    UnaryExpr, UnaryOp,
   },
   ecma::visit::{VisitMut, VisitMutWith},
 };
@@ -56,7 +56,7 @@ use swc_core::{
 use super::can_inline_prop_value::{purity, Purity};
 use super::{DynamicClassName, FoldTarget, FoldableComponent};
 use crate::fold::css_call_to_class_name::{
-  class_name_attr, expr_attr_value, merge_class_names, with_leading_space,
+  class_name_attr, expr_attr_value, merge_class_names, with_trailing_space,
 };
 use crate::utils::ast_helper::{binary, str_expr, str_lit};
 use crate::yak_imports::{YakImports, YakRuntime};
@@ -364,13 +364,13 @@ fn select_shape(
     }
   }
   // the user's className expression composes around the parameter block, so it
-  // evaluates after it - which only matches source order if every bound prop
-  // came first
+  // evaluates before it - which only matches source order if every bound prop
+  // came after it
   if let Some(class_name_index) = class_name_index {
     if attr_purity(attr_values, runtime.class_attr()) < Purity::Reorder
       && bindings
         .iter()
-        .any(|binding| binding.attr_index > class_name_index)
+        .any(|binding| binding.attr_index < class_name_index)
     {
       return FoldShape::ElementWrap;
     }
@@ -597,11 +597,11 @@ impl FoldVisitor<'_> {
         // it, so a user backslash would double; the container keeps both
         // directions in one regime
         YakClassName::Static(class_name) => expr_attr_value(Box::new(Expr::Lit(Lit::Str(
-          str_lit(merge_class_names(&class_name, &user.value), user.span),
+          str_lit(merge_class_names(&user.value, &class_name), user.span),
         )))),
-        // `"yX" + (on ? " yY" : "") + " user"`
+        // `"user " + ("yX" + (on ? " yY" : ""))`
         YakClassName::Dynamic(expr) => {
-          expr_attr_value(append_class_name_str(expr, &user.value, user.span))
+          expr_attr_value(prepend_class_name_str(&user.value, expr, user.span))
         }
       }),
       JSXAttrValue::JSXExprContainer(JSXExprContainer {
@@ -613,10 +613,10 @@ impl FoldVisitor<'_> {
           // /*YAK Extracted CSS:*/ comment from a folded css prop survives
           Expr::Lit(Lit::Str(user)) => match yak_class {
             YakClassName::Static(class_name) => Box::new(Expr::Lit(Lit::Str(str_lit(
-              merge_class_names(&class_name, &user.value),
+              merge_class_names(&user.value, &class_name),
               user.span,
             )))),
-            YakClassName::Dynamic(expr) => append_class_name_str(expr, &user.value, user.span),
+            YakClassName::Dynamic(expr) => prepend_class_name_str(&user.value, expr, user.span),
           },
           _ => Box::new(Expr::Call(CallExpr {
             span: DUMMY_SP,
@@ -626,11 +626,11 @@ impl FoldVisitor<'_> {
             args: vec![
               ExprOrSpread {
                 spread: None,
-                expr: yak_class.into_expr(),
+                expr: user.clone(),
               },
               ExprOrSpread {
                 spread: None,
-                expr: user.clone(),
+                expr: yak_class.into_expr(),
               },
             ],
             ctxt: SyntaxContext::empty(),
@@ -901,20 +901,23 @@ fn undefined_expr() -> Expr {
   })
 }
 
-/// `<class_name_expr> + " user"` keeping the user span so an attached
+/// `"user " + (<class_name_expr>)` keeping the user span so an attached
 /// /*YAK Extracted CSS:*/ comment from a folded css prop survives
-fn append_class_name_str(
-  class_name_expr: Box<Expr>,
+fn prepend_class_name_str(
   user_class_name: &Wtf8Atom,
+  class_name_expr: Box<Expr>,
   span: swc_core::common::Span,
 ) -> Box<Expr> {
   binary(
     BinaryOp::Add,
-    class_name_expr,
     Box::new(Expr::Lit(Lit::Str(str_lit(
-      with_leading_space(user_class_name),
+      with_trailing_space(user_class_name),
       span,
     )))),
+    Box::new(Expr::Paren(ParenExpr {
+      span: DUMMY_SP,
+      expr: class_name_expr,
+    })),
   )
 }
 
@@ -1125,14 +1128,14 @@ mod tests {
       shape_of(r#"<Row $a={f()} className="user" />"#, &["$a"]),
       FoldShape::ClassNameIife
     );
-    // cn(x) composes after the block, which is where it already ran
-    assert_eq!(
-      shape_of("<Row $a={f()} className={cn(x)} />", &["$a"]),
-      FoldShape::ClassNameIife
-    );
-    // …but here it ran *before* f(), and composing would run it after
+    // cn(x) composes before the block, which is where it already ran
     assert_eq!(
       shape_of("<Row className={cn(x)} $a={f()} />", &["$a"]),
+      FoldShape::ClassNameIife
+    );
+    // …but here it ran *after* f(), and composing would run it before
+    assert_eq!(
+      shape_of("<Row $a={f()} className={cn(x)} />", &["$a"]),
       FoldShape::ElementWrap
     );
     // a className which evaluates nothing has no order to keep
