@@ -37,10 +37,11 @@ use swc_core::{
   atoms::{Atom, Wtf8Atom},
   common::SyntaxContext,
   ecma::ast::{
-    CallExpr, Callee, Decl, Expr, ExprOrSpread, Id, Ident, ImportSpecifier, Lit, MemberProp,
-    Module, ModuleDecl, ModuleItem, Pat, Stmt, VarDecl, VarDeclKind,
+    BindingIdent, CallExpr, Callee, ClassDecl, ClassExpr, Decl, Expr, ExprOrSpread, FnDecl, FnExpr,
+    Id, Ident, ImportSpecifier, Lit, MemberProp, Module, ModuleDecl, ModuleItem, Pat, Stmt,
+    VarDecl, VarDeclKind,
   },
-  ecma::visit::{VisitMut, VisitMutWith},
+  ecma::visit::{Visit, VisitMut, VisitMutWith, VisitWith},
 };
 
 use crate::fold::css_call_to_class_name::merge_class_names;
@@ -183,15 +184,24 @@ impl StyledFold {
   /// Only components declared as a top level `const` are safe to fold (`const`
   /// rules out reassignment). A component fold target must be an immutable
   /// binding as well so it still references the styled component's wrapped value
-  /// at every usage
+  /// at every usage, and no other binding in the module may have its name: the
+  /// output is printed by name, so `<Icon />` would read a parameter or local
+  /// `Icon` at a usage inside its scope
   fn resolve(&mut self, module: &Module) -> Vec<Collapse> {
     let immutable = Self::immutable_bindings(module);
     let collapses = self.collapse_chains(&immutable);
+    let bindings = declared_bindings(module);
     self.components.retain(|id, component| {
       immutable.contains_key(id)
         && match &component.target {
           FoldTarget::Native(_) => true,
-          FoldTarget::Component(target) => immutable.contains_key(&target.to_id()),
+          FoldTarget::Component(target) => {
+            let target = target.to_id();
+            immutable.contains_key(&target)
+              && !bindings
+                .iter()
+                .any(|binding| binding.0 == target.0 && binding.1 != target.1)
+          }
         }
     });
     collapses
@@ -323,6 +333,52 @@ impl StyledFold {
       }
     }
     bindings
+  }
+}
+
+/// Collects every binding the module declares, in any scope, e.g. `Icon` in
+/// `function Row({ Icon }) {}`
+fn declared_bindings(module: &Module) -> FxHashSet<Id> {
+  let mut collector = DeclaredBindings::default();
+  module.visit_with(&mut collector);
+  collector.bindings
+}
+
+#[derive(Default)]
+struct DeclaredBindings {
+  bindings: FxHashSet<Id>,
+}
+
+impl Visit for DeclaredBindings {
+  /// variables, parameters and catch clause parameters, also destructured
+  fn visit_binding_ident(&mut self, binding: &BindingIdent) {
+    self.bindings.insert(binding.id.to_id());
+    binding.visit_children_with(self);
+  }
+
+  fn visit_fn_decl(&mut self, decl: &FnDecl) {
+    self.bindings.insert(decl.ident.to_id());
+    decl.visit_children_with(self);
+  }
+
+  fn visit_class_decl(&mut self, decl: &ClassDecl) {
+    self.bindings.insert(decl.ident.to_id());
+    decl.visit_children_with(self);
+  }
+
+  /// the name of `function Icon() {}` is a binding inside its own body
+  fn visit_fn_expr(&mut self, expr: &FnExpr) {
+    if let Some(ident) = &expr.ident {
+      self.bindings.insert(ident.to_id());
+    }
+    expr.visit_children_with(self);
+  }
+
+  fn visit_class_expr(&mut self, expr: &ClassExpr) {
+    if let Some(ident) = &expr.ident {
+      self.bindings.insert(ident.to_id());
+    }
+    expr.visit_children_with(self);
   }
 }
 
