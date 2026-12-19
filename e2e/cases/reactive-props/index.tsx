@@ -14,6 +14,7 @@ export default function App() {
       <Children data-testid="children" $show={active} />
       <Tint data-testid="attrs">attrs</Tint>
       <Forwarded data-testid="forwarded" $label={active ? "second" : "first"} />
+      <Box data-testid="texts">Mode {active ? "on" : "off"}</Box>
       <section data-testid="static">
         <Box>
           <Box>{"<b>&text"}</Box>

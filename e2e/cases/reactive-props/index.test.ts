@@ -9,6 +9,12 @@ test(
     const children = page.getByTestId("children");
     const forwarded = page.getByTestId("forwarded");
     const toggle = page.getByTestId("toggle");
+    const texts = () =>
+      page
+        .getByTestId("texts")
+        .evaluate((element) =>
+          [...element.childNodes].flatMap((node) => (node instanceof Text ? [node.data] : [])),
+        );
 
     await expect(spread).not.toHaveAttribute("data-label");
     await expect(children).toBeEmpty();
@@ -16,6 +22,9 @@ test(
     await expect(forwarded).toHaveAttribute("data-label", "first");
     await expect(page.getByTestId("static")).toHaveText("<b>&text");
     await expect(page.getByTestId("static").locator("b")).toHaveCount(0);
+    // the server html keeps the static and the dynamic text apart, so the
+    // update below has a text node of its own to write to
+    expect(await texts()).toEqual(["Mode ", "off"]);
 
     await expect(async () => {
       await toggle.click();
@@ -23,6 +32,7 @@ test(
     }).toPass({ timeout: 15_000 });
     await expect(spread).toHaveAttribute("data-label", "ready");
     await expect(children).toHaveText("ready");
+    expect(await texts()).toEqual(["Mode ", "on"]);
     await expect(forwarded).toHaveAttribute("data-label", "second");
 
     await toggle.click();
