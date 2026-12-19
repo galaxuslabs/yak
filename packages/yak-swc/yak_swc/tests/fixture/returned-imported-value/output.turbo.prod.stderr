@@ -34,10 +34,9 @@
     :                ^^^^^^^^
  25 |       }
     `----
-  x The call "getMixin()" applies no styles when a function returns it.
-  | Return the css literals or mixins from the arrow function itself:
-  | 
-  | ${(p) => (p.$big ? large : small)}
+  x yak can't see the styles that a call like `getMixin()` returns. That's why a function here can't return a call.
+  | If the call builds styles, make them a css constant and return that constant instead.
+  | If it only does something, like a check or logging, call it without returning its result. If the arrow function returns the call implicitly, use a block body and call it as a statement.
   | 
   | See https://yak.style/docs/troubleshooting#a-call-returned-from-a-function
     ,-[input.js:32:1]
@@ -46,10 +45,9 @@
     :           ^^^^^^^^^^
  33 | `;
     `----
-  x The call "size()" applies no styles when a function returns it.
-  | Return the css literals or mixins from the arrow function itself:
-  | 
-  | ${(p) => (p.$big ? large : small)}
+  x yak can't see the styles that a call like `size()` returns. That's why a function here can't return a call.
+  | If the call builds styles, make them a css constant and return that constant instead.
+  | If it only does something, like a check or logging, call it without returning its result. If the arrow function returns the call implicitly, use a block body and call it as a statement.
   | 
   | See https://yak.style/docs/troubleshooting#a-call-returned-from-a-function
     ,-[input.js:38:1]
