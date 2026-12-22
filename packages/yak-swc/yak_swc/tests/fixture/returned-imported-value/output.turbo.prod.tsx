@@ -35,3 +35,13 @@ const PropertyValue = /*YAK Extracted CSS:
   padding: var(--ym7uBBuD);
 }
 */ /*#__PURE__*/ __yak.__yak_div(2, ({ $on }, style)=>"ym7uBBuB" + (style["--ym7uBBuC"] = `${$on ? colors.primary : colors.secondary}`, style["--ym7uBBuD"] = /*#__PURE__*/ __yak_cssValue($on && spacing, "px"), ""));
+const objectOfMixins = {
+    local,
+    large: /*#__PURE__*/ css()
+};
+type Lookup = {
+    $key: "local" | "large";
+};
+// errors: a mixin that a function picks with a key
+const ImportedLookup = /*#__PURE__*/ __yak.__yak_div("ym7uBBuF", (p)=>mixins?.[p.$key]);
+const LocalLookup = /*#__PURE__*/ __yak.__yak_div("ym7uBBuG", (p)=>objectOfMixins[p.$key]);

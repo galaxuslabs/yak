@@ -52,6 +52,7 @@ export const styledFunctionReturns = createRule("styled-function-returns", {
       callReturnWithoutName: `yak can't see the styles that this call returns. ${callWhy} use that. If it only does something, like a check or logging, call it without returning its result. ${callDocs}`,
       taggedTemplateReturn: `${expected} Only a css\`...\` literal adds styles here, and this tagged template is none.`,
       importReturn: `${expected} A mixin from the same file works as is, but a mixin from another file needs a css\`...\` literal around it, or the build fails. Wrap \`{{name}}\` like \`{{fixed}}\`.`,
+      importLookup: `${expected} yak can't see which mixin \`{{name}}\` is, so the build fails. Name every mixin in the function with a ternary or a \`switch\`, like \`$variant === "primary" ? css\`\${variants.primary}\` : css\`\${variants.secondary}\`\`. See https://yak.style/docs/troubleshooting#a-mixin-picked-from-an-object`,
       wrapInCss: "Wrap `{{name}}` in a css`...` literal",
     },
     schema: [],
@@ -161,13 +162,18 @@ export const styledFunctionReturns = createRule("styled-function-returns", {
           context.report({ node, messageId: "invalidReturn", data: { kind: "An array" } });
           return;
         case "Identifier":
-        case "MemberExpression": {
-          const name = rootName(node);
+        case "MemberExpression":
+        case "ChainExpression": {
+          const { name, isLookup } = accessRoot(node);
           if (name === undefined || !imports.has(name)) {
             // a prop or a local constant can hold a css`...` literal, only an import surely fails
             return;
           }
           const text = context.sourceCode.getText(node);
+          if (isLookup) {
+            context.report({ node, messageId: "importLookup", data: { name: text } });
+            return;
+          }
           const fixed = `${importedNames.css ?? "css"}\`\${${text}}\``;
           context.report({
             node,
@@ -214,13 +220,23 @@ export const styledFunctionReturns = createRule("styled-function-returns", {
   },
 });
 
-/** `mixins` for `mixins.large.focus`, and `undefined` for a computed access like `mixins[name]` */
-function rootName(node: ESTree.Node): string | undefined {
+/**
+ * `mixins` for `mixins.large.focus`. A lookup is a path that yak can't read at
+ * build time, like `mixins[name]` or `mixins?.large`
+ */
+function accessRoot(node: ESTree.Node): { name?: string; isLookup: boolean } {
   let current = node;
-  while (current.type === "MemberExpression" && !current.computed) {
-    current = current.object;
+  let isLookup = false;
+  while (current.type === "MemberExpression" || current.type === "ChainExpression") {
+    if (current.type === "ChainExpression") {
+      isLookup = true;
+      current = current.expression;
+    } else {
+      isLookup ||= current.computed && current.property.type !== "Literal";
+      current = current.object;
+    }
   }
-  return current.type === "Identifier" ? current.name : undefined;
+  return { name: current.type === "Identifier" ? current.name : undefined, isLookup };
 }
 
 /**

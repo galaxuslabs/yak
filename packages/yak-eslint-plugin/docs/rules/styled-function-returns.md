@@ -61,6 +61,8 @@ const Button = styled.button<{ $active: boolean }>`
 `;
 ```
 
+An imported mixin picked with a computed key like `variants[$variant]` fails the build too. Name every mixin with a ternary or a `switch`, see [Troubleshooting](https://yak.style/docs/troubleshooting#a-mixin-picked-from-an-object).
+
 An `atoms()` value imported from another file does not work in a `css` literal either. See [Troubleshooting](https://yak.style/docs/troubleshooting#an-atoms-value-from-another-file).
 
 ## Rule details

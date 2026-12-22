@@ -53,3 +53,17 @@ const PropertyValue = /*YAK Extracted CSS:
 */ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div(2, ({ $on }, style)=>"input_PropertyValue_m7uBBu" + (style["--input_PropertyValue__color_m7uBBu"] = /*#__PURE__*/ __yak_cssValue($on ? colors.primary : colors.secondary, ""), style["--input_PropertyValue__padding_m7uBBu"] = /*#__PURE__*/ __yak_cssValue($on && spacing, "px"), "")), {
     "displayName": "PropertyValue"
 });
+const objectOfMixins = {
+    local,
+    large: /*#__PURE__*/ css()
+};
+type Lookup = {
+    $key: "local" | "large";
+};
+// errors: a mixin that a function picks with a key
+const ImportedLookup = /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div("input_ImportedLookup_m7uBBu", (p)=>mixins?.[p.$key]), {
+    "displayName": "ImportedLookup"
+});
+const LocalLookup = /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div("input_LocalLookup_m7uBBu", (p)=>objectOfMixins[p.$key]), {
+    "displayName": "LocalLookup"
+});

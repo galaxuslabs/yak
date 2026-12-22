@@ -141,7 +141,7 @@ impl VariableVisitor {
   }
 
   /// Returns the source of an imported variable if it exists
-  pub fn get_imported_variable(&mut self, name: &Id) -> Option<(ImportSourceType, &ImportKind)> {
+  pub fn get_imported_variable(&self, name: &Id) -> Option<(ImportSourceType, &ImportKind)> {
     if let Some(src) = self.imports.get(name) {
       if let Some(import_src) = src.import_source().as_str() {
         let source_type = if import_src.ends_with(".yak")
