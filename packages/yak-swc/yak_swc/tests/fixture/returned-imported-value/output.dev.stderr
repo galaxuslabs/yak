@@ -58,3 +58,13 @@
     :            ^^^^^^^^^^^^
  39 | `;
     `----
+  x The mixin "inner" is declared inside a function, so it applies no styles here.
+  | Move "inner" out of the function to the top level of the file.
+  | 
+  | See https://yak.style/docs/troubleshooting#a-mixin-declared-in-a-function
+    ,-[input.js:65:1]
+ 64 |   `;
+ 65 |   return <div css={css`${() => on && inner};`} />;
+    :                                      ^^^^^
+ 66 | };
+    `----

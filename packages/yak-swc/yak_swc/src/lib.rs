@@ -2,7 +2,7 @@ use base64::prelude::BASE64_STANDARD;
 use base64::Engine;
 use css_in_js_parser::{find_char, parse_css, to_css, CommentStateType};
 use css_in_js_parser::{CssError, Declaration, ParsedCss, ParserState};
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxHashMap, FxHashSet};
 use serde::Deserialize;
 use std::ops::Deref;
 use std::vec;
@@ -251,6 +251,16 @@ fn returned_import_error(name: &str) -> String {
   )
 }
 
+/// Emitted for a mixin that a function of a template returns, but that is
+/// declared inside a function itself, e.g. const Button = () => { const highlight = css`color: red;`; ... }
+fn function_mixin_error(name: &str) -> String {
+  format!(
+    "The mixin \"{name}\" is declared inside a function, so it applies no styles here.\n\
+     Move \"{name}\" out of the function to the top level of the file.\n\n\
+     See https://yak.style/docs/troubleshooting#a-mixin-declared-in-a-function"
+  )
+}
+
 fn returned_call_error(name: Option<String>) -> String {
   let call = name.map_or("This call".to_string(), |name| {
     format!("The call \"{name}()\"")
@@ -357,6 +367,9 @@ where
   /// e.g. ${highlight} in styled.button`&:hover { ${highlight}; }`
   /// Suppresses css errors, as the copy would report errors of the parent literal inside the mixin
   expanding_constant_mixin: bool,
+  /// Mixins declared inside any function, e.g. a component or a helper. They compile to an
+  /// empty `css()`, as only a mixin of the module scope can be used by name
+  function_mixins: FxHashSet<Id>,
 }
 
 impl<GenericComments> TransformVisitor<GenericComments>
@@ -406,6 +419,7 @@ where
       strict_css_prop,
       emit_css_comments,
       expanding_constant_mixin: false,
+      function_mixins: FxHashSet::default(),
     }
   }
 
@@ -440,12 +454,13 @@ where
       .expect("Internal error: yak_library_imports is None - this should be impossible as imports are parsed in the initial program visit before any other processing")
   }
 
-  /// Reports an imported value or a call that a function in the template
-  /// returns, e.g. `${(p) => p.$on && importedMixin}` or `${(p) => size(p.$big)}`.
+  /// Reports a mixin or a call that a function in the template returns, but
+  /// that applies no styles, e.g. `${(p) => p.$on && importedMixin}` or
+  /// `${(p) => size(p.$big)}`.
   /// The compiler copies the styles of a mixin into the template only where the
-  /// template names it, so such a value applies no styles at runtime.
+  /// template names it, so any other mixin is an empty `css()` at runtime.
   /// `atoms()` calls are allowed, as they return class names
-  fn report_returned_imports(&mut self, expr: &Expr) {
+  fn report_lost_styles(&mut self, expr: &Expr) {
     for value in returned_values(expr) {
       let message = match value {
         Expr::Call(call) => {
@@ -462,14 +477,17 @@ where
           let Some(scoped_name) = extract_ident_and_parts(value, false) else {
             continue;
           };
-          if self
+          if self.function_mixins.contains(&scoped_name.id) {
+            function_mixin_error(&scoped_name.id.0)
+          } else if self
             .variables
             .get_imported_variable(&scoped_name.id)
-            .is_none()
+            .is_some()
           {
+            returned_import_error(&scoped_name.to_readable_string())
+          } else {
             continue;
           }
-          returned_import_error(&scoped_name.to_readable_string())
         }
       };
       HANDLER.with(|handler| {
@@ -1020,7 +1038,7 @@ ${{() => {var}}};\n",
             .next_quasi
             .is_some_and(|quasi| quasi.raw.trim_start().starts_with('{'));
           if !is_inside_property_value && !starts_block {
-            self.report_returned_imports(expr);
+            self.report_lost_styles(expr);
           }
 
           let was_inside_runtime_expression = self.inside_runtime_expression;
@@ -1574,12 +1592,17 @@ where
       )),
 
       // CSS Mixin e.g. const highlight = css`color: red;`
-      "css" if is_top_level => Box::new(TransformCssMixin::new(
-        &mut self.naming_convention,
-        current_variable_id.clone(),
-        is_exported,
-        self.inside_element_with_css_attribute,
-      )),
+      "css" if is_top_level => {
+        if self.function_depth > 0 && !self.inside_element_with_css_attribute {
+          self.function_mixins.insert(current_variable_id.id.clone());
+        }
+        Box::new(TransformCssMixin::new(
+          &mut self.naming_convention,
+          current_variable_id.clone(),
+          is_exported,
+          self.inside_element_with_css_attribute,
+        ))
+      }
       // CSS Inline mixin e.g. styled.button`${() => css`color: red;`}`
       "css" => Box::new(TransformNestedCss::new(
         &mut self.naming_convention,
