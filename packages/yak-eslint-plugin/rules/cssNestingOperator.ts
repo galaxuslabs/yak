@@ -49,19 +49,18 @@ export const cssNestingOperator = createRule("css-nesting-operator", {
         }
 
         // Replace all content inside parentheses with underscores to avoid matching unrelated selectors
-        // e.g. :not(:disabled, :active):focused -> :not(_______):focused
-        // https://regex101.com/r/ik69ze/1
-        const code = codeRaw.replace(/\(([^()]+)\)/g, (_match, capturedGroup) => {
+        // e.g. :not(:is(a), :active):focused -> :not(_______________):focused
+        const code = codeRaw.replace(/\(((?:[^()`]|\([^()`]*\))+)\)/g, (_match, capturedGroup) => {
           const underscoreReplacement = "_".repeat(capturedGroup.length);
           return `(${underscoreReplacement})`;
         });
 
-        // Regex to find all possible elements to check
-        // https://regex101.com/r/nNIxaX/1
+        // Regex to find all selectors that start with a pseudo-class or pseudo-element, at any depth.
+        // Without the & the browser applies them to the descendants: `:hover` is `& :hover`.
+        // Selectors that start with >, + or ~ mean the same with and without the &.
         // Group 0: The full match
         // Group 1: The selector
-        const possibleElements =
-          /(?<=[,\n])[^:,\n\S]*(?:^|\s)((?:>|\+|~)|:[^\s,{]+)[^,{\n]*(?=[,{])/gm;
+        const possibleElements = /(?<=[,\n])[^:,\n\S]*(?:^|\s)(:[^\s,{]+)[^,{\n]*(?=[,{])/gm;
 
         let match;
         while ((match = possibleElements.exec(code)) !== null) {
@@ -76,11 +75,6 @@ export const cssNestingOperator = createRule("css-nesting-operator", {
             continue;
           }
 
-          // Nested selectors already have a reference -> ok
-          if (isNestedSelector(code, match)) {
-            continue;
-          }
-
           // Check if element is first in match so we can provide a fix
           const elementIsFirstInMatch = match[0].trim().startsWith(match[1]);
 
@@ -89,16 +83,11 @@ export const cssNestingOperator = createRule("css-nesting-operator", {
             const selectorStartIndex =
               templateLiteral.range[0] + match.index + match[0].indexOf(match[1]);
 
-            let fixSnippet = "&";
-            if (match[1] === ">" || match[1] === "+" || match[1] === "~") {
-              fixSnippet = "& ";
-            }
-
             fixFn = (fixer: Fixer) =>
               fixer.insertTextBeforeRange(
                 // End location doesn't matter, just take +1 of the start location
                 [selectorStartIndex, selectorStartIndex + 1],
-                fixSnippet,
+                "&",
               );
           }
 
@@ -155,77 +144,6 @@ function hasParentTaggedTemplateExpression(node: ESTree.Node, maxLevels = 5) {
   }
 
   return false;
-}
-
-/**
- * Checks if a character is a valid identifier character.
- */
-function isValidIdentifierChar(char: string) {
-  const identifierRegex = /^[a-zA-Z_$]+$/;
-  return identifierRegex.test(char);
-}
-
-/**
- * Checks if a selector is nested in a selector, taking into account comments and nested template literals.
- *
- * It also has a basic check for expressions containing simple identifiers used for selectors
- * e.g. ${Selector} {} -> valid nesting, ${myQuery.mobile} {} -> not valid nesting
- */
-function isNestedSelector(sourceCode: string, regexMatch: RegExpMatchArray) {
-  if (regexMatch.index === undefined) {
-    return false;
-  }
-
-  const groupStartIndex = regexMatch.index;
-
-  let nestingLevel = 0;
-
-  // State is true if any relevant nesting is detected
-  const nestingLevelState: boolean[] = [false];
-  let inComment = false;
-
-  let withinExpressionOnSameLine = false;
-  let invalidExpressionSelectorOnSameLine = false;
-
-  for (let i = 0; i < sourceCode.length; i++) {
-    const char = sourceCode[i];
-
-    if (i === groupStartIndex) {
-      return nestingLevelState.some((state) => state);
-    }
-
-    // Detect comments
-    if (char === "/" && sourceCode[i + 1] === "*") {
-      inComment = true;
-    } else if (char === "*" && sourceCode[i + 1] === "/") {
-      inComment = false;
-    }
-
-    if (!inComment) {
-      // Detect nested expressions
-      if (char === "{") {
-        if (sourceCode[i - 1] === "$") {
-          // Expressions do not count as nesting
-          nestingLevelState[++nestingLevel] = false;
-          withinExpressionOnSameLine = true;
-        } else {
-          nestingLevelState[++nestingLevel] = !invalidExpressionSelectorOnSameLine;
-        }
-      } else if (char === "}") {
-        nestingLevelState.pop();
-        withinExpressionOnSameLine = false;
-      } else if (char === "\n") {
-        withinExpressionOnSameLine = false;
-        invalidExpressionSelectorOnSameLine = false;
-      } else {
-        if (withinExpressionOnSameLine) {
-          if (!isValidIdentifierChar(char)) {
-            invalidExpressionSelectorOnSameLine = true;
-          }
-        }
-      }
-    }
-  }
 }
 
 /**

@@ -12,19 +12,21 @@ Enforces css selectors in yak to correctly use the [nesting selector (&)](https:
 
 ## Reason why
 
-Unlike in `styled-components`, the nesting selector is required to be used in order to correctly scope styles.
+yak keeps nested CSS as you wrote it, so the browser reads `:hover` without `&` as `& :hover`. It styles any hovered element inside the component, but not the component itself. `styled-components` reads the same code as `&:hover`.
 
 We didn't want this magic to be in yak as writing styles should feel as natural and as close to vanilla CSS as possible.
 
 ## Rule details
 
-This rule triggers an error if the nesting selector wasn't used.
+This rule triggers an error if a selector starts with a pseudo-class or a pseudo-element and has no nesting selector, at any nesting level.
+
+Selectors that start with `>`, `+` or `~` are fine without it, because `> li` means the same as `& > li`.
 
 The following patterns are considered errors:
 
 ```js
 styled.div`
-  > div {}
+  :hover {}
 `;
 
 styled.div`
@@ -41,7 +43,7 @@ styled.div`
 
 styled.div`
   & > button {
-    > span { }
+    :hover { }
   }
 `;
 
@@ -55,7 +57,11 @@ The following patterns are not considered errors:
 
 ```js
 styled.div`
-  & > div {}
+  &:hover {}
+`;
+
+styled.div`
+  > div {}
 `;
 
 styled.div`
@@ -72,7 +78,7 @@ styled.div`
 
 styled.div`
   & > button {
-    & > span { }
+    &:hover { }
   }
 `;
 
