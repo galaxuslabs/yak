@@ -1,4 +1,4 @@
-import { atoms, css, styled, __yak_cssValue } from "@yak/react/internal";
+import { atoms, css, styled, __yak_mergeCssProp, __yak_cssValue } from "@yak/react/internal";
 import { outlined, colors, spacing } from "./other";
 import * as mixins from "./mixins";
 import * as __yak from "@yak/react/internal";
@@ -53,3 +53,10 @@ const PropertyValue = /*YAK Extracted CSS:
 */ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div(2, ({ $on }, style)=>"input_PropertyValue_m7uBBu" + (style["--input_PropertyValue__color_m7uBBu"] = /*#__PURE__*/ __yak_cssValue($on ? colors.primary : colors.secondary, ""), style["--input_PropertyValue__padding_m7uBBu"] = /*#__PURE__*/ __yak_cssValue($on && spacing, "px"), "")), {
     "displayName": "PropertyValue"
 });
+// error: a mixin that a function declares, here a component
+const Component = ({ on }: {
+    on: boolean;
+})=>{
+    const inner = /*#__PURE__*/ css();
+    return <div {...__yak_mergeCssProp(/*#__PURE__*/ css(()=>on && inner, "input_Component_m7uBBu"))}/>;
+};
