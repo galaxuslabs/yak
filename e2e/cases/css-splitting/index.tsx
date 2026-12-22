@@ -7,15 +7,15 @@ import { PageOnly } from "./PageOnly";
 //
 //   PageOnly  page
 //   Card      page, LazyCard
-//   Badge     page, LazyGlobal
-//   Price     LazyCard, LazyGlobal
+//   Badge     page, LazyBadge
+//   Price     LazyCard, LazyBadge
 //
 // A bundler that treats their CSS as global has to write one stylesheet for each
 const LazyCard = lazy(() => import("./LazyCard"));
-const LazyGlobal = lazy(() => import("./LazyGlobal"));
+const LazyBadge = lazy(() => import("./LazyBadge"));
 
 export default function App() {
-  const [part, setPart] = useState<"card" | "global">();
+  const [part, setPart] = useState<"card" | "badge">();
   return (
     <div>
       <PageOnly data-testid="page-only">Page only</PageOnly>
@@ -24,12 +24,12 @@ export default function App() {
       <button data-testid="show-card" onClick={() => setPart("card")}>
         Show card
       </button>
-      <button data-testid="show-global" onClick={() => setPart("global")}>
-        Show global
+      <button data-testid="show-badge" onClick={() => setPart("badge")}>
+        Show badge
       </button>
       <Suspense>
         {part === "card" && <LazyCard />}
-        {part === "global" && <LazyGlobal />}
+        {part === "badge" && <LazyBadge />}
       </Suspense>
     </div>
   );

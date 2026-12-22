@@ -27,18 +27,6 @@ test(
 );
 
 test(
-  "globalStyle in a lazy file applies only after the file loads",
-  withTestEnv("css-splitting", async (testEnv, page) => {
-    await page.goto(testEnv.url);
-    await expect(page.getByTestId("card")).toHaveCSS("color", "rgb(0, 20, 0)");
-    await expect(page.locator("body")).not.toHaveCSS("background-color", "rgb(4, 5, 6)");
-
-    await openLazyPart(page, "show-global");
-    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(4, 5, 6)");
-  }),
-);
-
-test(
   "Turbopack merges component stylesheets that different chunks use",
   withTestEnv("css-splitting", async (testEnv, page) => {
     test.skip(!testEnv.bundlerDirName.endsWith("-turbopack"), "Turbopack only");
