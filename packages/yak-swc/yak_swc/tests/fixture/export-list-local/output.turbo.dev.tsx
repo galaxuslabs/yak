@@ -1,6 +1,6 @@
 import { css, styled } from "@yak/react/internal";
 import * as __yak from "@yak/react/internal";
-import "data:text/css;base64,LmlucHV0X1RpdGxlX203dUJCdSB7CiAgY29sb3I6IGdyZWVuOwp9";
+import "data:text/css+isolated;base64,LmlucHV0X1RpdGxlX203dUJCdSB7CiAgY29sb3I6IGdyZWVuOwp9";
 const outlined = /*YAK EXPORTED MIXIN:outlined
 outline: 3px solid red;
 */ /*YAK EXPORTED MIXIN:alias

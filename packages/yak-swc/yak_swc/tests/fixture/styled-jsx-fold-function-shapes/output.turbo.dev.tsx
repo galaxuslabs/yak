@@ -3,7 +3,7 @@
 // `atoms` calls fold at the usage like a plain `cond && css` condition.
 import { atoms, css, styled } from "@yak/react/internal";
 import * as __yak from "@yak/react/internal";
-import "data:text/css;base64,LmlucHV0X0NlbnRlcl9tN3VCQnUgewogIGRpc3BsYXk6IGZsZXg7Cn0KLmlucHV0X0NlbnRlcl9fX203dUJCdSB7CiAgYmFja2dyb3VuZDogYmxhY2s7Cn0KLmlucHV0X0NlbnRlcl9fX203dUJCdS0wMSB7CiAgY29sb3I6IHJlZDsKfQouaW5wdXRfQ2VudGVyX19fbTd1QkJ1LTAyIHsKICBjb2xvcjogcHVycGxlOwp9Ci5pbnB1dF9DZW50ZXJfX19tN3VCQnUtMDMgewogIGNvbG9yOiBibHVlOwp9Ci5pbnB1dF9DZW50ZXJfXy1hbmQtXCR2YXJpYW50X203dUJCdSB7CiAgJjpob3ZlciB7CiAgICBiYWNrZ3JvdW5kOiBibGFjazsKICB9Cn0uaW5wdXRfQXRvbXNfX1wkd2lkZV9tN3VCQnUgewogIHdpZHRoOiAxMDAlOwp9LmlucHV0X1RoZW1lZF9fX203dUJCdSB7CiAgY29sb3I6IHdoaXRlOwp9";
+import "data:text/css+isolated;base64,LmlucHV0X0NlbnRlcl9tN3VCQnUgewogIGRpc3BsYXk6IGZsZXg7Cn0KLmlucHV0X0NlbnRlcl9fX203dUJCdSB7CiAgYmFja2dyb3VuZDogYmxhY2s7Cn0KLmlucHV0X0NlbnRlcl9fX203dUJCdS0wMSB7CiAgY29sb3I6IHJlZDsKfQouaW5wdXRfQ2VudGVyX19fbTd1QkJ1LTAyIHsKICBjb2xvcjogcHVycGxlOwp9Ci5pbnB1dF9DZW50ZXJfX19tN3VCQnUtMDMgewogIGNvbG9yOiBibHVlOwp9Ci5pbnB1dF9DZW50ZXJfXy1hbmQtXCR2YXJpYW50X203dUJCdSB7CiAgJjpob3ZlciB7CiAgICBiYWNrZ3JvdW5kOiBibGFjazsKICB9Cn0uaW5wdXRfQXRvbXNfX1wkd2lkZV9tN3VCQnUgewogIHdpZHRoOiAxMDAlOwp9LmlucHV0X1RoZW1lZF9fX203dUJCdSB7CiAgY29sb3I6IHdoaXRlOwp9";
 declare const f: () => "s" | "m" | "l";
 declare const props: {
     variant: "s" | "m" | "l";

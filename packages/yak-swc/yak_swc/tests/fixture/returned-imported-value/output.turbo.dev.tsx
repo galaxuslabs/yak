@@ -2,7 +2,7 @@ import { atoms, css, styled, __yak_cssValue } from "@yak/react/internal";
 import { outlined, colors, spacing } from "./other";
 import * as mixins from "./mixins";
 import * as __yak from "@yak/react/internal";
-import "data:text/css;base64,LmlucHV0X1dyYXBwZWRfX3BfXCRvbl9tN3VCQnUgewogIC0teWFrLWNzcy1pbXBvcnQ6IHVybCgiLi9vdGhlcjpvdXRsaW5lZCIsbWl4aW4pOwp9LmlucHV0X0xvY2FsX19wX1wkb25fbTd1QkJ1IHsKICBvdXRsaW5lOiAzcHggc29saWQgcmVkOwp9LmlucHV0X1Byb3BlcnR5VmFsdWVfbTd1QkJ1IHsKICBjb2xvcjogdmFyKC0taW5wdXRfUHJvcGVydHlWYWx1ZV9fY29sb3JfbTd1QkJ1KTsKICBwYWRkaW5nOiB2YXIoLS1pbnB1dF9Qcm9wZXJ0eVZhbHVlX19wYWRkaW5nX203dUJCdSk7Cn0=";
+import "data:text/css+isolated;base64,LmlucHV0X1dyYXBwZWRfX3BfXCRvbl9tN3VCQnUgewogIC0teWFrLWNzcy1pbXBvcnQ6IHVybCgiLi9vdGhlcjpvdXRsaW5lZCIsbWl4aW4pOwp9LmlucHV0X0xvY2FsX19wX1wkb25fbTd1QkJ1IHsKICBvdXRsaW5lOiAzcHggc29saWQgcmVkOwp9LmlucHV0X1Byb3BlcnR5VmFsdWVfbTd1QkJ1IHsKICBjb2xvcjogdmFyKC0taW5wdXRfUHJvcGVydHlWYWx1ZV9fY29sb3JfbTd1QkJ1KTsKICBwYWRkaW5nOiB2YXIoLS1pbnB1dF9Qcm9wZXJ0eVZhbHVlX19wYWRkaW5nX203dUJCdSk7Cn0=";
 const local = /*#__PURE__*/ css();
 const getMixin = ()=>outlined;
 // errors: an imported value that a function returns

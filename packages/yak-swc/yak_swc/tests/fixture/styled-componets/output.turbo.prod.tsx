@@ -2,7 +2,7 @@
 import styled from "styled-components";
 import { styled as styledYak } from "@yak/react/internal";
 import * as __yak from "@yak/react/internal";
-import "data:text/css;base64,LnltN3VCQnUgewogIGNvbG9yOiBibHVlOwp9";
+import "data:text/css+isolated;base64,LnltN3VCQnUgewogIGNvbG9yOiBibHVlOwp9";
 const textColor = "red";
 // Should be transformed as it is yak
 export const CustomThemedButton = /*YAK EXPORTED STYLED:CustomThemedButton:ym7uBBu*//*YAK Extracted CSS:

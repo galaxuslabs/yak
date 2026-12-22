@@ -1,6 +1,6 @@
 import { styled, css } from "@yak/react/internal";
 import * as __yak from "@yak/react/internal";
-import "data:text/css;base64,LnltN3VCQnUgewogIGNvbG9yOiBibHVlOwp9Ci55bTd1QkJ1MSB7CiAgYmFja2dyb3VuZC1jb2xvcjogcHVycGxlOwp9Ci55bTd1QkJ1MiB7CiAgY29sb3I6IGdyZWVuOwp9Ci55bTd1QkJ1MyB7CiAgY29sb3I6IHdoaXRlOwp9Ci55bTd1QkJ1NCB7CiAgY29sb3I6IGJsYWNrOwp9";
+import "data:text/css+isolated;base64,LnltN3VCQnUgewogIGNvbG9yOiBibHVlOwp9Ci55bTd1QkJ1MSB7CiAgYmFja2dyb3VuZC1jb2xvcjogcHVycGxlOwp9Ci55bTd1QkJ1MiB7CiAgY29sb3I6IGdyZWVuOwp9Ci55bTd1QkJ1MyB7CiAgY29sb3I6IHdoaXRlOwp9Ci55bTd1QkJ1NCB7CiAgY29sb3I6IGJsYWNrOwp9";
 export const Button = /*YAK EXPORTED STYLED:Button:ym7uBBu*//*YAK Extracted CSS:
 .ym7uBBu {
   color: blue;

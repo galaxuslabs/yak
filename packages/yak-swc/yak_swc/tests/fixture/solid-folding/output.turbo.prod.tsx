@@ -5,7 +5,7 @@
 // component.
 import { styled, css, __yak_mergeClassNames, __yak_mergeCssProp } from "@yak/solid/internal";
 import * as __yak from "@yak/solid/internal";
-import "data:text/css;base64,LnltN3VCQnUgewogIGNvbG9yOiByZWQ7Cn0ueW03dUJCdTEgewogIGNvbG9yOiByZWQ7Cn0ueW03dUJCdTIgewogIHBhZGRpbmc6IDRweDsKfS55bTd1QkJ1MyB7CiAgcGFkZGluZzogNHB4Owp9Ci55bTd1QkJ1NCB7CiAgY29sb3I6IGJsdWU7Cn0ueW03dUJCdTYgewogIG9wYWNpdHk6IDAuNTsKfS55bTd1QkJ1NyB7CiAgY29sb3I6IGdyZWVuOwp9LnltN3VCQnU4IHsKICBjb2xvcjogZ3JlZW47Cn0=";
+import "data:text/css+isolated;base64,LnltN3VCQnUgewogIGNvbG9yOiByZWQ7Cn0ueW03dUJCdTEgewogIGNvbG9yOiByZWQ7Cn0ueW03dUJCdTIgewogIHBhZGRpbmc6IDRweDsKfS55bTd1QkJ1MyB7CiAgcGFkZGluZzogNHB4Owp9Ci55bTd1QkJ1NCB7CiAgY29sb3I6IGJsdWU7Cn0ueW03dUJCdTYgewogIG9wYWNpdHk6IDAuNTsKfS55bTd1QkJ1NyB7CiAgY29sb3I6IGdyZWVuOwp9LnltN3VCQnU4IHsKICBjb2xvcjogZ3JlZW47Cn0=";
 const someClass = ()=>"user";
 const maybe = ()=>true;
 export const Button = /*YAK EXPORTED STYLED:Button:ym7uBBu*//*YAK Extracted CSS:

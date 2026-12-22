@@ -63,10 +63,14 @@ This strange looking import string uses a poorly documented webpack feature call
 </Tab>
 <Tab value="Turbopack">
 ```tsx title="output"
-import "data:text/css;base64,LkJ1dHRvbiB7Li4ufQ==";
+import "data:text/css+isolated;base64,LkJ1dHRvbiB7Li4ufQ==";
 ```
 
 Turbopack uses a different approach than webpack. Instead of an inline match resource, the SWC plugin encodes the extracted CSS as a base64 data URL. Turbopack handles that import as CSS without any resource matching tricks.
+
+`text/css+isolated` tells Turbopack that the class names are already unique. Next.js 16.6 and later can then merge the styles of several components into one stylesheet, even when different pages use them. Older versions treat the import as regular global CSS.
+
+Merged styles can load on pages that don't use them. A file that calls [`globalStyle`](/docs/features#globalstyle) therefore keeps a plain `text/css` import, so its rules apply only where the file is imported. The styles of components in such a file aren't merged either.
 
 </Tab>
 <Tab value="Vite">
@@ -82,7 +86,7 @@ For Vite, yak uses a virtual module system. The `{{__MODULE_PATH__}}` placeholde
 import "data:text/css;base64,LkJ1dHRvbiB7Li4ufQ==";
 ```
 
-Rsbuild uses the same base64 data URL import as Turbopack. The `@yak/react/rsbuild` plugin adds a rule that tells Rspack to treat `text/css` data URLs as CSS.
+Rsbuild uses a base64 data URL import like Turbopack, with the plain `text/css` type. The `@yak/react/rsbuild` plugin adds a rule that tells Rspack to treat `text/css` data URLs as CSS.
 
 </Tab>
 </Tabs>

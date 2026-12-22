@@ -206,11 +206,19 @@ pub fn css_class_name(input: &str) -> String {
 /// Examples:
 /// - `"./{{__BASE_NAME__}}.yak.css"` (Vite)
 /// - `"./{{__BASE_NAME__}}.yak.css!=!./{{__BASE_NAME__}}?./{{__BASE_NAME__}}.yak.css"` (Webpack)
-/// - `"data:text/css;base64,"` with `encoding: Base64` (Turbopack)
+/// - `"data:text/css;base64,"` with `encoding: Base64` (Rsbuild)
+/// - `"data:text/css+isolated;base64,"` with `encoding: Base64` (Turbopack)
 #[derive(Deserialize, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "tsify", derive(tsify::Tsify))]
 pub struct CssImportConfig {
   pub value: String,
+  /// Replaces `value` in files that call `globalStyle`.
+  ///
+  /// Turbopack may load `text/css+isolated` CSS on pages that never import it.
+  /// That is safe for generated class names, but a `body {}` rule would restyle
+  /// those pages, so files with `globalStyle` need a plain `text/css` import.
+  #[serde(default, rename = "globalStyleValue")]
+  pub global_style_value: Option<String>,
   pub encoding: ImportModeEncoding,
 }
 
