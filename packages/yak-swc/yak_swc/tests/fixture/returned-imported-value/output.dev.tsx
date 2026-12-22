@@ -60,3 +60,17 @@ const Component = ({ on }: {
     const inner = /*#__PURE__*/ css();
     return <div {...__yak_mergeCssProp(/*#__PURE__*/ css(()=>on && inner, "input_Component_m7uBBu"))}/>;
 };
+const objectOfMixins = {
+    local,
+    large: /*#__PURE__*/ css()
+};
+type Lookup = {
+    $key: "local" | "large";
+};
+// errors: a mixin that a function picks with a key
+const ImportedLookup = /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div("input_ImportedLookup_m7uBBu", (p)=>mixins?.[p.$key]), {
+    "displayName": "ImportedLookup"
+});
+const LocalLookup = /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div("input_LocalLookup_m7uBBu", (p)=>objectOfMixins[p.$key]), {
+    "displayName": "LocalLookup"
+});

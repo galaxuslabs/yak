@@ -124,6 +124,32 @@ The only call you can return is `atoms()`. The
 [`@yak/styled-function-returns`](/docs/eslint-plugin#styled-function-returns) lint rule shows this error in your
 editor.
 
+### A mixin picked from an object
+
+> yak can't see which mixin this function returns, so it would apply no styles.
+
+This button uses its `$variant` prop to pick a mixin from an object:
+
+```tsx title="button.tsx"
+import { variants } from "./variants";
+
+const Button = styled.button<{ $variant: "primary" | "secondary" }>`
+  ${({ $variant }) => variants[$variant]};
+`;
+```
+
+yak copies the styles of a mixin into the button at build time, but `$variant` only gets its value in the browser. That
+leaves yak without a way to know which mixin to copy. Name each mixin with a ternary or a `switch` instead:
+
+```tsx title="button.tsx"
+const Button = styled.button<{ $variant: "primary" | "secondary" }>`
+  ${({ $variant }) => ($variant === "primary" ? css`${variants.primary}` : css`${variants.secondary}`)};
+`;
+```
+
+An object of `atoms()` values works with `variants[$variant]` if it is in the same file. For an imported one, see
+[An atoms() value from another file](#an-atoms-value-from-another-file).
+
 ### A mixin declared in a function
 
 > The mixin "highlight" is declared inside a function, so it applies no styles here.

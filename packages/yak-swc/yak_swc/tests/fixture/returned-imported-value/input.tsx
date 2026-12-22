@@ -64,3 +64,16 @@ const Component = ({ on }: { on: boolean }) => {
   `;
   return <div css={css`${() => on && inner};`} />;
 };
+
+const objectOfMixins = { local, large: css`color: blue;` };
+
+type Lookup = { $key: "local" | "large" };
+
+// errors: a mixin that a function picks with a key
+const ImportedLookup = styled.div<Lookup>`
+  ${(p) => mixins?.[p.$key]};
+`;
+
+const LocalLookup = styled.div<Lookup>`
+  ${(p) => objectOfMixins[p.$key]};
+`;
