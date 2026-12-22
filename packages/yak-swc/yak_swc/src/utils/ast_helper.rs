@@ -154,6 +154,17 @@ pub fn create_member_prop_from_string(s: String) -> MemberProp {
   }
 }
 
+/// The variable that a member access starts from, e.g. `variants` for
+/// `variants.group?.[p.$variant]`
+pub fn member_root(expr: &Expr) -> Option<&Ident> {
+  match unwrap_type_casts(expr) {
+    Expr::Ident(ident) => Some(ident),
+    Expr::Member(member) => member_root(&member.obj),
+    Expr::OptChain(chain) => member_root(&chain.base.as_member()?.obj),
+    _ => None,
+  }
+}
+
 /// Extracts the identifier and member expression parts from an expression
 /// There are two use cases:
 /// 1. Member expressions (e.g., `colors.primary`) -> Some((colors#0, ["colors", "primary"]))

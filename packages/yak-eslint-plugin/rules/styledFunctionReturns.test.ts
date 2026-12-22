@@ -31,6 +31,8 @@ ruleTester.run("yak-styled-function-returns", rule, {
         "  ${({ $on }) => $on && local}",
         "  ${({ $on }) => $on && buttonAtoms}",
         "  ${({ $on, theme }) => $on && (theme as Theme)}",
+        "  ${({ $mixins, $name }) => $mixins[$name]}",
+        "  ${({ $name }) => $name === outlined[$name] && local}",
         "`;",
       ),
     },
@@ -180,6 +182,20 @@ ruleTester.run("yak-styled-function-returns", rule, {
             },
           ],
         },
+      ],
+    },
+    {
+      name: "an imported mixin picked with a computed key or an optional chain",
+      code: code(
+        'import { variants } from "./variants";',
+        "styled.div`",
+        "  ${({ $variant }) => variants[$variant]}",
+        "  ${({ $on, $variant }) => $on && variants.group?.[$variant]}",
+        "`;",
+      ),
+      errors: [
+        { messageId: "importLookup", line: 4, data: { name: "variants[$variant]" } },
+        { messageId: "importLookup", line: 5, data: { name: "variants.group?.[$variant]" } },
       ],
     },
     {

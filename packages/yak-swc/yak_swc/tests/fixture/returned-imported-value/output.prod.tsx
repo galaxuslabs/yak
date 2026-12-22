@@ -42,3 +42,13 @@ const Component = ({ on }: {
     const inner = /*#__PURE__*/ css();
     return <div {...__yak_mergeCssProp(/*#__PURE__*/ css(()=>on && inner, "ym7uBBuF"))}/>;
 };
+const objectOfMixins = {
+    local,
+    large: /*#__PURE__*/ css()
+};
+type Lookup = {
+    $key: "local" | "large";
+};
+// errors: a mixin that a function picks with a key
+const ImportedLookup = /*#__PURE__*/ __yak.__yak_div("ym7uBBuH", (p)=>mixins?.[p.$key]);
+const LocalLookup = /*#__PURE__*/ __yak.__yak_div("ym7uBBuI", (p)=>objectOfMixins[p.$key]);

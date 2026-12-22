@@ -68,3 +68,27 @@
     :                                      ^^^^^
  66 | };
     `----
+  x yak can't see which mixin this function returns, so it would apply no styles.
+  | Name every mixin in the function, like a ternary or a switch does:
+  | 
+  | ${(p) => (p.$variant === "primary" ? css`${variants.primary}` : css`${variants.secondary}`)}
+  | 
+  | See https://yak.style/docs/troubleshooting#a-mixin-picked-from-an-object
+    ,-[input.js:74:1]
+ 73 | const ImportedLookup = styled.div<Lookup>`
+ 74 |   ${(p) => mixins?.[p.$key]};
+    :            ^^^^^^^^^^^^^^^^
+ 75 | `;
+    `----
+  x yak can't see which mixin this function returns, so it would apply no styles.
+  | Name every mixin in the function, like a ternary or a switch does:
+  | 
+  | ${(p) => (p.$variant === "primary" ? css`${variants.primary}` : css`${variants.secondary}`)}
+  | 
+  | See https://yak.style/docs/troubleshooting#a-mixin-picked-from-an-object
+    ,-[input.js:78:1]
+ 77 | const LocalLookup = styled.div<Lookup>`
+ 78 |   ${(p) => objectOfMixins[p.$key]};
+    :            ^^^^^^^^^^^^^^^^^^^^^^
+ 79 | `;
+    `----
