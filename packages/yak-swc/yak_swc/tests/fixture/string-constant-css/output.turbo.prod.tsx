@@ -1,6 +1,6 @@
 import { styled } from "@yak/react/internal";
 import * as __yak from "@yak/react/internal";
-import "data:text/css;base64,LnltN3VCQnUgewogIGNvbG9yOiByZWQ7CiAgYmFja2dyb3VuZDogdXJsKGRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxBQUFBKTsKICAuaWNvbiB7CiAgICBjb2xvcjogYmx1ZTsKICB9CiAgQG1lZGlhIChtaW4td2lkdGg6IDY0MHB4KSB7CiAgICBjb2xvcjogZ3JlZW47CiAgfQp9LnltN3VCQnUxIHsKICAuZm9vIHsKICAgIGNvbG9yOiA7CiAgfQp9LnltN3VCQnUyIHsKICBjb2xvcjogOwp9";
+import "data:text/css+isolated;base64,LnltN3VCQnUgewogIGNvbG9yOiByZWQ7CiAgYmFja2dyb3VuZDogdXJsKGRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxBQUFBKTsKICAuaWNvbiB7CiAgICBjb2xvcjogYmx1ZTsKICB9CiAgQG1lZGlhIChtaW4td2lkdGg6IDY0MHB4KSB7CiAgICBjb2xvcjogZ3JlZW47CiAgfQp9LnltN3VCQnUxIHsKICAuZm9vIHsKICAgIGNvbG9yOiA7CiAgfQp9LnltN3VCQnUyIHsKICBjb2xvcjogOwp9";
 const primary = "red";
 const selector = ".icon";
 const query = "@media (min-width: 640px)";

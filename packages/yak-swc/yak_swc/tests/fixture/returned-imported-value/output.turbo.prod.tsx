@@ -2,7 +2,7 @@ import { atoms, css, styled, __yak_cssValue } from "@yak/react/internal";
 import { outlined, colors, spacing } from "./other";
 import * as mixins from "./mixins";
 import * as __yak from "@yak/react/internal";
-import "data:text/css;base64,LnltN3VCQnU3IHsKICAtLXlhay1jc3MtaW1wb3J0OiB1cmwoIi4vb3RoZXI6b3V0bGluZWQiLG1peGluKTsKfS55bTd1QkJ1OSB7CiAgb3V0bGluZTogM3B4IHNvbGlkIHJlZDsKfS55bTd1QkJ1QiB7CiAgY29sb3I6IHZhcigtLXltN3VCQnVDKTsKICBwYWRkaW5nOiB2YXIoLS15bTd1QkJ1RCk7Cn0=";
+import "data:text/css+isolated;base64,LnltN3VCQnU3IHsKICAtLXlhay1jc3MtaW1wb3J0OiB1cmwoIi4vb3RoZXI6b3V0bGluZWQiLG1peGluKTsKfS55bTd1QkJ1OSB7CiAgb3V0bGluZTogM3B4IHNvbGlkIHJlZDsKfS55bTd1QkJ1QiB7CiAgY29sb3I6IHZhcigtLXltN3VCQnVDKTsKICBwYWRkaW5nOiB2YXIoLS15bTd1QkJ1RCk7Cn0=";
 const local = /*#__PURE__*/ css();
 const getMixin = ()=>outlined;
 // errors: an imported value that a function returns

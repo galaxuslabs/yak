@@ -7,7 +7,7 @@
 import { css } from "@yak/react/internal";
 import { ellipsis } from "./typography";
 import * as tokens from "./tokens";
-import "data:text/css;base64,LnltN3VCQnUxIHsKICBjb2xvcjogYmx1ZTsKfQ==";
+import "data:text/css+isolated;base64,LnltN3VCQnUxIHsKICBjb2xvcjogYmx1ZTsKfQ==";
 const mixin = /*#__PURE__*/ css();
 // errors: a same-file mixin reference
 const Direct = ()=><div css={mixin}/>;

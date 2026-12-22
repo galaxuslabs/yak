@@ -1,6 +1,6 @@
 import { css, styled, __yak_cssValue } from "@yak/react/internal";
 import * as __yak from "@yak/react/internal";
-import "data:text/css;base64,LnltN3VCQnUgewogIGxlZnQ6IHZhcigtLXltN3VCQnUxKTsKICB0b3A6IHZhcigtLXltN3VCQnUyKTsKfS55bTd1QkJ1NCB7CiAgY29sb3I6IHJlZDsKfS55bTd1QkJ1NiB7CiAgY29sb3I6IHJlZDsKfS55bTd1QkJ1OCB7CiAgY29sb3I6IHJlZDsKfS55bTd1QkJ1QSB7CiAgY29sb3I6IHJlZDsKfS55bTd1QkJ1QyB7CiAgY29sb3I6IHJlZDsKfS55bTd1QkJ1RSB7CiAgY29sb3I6IHJlZDsKfQ==";
+import "data:text/css+isolated;base64,LnltN3VCQnUgewogIGxlZnQ6IHZhcigtLXltN3VCQnUxKTsKICB0b3A6IHZhcigtLXltN3VCQnUyKTsKfS55bTd1QkJ1NCB7CiAgY29sb3I6IHJlZDsKfS55bTd1QkJ1NiB7CiAgY29sb3I6IHJlZDsKfS55bTd1QkJ1OCB7CiAgY29sb3I6IHJlZDsKfS55bTd1QkJ1QSB7CiAgY29sb3I6IHJlZDsKfS55bTd1QkJ1QyB7CiAgY29sb3I6IHJlZDsKfS55bTd1QkJ1RSB7CiAgY29sb3I6IHJlZDsKfQ==";
 // a write to a prop stops the fold, see `fail_for_write`
 // both functions read the same prop
 const Shared = /*YAK Extracted CSS:

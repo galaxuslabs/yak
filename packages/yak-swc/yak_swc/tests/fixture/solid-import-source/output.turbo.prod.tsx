@@ -1,6 +1,6 @@
 import { styled, css, __yak_mergeCssProp, __yak_cssValue } from "@yak/solid/internal";
 import * as __yak from "@yak/solid/internal";
-import "data:text/css;base64,LnltN3VCQnUgewogIGNvbG9yOiByZWQ7Cn0ueW03dUJCdTEgewogIGRpc3BsYXk6IGZsZXg7CiAgYWxpZ24taXRlbXM6IHZhcigtLXltN3VCQnUyKTsKICBtYXJnaW4tYm90dG9tOiB2YXIoLS15bTd1QkJ1Myk7Cn0ueW03dUJCdTQgewogIGNvbG9yOiBibHVlOwp9";
+import "data:text/css+isolated;base64,LnltN3VCQnUgewogIGNvbG9yOiByZWQ7Cn0ueW03dUJCdTEgewogIGRpc3BsYXk6IGZsZXg7CiAgYWxpZ24taXRlbXM6IHZhcigtLXltN3VCQnUyKTsKICBtYXJnaW4tYm90dG9tOiB2YXIoLS15bTd1QkJ1Myk7Cn0ueW03dUJCdTQgewogIGNvbG9yOiBibHVlOwp9";
 export const Button = /*YAK EXPORTED STYLED:Button:ym7uBBu*//*YAK Extracted CSS:
 .ym7uBBu {
   color: red;

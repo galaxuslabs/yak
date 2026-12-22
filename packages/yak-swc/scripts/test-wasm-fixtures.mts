@@ -13,6 +13,7 @@ const wasmPath = join(packageRoot, "target/wasm32-wasip1/release/yak_swc.wasm");
 
 type ImportMode = {
   value: string;
+  globalStyleValue?: string;
   encoding: string;
 };
 
@@ -63,7 +64,8 @@ const WEBPACK_IMPORT: ImportMode = {
 };
 
 const TURBO_IMPORT: ImportMode = {
-  value: "data:text/css;base64,",
+  value: "data:text/css+isolated;base64,",
+  globalStyleValue: "data:text/css;base64,",
   encoding: "Base64",
 };
 
