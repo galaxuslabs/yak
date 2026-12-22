@@ -491,7 +491,9 @@ where
 
   fn is_default_exported(&self, current_variable_id: &ScopedVariableReference) -> bool {
     match self.variables.get_default_export() {
-      Some(default_expr) => &default_expr == current_variable_id,
+      // The variable can be an object of mixins or components
+      // e.g. ``const variants = { primary: css`color: red;` }; export default variants``
+      Some(default_expr) => default_expr.id == current_variable_id.id,
       _ => false,
     }
   }
@@ -1698,8 +1700,12 @@ where
 
         // The marker for `export default Button`, same as for `export { Button as default }`
         if is_default_exported {
-          self.default_export_comment =
-            transform.get_export_name_comment(&"default".into(), css_code.trim());
+          // An object has one marker for every mixin or component in it
+          let previous = self.default_export_comment.take();
+          self.default_export_comment = previous
+            .into_iter()
+            .chain(transform.get_export_name_comment(&"default".into(), css_code.trim()))
+            .reduce(|previous, comment| format!("{previous}*//*{comment}"));
         }
 
         if self.emit_css_comments {
