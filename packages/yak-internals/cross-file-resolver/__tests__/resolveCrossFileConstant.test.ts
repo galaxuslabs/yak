@@ -890,6 +890,59 @@ test("Error: unsupported export from a regular .ts file shows a Rust-style snipp
   see:  https://yak.style/docs/migration-from-styled-components#move-some-code-to-yak-files`);
 });
 
+test("Error: an object spread in a plain module points to a .yak.ts file", async () => {
+  const context = createParseContext({
+    "/foo/tokens.ts": `const base = { space: { sm: "4px" } };
+export const theme = { ...base };
+export const nested = { inner: { ...base } };`,
+  });
+
+  await expect(() =>
+    resolveCrossFileConstant(
+      context,
+      "/foo/box.tsx",
+      `padding: --yak-css-import: url("./tokens.ts:theme:space:sm",mixin);`,
+    ),
+  ).rejects.toThrow(`Error while resolving cross-file selectors in file "/foo/box.tsx"
+  Caused by: Unable to resolve "theme.space.sm" in module "/foo/tokens.ts"
+  Caused by: "theme" uses an object spread, which yak cannot read in a plain module.
+  Move the constants into a .yak.ts file, which yak evaluates at build time.`);
+  await expect(() =>
+    resolveCrossFileConstant(
+      context,
+      "/foo/box.tsx",
+      `padding: --yak-css-import: url("./tokens.ts:nested:inner:space",mixin);`,
+    ),
+  ).rejects.toThrow(`Caused by: "nested.inner" uses an object spread`);
+});
+
+test("Error: a quoted key in a plain module points to a .yak.ts file", async () => {
+  await expect(() =>
+    resolveCrossFileConstant(
+      createParseContext({
+        "/foo/tokens.ts": `export const space = { "2xs": "2px" };`,
+      }),
+      "/foo/box.tsx",
+      `gap: --yak-css-import: url("./tokens.ts:space:2xs",mixin);`,
+    ),
+  ).rejects.toThrow(`Error while resolving cross-file selectors in file "/foo/box.tsx"
+  Caused by: Unable to resolve "space.2xs" in module "/foo/tokens.ts"
+  Caused by: "space" uses the quoted key "2xs", which yak cannot read in a plain module.
+  Move the constants into a .yak.ts file, which yak evaluates at build time.`);
+});
+
+test("a key written next to an object spread still resolves", async () => {
+  const { resolved } = await resolveCrossFileConstant(
+    createParseContext({
+      "/foo/tokens.ts": `export const space = { ...base, "2xs": "2px", sm: "4px" };`,
+    }),
+    "/foo/box.tsx",
+    `gap: --yak-css-import: url("./tokens.ts:space:sm",mixin);`,
+  );
+
+  assert.strictEqual(resolved, "gap: 4px;");
+});
+
 test("Error: a function call export like atoms() used as a mixin", async () => {
   await expect(() =>
     resolveCrossFileConstant(
