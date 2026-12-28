@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
     // the native Rust port of the React Compiler inside Turbopack, no Babel pass
     turbopackRustReactCompiler: true,
   },
+  turbopack: {
+    resolveAlias: {
+      // the package ships Solid JSX here, so the playground uses a compiled copy
+      "@yak/solid/internal": "./src/lib/playground/generated/yak-solid-internal.js",
+    },
+  },
   ...(basePath ? { basePath } : {}),
 };
 

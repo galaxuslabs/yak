@@ -10,8 +10,9 @@
     "postinstall": "fumadocs-mdx",
     "og": "node scripts/generate-og.ts",
     "build:wasm": "wasm-pack build playground-wasm --out-dir ../src/lib/playground/wasm --out-name index --target web",
-    "prepare:assets": "pnpm run og && pnpm run playground-types",
+    "prepare:assets": "pnpm run og && pnpm run playground-types && pnpm run solid-runtime",
     "playground-types": "node scripts/generate-playground-types.mjs",
+    "solid-runtime": "node scripts/compile-solid-runtime.mts",
     "test": "vitest run"
   },
   "dependencies": {

@@ -41,3 +41,6 @@ next-env.d.ts
 
 # playground type files, written by scripts/generate-playground-types.mjs
 /public/playground/
+
+# compiled Solid runtime, written by scripts/compile-solid-runtime.mts
+/src/lib/playground/generated/

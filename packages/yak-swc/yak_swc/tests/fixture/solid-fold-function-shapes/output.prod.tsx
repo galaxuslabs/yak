@@ -29,28 +29,19 @@ const Center = /*YAK Extracted CSS:
     background: black;
   }
 }
-*/ /*#__PURE__*/ __yak.__yak_div("ym7uBBu", ({ $variant, $on })=>$variant && $on && /*#__PURE__*/ css("ym7uBBu1"), ({ $variant })=>{
-    switch($variant){
-        case "m":
-            return /*#__PURE__*/ css("ym7uBBu2");
-        case "l":
-            return /*#__PURE__*/ css("ym7uBBu3");
-        default:
-            return /*#__PURE__*/ css("ym7uBBu4");
-    }
-}, ({ $foo })=>!!$foo && /*#__PURE__*/ css("ym7uBBu5", ({ $variant })=>$variant && /*#__PURE__*/ css("ym7uBBu6")));
+*/ /*#__PURE__*/ __yak.__yak_div(0, ({ $variant, $on, $foo })=>"ym7uBBu" + ($variant && $on ? " ym7uBBu1" : "") + ($variant === "m" ? " ym7uBBu2" : $variant === "l" ? " ym7uBBu3" : " ym7uBBu4") + (!!$foo ? " ym7uBBu5" + ($variant ? " ym7uBBu6" : "") : ""));
 // the `atoms` call joins its class names next to the condition
 const Atoms = /*YAK Extracted CSS:
 .ym7uBBu8 {
   width: 100%;
 }
-*/ /*#__PURE__*/ __yak.__yak_span("ym7uBBu7", atoms("flex", "gap-2"), ({ $wide })=>$wide && /*#__PURE__*/ css("ym7uBBu8"));
+*/ /*#__PURE__*/ __yak.__yak_span(0, ({ $wide })=>"ym7uBBu7" + " flex gap-2" + ($wide ? " ym7uBBu8" : ""));
 // bails: the runtime passes the theme, which is unknown at build time
 const Themed = /*YAK Extracted CSS:
 .ym7uBBuA {
   color: white;
 }
-*/ /*#__PURE__*/ __yak.__yak_div("ym7uBBu9", ({ theme, $on })=>theme.dark && $on && /*#__PURE__*/ css("ym7uBBuA"));
+*/ /*#__PURE__*/ __yak.__yak_div(1, ({ $on }, style, theme)=>"ym7uBBu9" + (theme.dark && $on ? " ym7uBBuA" : ""));
 export const Usages = ({ v, $variant }: {
     v: "s" | "m" | "l";
     $variant: number;
@@ -90,13 +81,6 @@ const Row = /*YAK Extracted CSS:
 .ym7uBBuD {
   opacity: 1;
 }
-*/ /*#__PURE__*/ __yak.__yak_div("ym7uBBuB", ({ disabled })=>{
-    switch(disabled){
-        case true:
-            return /*#__PURE__*/ css("ym7uBBuC");
-        default:
-            return /*#__PURE__*/ css("ym7uBBuD");
-    }
-});
+*/ /*#__PURE__*/ __yak.__yak_div(0, ({ disabled })=>"ym7uBBuB" + (disabled === true ? " ym7uBBuC" : " ym7uBBuD"));
 declare const busy: () => boolean;
 export const Wrapped = ()=><Row disabled={busy()}/>;

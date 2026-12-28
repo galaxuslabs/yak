@@ -14,10 +14,7 @@ export const FlexContainer = /*YAK EXPORTED STYLED:FlexContainer:input_FlexConta
   align-items: var(--input_FlexContainer__align-items_m7uBBu);
   margin-bottom: var(--input_FlexContainer__margin-bottom_m7uBBu);
 }
-*/ /* @refresh component */ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div("input_FlexContainer_m7uBBu", {
-    "--input_FlexContainer__align-items_m7uBBu": ({ $align })=>$align || "stretch",
-    "--input_FlexContainer__margin-bottom_m7uBBu": /*#__PURE__*/ __yak_cssValue(({ $spacing })=>$spacing * 8, "px")
-}), {
+*/ /* @refresh component */ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_div(2, ({ $align, $spacing }, style)=>"input_FlexContainer_m7uBBu" + (style["--input_FlexContainer__align-items_m7uBBu"] = /*#__PURE__*/ __yak_cssValue($align || "stretch", ""), style["--input_FlexContainer__margin-bottom_m7uBBu"] = /*#__PURE__*/ __yak_cssValue($spacing * 8, "px"), "")), {
     "displayName": "FlexContainer"
 });
 export const Elem = ()=><div {...__yak_mergeCssProp(/*YAK Extracted CSS:
