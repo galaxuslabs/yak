@@ -83,15 +83,18 @@ Example:
 ```tsx title="example.tsx"
 const myDiv = styled.div`
  //[!code --]
- > div {}
+ :hover {}
  //[!code ++]
- & > div {}
+ &:hover {}
 `;
 ```
 
 #### Reason why
 
-Unlike in `styled-components`, you need the nesting selector to scope styles correctly.
+yak keeps nested CSS as you wrote it, so the browser reads `:hover` without `&` as `& :hover`. It styles any hovered
+element inside the component, but not the component itself. `styled-components` reads the same code as `&:hover`.
+
+Selectors that start with `>`, `+` or `~` don't need the `&`, because `> li` means the same as `& > li`.
 
 We kept this magic out of yak because writing styles should feel as natural and as close to vanilla CSS as possible.
 

@@ -3,6 +3,6 @@ declare const styled: {
 };
 
 export const Example = styled.div`
-  > div {
+  :hover {
   }
 `;

@@ -122,13 +122,52 @@ ruleTester.run("yak-css-nesting-operator", cssNestingOperator, {
     \${Selector} > :hover { }
   \``,
     },
+    // > li, + li and ~ li mean the same as & > li, & + li and & ~ li
+    {
+      code: `import { styled } from "@yak/react";
+  const x = styled.div\`
+   > button {
+     > span { }
+   }
+  \``,
+    },
+    {
+      code: `import { styled } from "@yak/react";
+  const x = styled.div\`
+    > * { }
+  \``,
+    },
+    {
+      code: `import { styled } from "@yak/react";
+  const x = styled.div\`
+    > :is { }
+  \``,
+    },
+    {
+      code: `import { styled } from "@yak/react";
+  const x = styled.div\`
+    + * { }
+  \``,
+    },
+    {
+      code: `import { styled } from "@yak/react";
+  const x = styled.div\`
+    ~ * { }
+  \``,
+    },
+    {
+      code: `import { styled } from "@yak/react";
+  const x = styled.div\`
+    &:not(:is(a), :disabled) { }
+  \``,
+    },
   ],
   invalid: [
     {
       code: `import { styled, css } from "@yak/react";
   const x = styled.div\`
     /* { */
-    > div {
+    :hover {
     }
     /* } */
   \``,
@@ -137,7 +176,7 @@ ruleTester.run("yak-css-nesting-operator", cssNestingOperator, {
         code: `import { styled, css } from "@yak/react";
   const x = styled.div\`
     /* { */
-    & > div {
+    &:hover {
     }
     /* } */
   \``,
@@ -169,23 +208,6 @@ ruleTester.run("yak-css-nesting-operator", cssNestingOperator, {
         }
       \`
   }
-  \``,
-      }),
-    },
-    {
-      code: `import { styled } from "@yak/react";
-  const x = styled.div\`
-   > button {
-     > span { }
-   }
-  \``,
-      output: null,
-      errors: getErrorWithSuggestionsCode({
-        code: `import { styled } from "@yak/react";
-  const x = styled.div\`
-   & > button {
-     > span { }
-   }
   \``,
       }),
     },
@@ -246,32 +268,6 @@ ruleTester.run("yak-css-nesting-operator", cssNestingOperator, {
     {
       code: `import { styled } from "@yak/react";
   const x = styled.div\`
-    > :is { }
-  \``,
-      output: null,
-      errors: getErrorWithSuggestionsCode({
-        code: `import { styled } from "@yak/react";
-  const x = styled.div\`
-    & > :is { }
-  \``,
-      }),
-    },
-    {
-      code: `import { styled } from "@yak/react";
-  const x = styled.div\`
-    > * { }
-  \``,
-      output: null,
-      errors: getErrorWithSuggestionsCode({
-        code: `import { styled } from "@yak/react";
-  const x = styled.div\`
-    & > * { }
-  \``,
-      }),
-    },
-    {
-      code: `import { styled } from "@yak/react";
-  const x = styled.div\`
     :dir(rtl) { }
   \``,
       output: null,
@@ -292,6 +288,76 @@ ruleTester.run("yak-css-nesting-operator", cssNestingOperator, {
         code: `import { styled } from "@yak/react";
   const x = styled.div\`
     &:hover { }
+  \``,
+      }),
+    },
+    {
+      code: `import { styled } from "@yak/react";
+  const x = styled.div\`
+    & > button {
+      :hover { }
+    }
+  \``,
+      output: null,
+      errors: getErrorWithSuggestionsCode({
+        code: `import { styled } from "@yak/react";
+  const x = styled.div\`
+    & > button {
+      &:hover { }
+    }
+  \``,
+      }),
+    },
+    {
+      code: `import { styled } from "@yak/react";
+  const x = styled.div\`
+    > button {
+      &:hover,
+      ::before { }
+    }
+  \``,
+      output: null,
+      errors: getErrorWithSuggestionsCode({
+        code: `import { styled } from "@yak/react";
+  const x = styled.div\`
+    > button {
+      &:hover,
+      &::before { }
+    }
+  \``,
+      }),
+    },
+    {
+      code: `import { styled } from "@yak/react";
+  const x = styled.div\`
+    @media (hover: hover) {
+      :hover { }
+    }
+  \``,
+      output: null,
+      errors: getErrorWithSuggestionsCode({
+        code: `import { styled } from "@yak/react";
+  const x = styled.div\`
+    @media (hover: hover) {
+      &:hover { }
+    }
+  \``,
+      }),
+    },
+    {
+      code: `import { styled } from "@yak/react";
+  const x = styled.div\`
+    \${Selector} {
+      :hover { }
+    }
+  \``,
+      output: null,
+      errors: getErrorWithSuggestionsCode({
+        code: `import { styled } from "@yak/react";
+  const x = styled.div\`
+    \${Selector} {
+      &:hover { }
+    }
   \``,
       }),
     },

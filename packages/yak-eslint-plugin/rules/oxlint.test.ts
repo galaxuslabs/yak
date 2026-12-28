@@ -17,7 +17,9 @@ ruleTester.run("@yak/css-nesting-operator", yakPlugin.rules["css-nesting-operato
   valid: [],
   invalid: [
     {
-      code: ['import { styled } from "@yak/react";', "styled.div`", "  > div { }", "`;"].join("\n"),
+      code: ['import { styled } from "@yak/react";', "styled.div`", "  :hover { }", "`;"].join(
+        "\n",
+      ),
       errors: [
         {
           messageId: "missingNestingOperator",
@@ -27,7 +29,7 @@ ruleTester.run("@yak/css-nesting-operator", yakPlugin.rules["css-nesting-operato
               output: [
                 'import { styled } from "@yak/react";',
                 "styled.div`",
-                "  & > div { }",
+                "  &:hover { }",
                 "`;",
               ].join("\n"),
             },
