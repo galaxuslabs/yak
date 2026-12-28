@@ -1,5 +1,11 @@
 # @yak/swc
 
+## 10.2.4
+
+### Patch Changes
+
+- `@yak/solid` now uses only the public API of Solid ([#856](https://github.com/galaxuslabs/yak/pull/856))
+
 ## 10.2.3
 
 ### Patch Changes
