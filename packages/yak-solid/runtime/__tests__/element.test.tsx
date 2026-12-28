@@ -189,3 +189,15 @@ it("should let attrs of a child win over attrs of its parent", () => {
   expect(element.type).toBe("button");
   expect(element.title).toBe("child");
 });
+
+// this file compiles without SSR, where Solid rejects a template that the
+// browser parses in a different way
+it("should compile and print the html tag in a client-only app", async () => {
+  const { __yak_html } = await import("../styledDom.tsx");
+  const Html = __yak_html("yH");
+  const container = renderInto(() => <Html lang="en" />);
+
+  const element = container.querySelector("html")!;
+  expect(element.className).toBe("yH");
+  expect(element.lang).toBe("en");
+});

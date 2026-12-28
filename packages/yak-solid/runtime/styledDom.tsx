@@ -161,9 +161,9 @@ export const __yak_hgroup = /*#__PURE__*/ tag((c, s, p, r) => (
 export const __yak_hr = /*#__PURE__*/ tag((c, s, p, r) => (
   <hr {...r()} class={cls(c, p)} style={s(p)} />
 ));
-export const __yak_html = /*#__PURE__*/ tag((c, s, p, r) => (
-  <html {...r()} class={cls(c, p)} style={s(p)} />
-));
+// no JSX: a browser adds <head> and <body> to an <html> template, so Solid
+// rejects that template in a client-only build
+export const __yak_html = /*#__PURE__*/ styled("html");
 export const __yak_i = /*#__PURE__*/ tag((c, s, p, r) => (
   <i {...r()} class={cls(c, p)} style={s(p)} />
 ));
