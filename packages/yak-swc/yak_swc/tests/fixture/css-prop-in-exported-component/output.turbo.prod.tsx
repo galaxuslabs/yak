@@ -1,5 +1,5 @@
 import { css, __yak_mergeCssProp } from "@yak/react/internal";
-import "data:text/css;base64,LnltN3VCQnUgewogIGRpc3BsYXk6IGZsZXg7CiAgZ2FwOiA2cHg7Cn0=";
+import "data:text/css+isolated;base64,LnltN3VCQnUgewogIGRpc3BsYXk6IGZsZXg7CiAgZ2FwOiA2cHg7Cn0=";
 export const YakLogo = ()=><div {...__yak_mergeCssProp(/*YAK Extracted CSS:
 .ym7uBBu {
   display: flex;

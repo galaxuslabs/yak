@@ -1,7 +1,7 @@
 import React from 'react';
 import { styled, __yak_cssValue } from "@yak/react/internal";
 import * as __yak from "@yak/react/internal";
-import "data:text/css;base64,LmlucHV0X1RoZW1lZENvbXBvbmVudF9tN3VCQnUgewogIGJhY2tncm91bmQtY29sb3I6IHZhcigtLWlucHV0X1RoZW1lZENvbXBvbmVudF9fYmFja2dyb3VuZC1jb2xvcl9tN3VCQnUpOwogIGNvbG9yOiB2YXIoLS1pbnB1dF9UaGVtZWRDb21wb25lbnRfX2NvbG9yX203dUJCdSk7CiAgcGFkZGluZzogMjBweDsKICBib3JkZXItcmFkaXVzOiA4cHg7Cn0=";
+import "data:text/css+isolated;base64,LmlucHV0X1RoZW1lZENvbXBvbmVudF9tN3VCQnUgewogIGJhY2tncm91bmQtY29sb3I6IHZhcigtLWlucHV0X1RoZW1lZENvbXBvbmVudF9fYmFja2dyb3VuZC1jb2xvcl9tN3VCQnUpOwogIGNvbG9yOiB2YXIoLS1pbnB1dF9UaGVtZWRDb21wb25lbnRfX2NvbG9yX203dUJCdSk7CiAgcGFkZGluZzogMjBweDsKICBib3JkZXItcmFkaXVzOiA4cHg7Cn0=";
 const ThemedComponent = /*YAK Extracted CSS:
 .input_ThemedComponent_m7uBBu {
   background-color: var(--input_ThemedComponent__background-color_m7uBBu);

@@ -1,6 +1,6 @@
 import { styled } from "@yak/react/internal";
 import * as __yak from "@yak/react/internal";
-import "data:text/css;base64,LnltN3VCQnUgewogIGNvbG9yOiBibHVlOwogIGZvbnQtc2l6ZTogMjRweDsKfQ==";
+import "data:text/css+isolated;base64,LnltN3VCQnUgewogIGNvbG9yOiBibHVlOwogIGZvbnQtc2l6ZTogMjRweDsKfQ==";
 export default {
     Title: /*YAK EXPORTED STYLED:default.Title:ym7uBBu*//*YAK Extracted CSS:
 .ym7uBBu {

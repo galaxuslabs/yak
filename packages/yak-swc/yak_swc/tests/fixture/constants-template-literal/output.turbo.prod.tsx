@@ -1,6 +1,6 @@
 import { styled } from "@yak/react/internal";
 import * as __yak from "@yak/react/internal";
-import "data:text/css;base64,LnltN3VCQnUgewogIG1hcmdpbi1sZWZ0OiAtMjBweDsKfS55bTd1QkJ1MSB7CiAgbWFyZ2luLWxlZnQ6IC0xMHB4Owp9LnltN3VCQnUyIHsKICB3aWR0aDogOXB4Owp9";
+import "data:text/css+isolated;base64,LnltN3VCQnUgewogIG1hcmdpbi1sZWZ0OiAtMjBweDsKfS55bTd1QkJ1MSB7CiAgbWFyZ2luLWxlZnQ6IC0xMHB4Owp9LnltN3VCQnUyIHsKICB3aWR0aDogOXB4Owp9";
 const GAP = "20px";
 const NEGATIVE_GAP = `-${GAP}`;
 export const Pull = /*YAK EXPORTED STYLED:Pull:ym7uBBu*//*YAK Extracted CSS:

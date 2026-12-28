@@ -20,7 +20,13 @@ const addYak = (yakOptions: YakConfigOptions, nextConfig: NextConfig) => {
     addYakTurbopack(nextConfig, yakOptions, {
       ...yakPluginOptions,
       importMode: {
-        value: "data:text/css;base64,",
+        // Turbopack merges `text/css+isolated` stylesheets across pages like CSS Modules
+        // but keeps the class names. Next.js versions that don't know the type
+        // treat it as `text/css`, so it needs no version check
+        value: "data:text/css+isolated;base64,",
+        // Merged CSS can load on pages that don't import it, so files with
+        // globalStyle`body { margin: 0; }` stay global
+        globalStyleValue: "data:text/css;base64,",
         encoding: "Base64",
       },
     });
@@ -54,6 +60,7 @@ function addYakTurbopack(
     strictCssProp: boolean;
     importMode: {
       value: string;
+      globalStyleValue: string;
       encoding: string;
     };
   },

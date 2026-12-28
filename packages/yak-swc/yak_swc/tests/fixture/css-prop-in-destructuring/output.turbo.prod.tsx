@@ -1,6 +1,6 @@
 import { css, styled, __yak_mergeCssProp } from "@yak/react/internal";
 import * as __yak from "@yak/react/internal";
-import "data:text/css;base64,LnltN3VCQnUgewogIGNvbG9yOiBibHVlOwp9LnltN3VCQnUxIHsKICBwYWRkaW5nOiA4cHg7Cn0ueW03dUJCdTIgewogIGNvbG9yOiByZWQ7Cn0ueW03dUJCdTMgewogIG1hcmdpbjogMDsKfQ==";
+import "data:text/css+isolated;base64,LnltN3VCQnUgewogIGNvbG9yOiBibHVlOwp9LnltN3VCQnUxIHsKICBwYWRkaW5nOiA4cHg7Cn0ueW03dUJCdTIgewogIGNvbG9yOiByZWQ7Cn0ueW03dUJCdTMgewogIG1hcmdpbjogMDsKfQ==";
 const Title = /*YAK Extracted CSS:
 .ym7uBBu {
   color: blue;

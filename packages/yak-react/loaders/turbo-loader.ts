@@ -13,13 +13,16 @@ import { getSwcParserOptions } from "yak-internals/swc-parser-options";
 
 const require = createRequire(import.meta.url);
 const yakSwcPluginPath = require.resolve("@yak/swc");
-const dataUrlImportPrefix = 'import "data:text/css;base64,';
+// The part of the css import before the base64 css. withYak and the rsbuild plugin choose the type:
+//   import "data:text/css+isolated;base64,...   Turbopack
+//   import "data:text/css;base64,...            Turbopack files with globalStyle, and Rsbuild
+const dataUrlImportPrefix = /^\s*import "data:text\/css(?:\+isolated)?;base64,/;
 
 /**
  * This loader transforms styled-components styles to a static data-url import
  * The compile-time nexy-yak transformation takes javascript/typescript as input,
  * strips all inline css code and adds the css as static css urls
- * e.g.: `import "data:text/css;base64,"`
+ * e.g.: `import "data:text/css+isolated;base64,"`
  */
 export default async function cssExtractLoader(
   this: LoaderContext<{
@@ -155,12 +158,14 @@ export default async function cssExtractLoader(
  */
 function replaceDataUrlImport(code: string, resolvedCss: string): string {
   const lines = code.split("\n");
-  const lineIndex = lines.findIndex((line) => line.trimStart().startsWith(dataUrlImportPrefix));
-  if (lineIndex === -1) {
-    return code;
+  for (const [lineIndex, line] of lines.entries()) {
+    const importPrefix = dataUrlImportPrefix.exec(line)?.[0];
+    if (importPrefix) {
+      lines[lineIndex] = `${importPrefix}${Buffer.from(resolvedCss).toString("base64")}";`;
+      return lines.join("\n");
+    }
   }
-  lines[lineIndex] = `${dataUrlImportPrefix}${Buffer.from(resolvedCss).toString("base64")}";`;
-  return lines.join("\n");
+  return code;
 }
 
 function createTransform(yakPluginOptions: any, yakSwcPluginPath: string) {

@@ -132,6 +132,7 @@ impl Config {
     CssImportConfig {
       value: "./{{__BASE_NAME__}}.yak.css!=!./{{__BASE_NAME__}}?./{{__BASE_NAME__}}.yak.css"
         .to_string(),
+      global_style_value: None,
       encoding: ImportModeEncoding::None,
     }
   }
@@ -1134,9 +1135,11 @@ where
               src: Box::new(Str {
                 span: DUMMY_SP,
                 value: {
-                  let resolved_value = self
-                    .import_mode
-                    .value
+                  let import_value = match &self.import_mode.global_style_value {
+                    Some(global_style_value) if self.has_global_style => global_style_value,
+                    _ => &self.import_mode.value,
+                  };
+                  let resolved_value = import_value
                     .replace(
                       "{{__MODULE_PATH__}}",
                       self.naming_convention.get_file_name(),
@@ -1976,7 +1979,8 @@ mod tests {
 
   fn data_url_import_config() -> CssImportConfig {
     CssImportConfig {
-      value: "data:text/css;base64,".to_string(),
+      value: "data:text/css+isolated;base64,".to_string(),
+      global_style_value: Some("data:text/css;base64,".to_string()),
       encoding: ImportModeEncoding::Base64,
     }
   }

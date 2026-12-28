@@ -1,6 +1,6 @@
 import { styled, css, __yak_mergeCssProp } from "@yak/react/internal";
 import * as __yak from "@yak/react/internal";
-import "data:text/css;base64,LmlucHV0X0J1dHRvbl9tN3VCQnUgewogICY6aG92ZXIgewogICAgY29sb3I6IGJsdWUgOwogIH0KICBAbWVkaWEgKG1pbi13aWR0aDogNjQwcHgpIHsKICAgIGNvbG9yOiByZWQgOwogIH0KICBwYWRkaW5nOiAwOwp9LmlucHV0X0VsZW1lbnRfbTd1QkJ1IHsKICAmOmhvdmVyIHsKICAgIGNvbG9yOiBibHVlIDsKICB9Cn0=";
+import "data:text/css+isolated;base64,LmlucHV0X0J1dHRvbl9tN3VCQnUgewogICY6aG92ZXIgewogICAgY29sb3I6IGJsdWUgOwogIH0KICBAbWVkaWEgKG1pbi13aWR0aDogNjQwcHgpIHsKICAgIGNvbG9yOiByZWQgOwogIH0KICBwYWRkaW5nOiAwOwp9LmlucHV0X0VsZW1lbnRfbTd1QkJ1IHsKICAmOmhvdmVyIHsKICAgIGNvbG9yOiBibHVlIDsKICB9Cn0=";
 export const Button = /*YAK EXPORTED STYLED:Button:input_Button_m7uBBu*//*YAK Extracted CSS:
 .input_Button_m7uBBu {
   &:hover {

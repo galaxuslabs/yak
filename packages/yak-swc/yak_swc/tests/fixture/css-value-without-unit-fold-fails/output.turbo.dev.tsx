@@ -1,6 +1,6 @@
 import { styled } from "@yak/react/internal";
 import * as __yak from "@yak/react/internal";
-import "data:text/css;base64,LmlucHV0X0JveF9tN3VCQnUgewogIGNvbG9yOiB2YXIoLS1pbnB1dF9Cb3hfX2NvbG9yX203dUJCdSk7CiAgd2lkdGg6IHZhcigtLWlucHV0X0JveF9fd2lkdGhfbTd1QkJ1KTsKfQ==";
+import "data:text/css+isolated;base64,LmlucHV0X0JveF9tN3VCQnUgewogIGNvbG9yOiB2YXIoLS1pbnB1dF9Cb3hfX2NvbG9yX203dUJCdSk7CiAgd2lkdGg6IHZhcigtLWlucHV0X0JveF9fd2lkdGhfbTd1QkJ1KTsKfQ==";
 // The first value without a unit gets a wrapper before the second one stops
 // the fold. The output keeps the unfolded runtime and imports no
 // `__yak_cssValue`.

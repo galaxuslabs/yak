@@ -1,5 +1,5 @@
 import { css, __yak_mergeCssProp } from "@yak/react/internal";
-import "data:text/css;base64,LmlucHV0X01lcmdlZF9tN3VCQnUgewogIGNvbG9yOiByZWQ7Cn0=";
+import "data:text/css+isolated;base64,LmlucHV0X01lcmdlZF9tN3VCQnUgewogIGNvbG9yOiByZWQ7Cn0=";
 // A real yak style keeps the module recognized as using yak, so the css
 // prop below is still processed by the plugin.
 const yakClass = /*#__PURE__*/ css();

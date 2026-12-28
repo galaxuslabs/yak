@@ -1,6 +1,6 @@
 import { styled } from "@yak/react/internal";
 import * as __yak from "@yak/react/internal";
-import "data:text/css;base64,LmlucHV0X1ZhbGlkX203dUJCdSB7CiAgY29sb3I6IHJlZDsKICBiYWNrZ3JvdW5kOiB1cmwoZGF0YTppbWFnZS9wbmc7YmFzZTY0LEFBQUEpOwogIC5pY29uIHsKICAgIGNvbG9yOiBibHVlOwogIH0KICBAbWVkaWEgKG1pbi13aWR0aDogNjQwcHgpIHsKICAgIGNvbG9yOiBncmVlbjsKICB9Cn0uaW5wdXRfSW52YWxpZF9tN3VCQnUgewogIC5mb28gewogICAgY29sb3I6IDsKICB9Cn0uaW5wdXRfQWR2aWNlX203dUJCdSB7CiAgY29sb3I6IDsKfQ==";
+import "data:text/css+isolated;base64,LmlucHV0X1ZhbGlkX203dUJCdSB7CiAgY29sb3I6IHJlZDsKICBiYWNrZ3JvdW5kOiB1cmwoZGF0YTppbWFnZS9wbmc7YmFzZTY0LEFBQUEpOwogIC5pY29uIHsKICAgIGNvbG9yOiBibHVlOwogIH0KICBAbWVkaWEgKG1pbi13aWR0aDogNjQwcHgpIHsKICAgIGNvbG9yOiBncmVlbjsKICB9Cn0uaW5wdXRfSW52YWxpZF9tN3VCQnUgewogIC5mb28gewogICAgY29sb3I6IDsKICB9Cn0uaW5wdXRfQWR2aWNlX203dUJCdSB7CiAgY29sb3I6IDsKfQ==";
 const primary = "red";
 const selector = ".icon";
 const query = "@media (min-width: 640px)";
