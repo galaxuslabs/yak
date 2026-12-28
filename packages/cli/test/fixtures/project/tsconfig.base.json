@@ -1,0 +1,8 @@
+{
+  // a base config with comments and trailing commas, like many projects have
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  }
+}

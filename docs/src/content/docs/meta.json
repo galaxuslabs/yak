@@ -12,6 +12,7 @@
     "solid",
     "storybook",
     "eslint-plugin",
+    "cli",
     "---Migrate---",
     "migration-from-styled-components",
     "migration-from-next-yak",

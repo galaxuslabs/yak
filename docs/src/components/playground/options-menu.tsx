@@ -9,7 +9,7 @@ import type { TransformOptions } from "@/lib/playground/types";
 const items: { key: keyof TransformOptions; label: string; hint: string }[] = [
   { key: "minify", label: "Minify", hint: "Short hashed class names, as in production" },
   { key: "showComments", label: "Comments", hint: "Keep comments in the JSX and JS output" },
-  { key: "foldStatic", label: "Fold static", hint: "Plain elements for styles without props" },
+  { key: "foldStatic", label: "Fold static", hint: "Plain elements in place of styled components" },
   {
     key: "deadCodeElimination",
     label: "Dead code elimination",
