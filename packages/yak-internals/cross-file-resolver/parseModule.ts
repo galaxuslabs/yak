@@ -155,6 +155,9 @@ export type ConstantExport = { type: "constant"; value: string | number };
 export type RecordExport = {
   type: "record";
   value: Record<string, ModuleExport>;
+  /** Set by the parser if it left out entries, so that errors can name the reason. */
+  hasSpread?: boolean;
+  quotedKeys?: string[];
 };
 export type UnsupportedExport = {
   type: "unsupported";

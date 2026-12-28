@@ -634,9 +634,26 @@ function resolveSpecifierInRecord(
   }
   let depth = 0;
   let current: ResolvedExport = record;
+  let parent = record;
   while (current && current.type === "record" && depth < specifiers.length) {
+    parent = current;
     current = current.value[specifiers[depth]];
     depth += 1;
+  }
+
+  if (current === undefined) {
+    const key = specifiers[depth - 1];
+    const unreadable = parent.quotedKeys?.includes(key)
+      ? `the quoted key "${key}"`
+      : parent.hasSpread
+        ? "an object spread"
+        : undefined;
+    if (unreadable) {
+      const objectName = [name, ...specifiers.slice(0, depth - 1)].join(".");
+      throw new ResolveError(
+        `"${objectName}" uses ${unreadable}, which yak cannot read in a plain module.\n  Move the constants into a .yak.ts file, which yak evaluates at build time.`,
+      );
+    }
   }
 
   if (current === undefined || depth !== specifiers.length) {
@@ -729,6 +746,8 @@ type YakCssImport = {
 export type ExtendedRecordExport = {
   type: "record";
   value: Record<string, ResolvedExport>;
+  hasSpread?: boolean;
+  quotedKeys?: string[];
 };
 
 export type ResolvedMixin = { type: "mixin"; value: string };

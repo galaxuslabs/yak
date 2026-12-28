@@ -3,6 +3,7 @@ import type { Expression, ObjectExpression, TSAsExpression } from "@babel/types"
 import {
   ModuleExport,
   ModuleExports,
+  RecordExport,
   UnsupportedExportSource,
 } from "../../cross-file-resolver/parseModule.js";
 import { yakPackageNames } from "../../packageNames.js";
@@ -220,10 +221,7 @@ function parseExportValueExpression(node: Expression, code?: string): ModuleExpo
   } else if (expression.type === "TemplateLiteral" && expression.quasis.length === 1) {
     return { type: "constant", value: expression.quasis[0].value.raw };
   } else if (expression.type === "ObjectExpression") {
-    return {
-      type: "record",
-      value: parseObjectExpression(expression, code),
-    };
+    return parseObjectExpression(expression, code);
   }
   return {
     type: "unsupported",
@@ -232,21 +230,22 @@ function parseExportValueExpression(node: Expression, code?: string): ModuleExpo
   };
 }
 
-function parseObjectExpression(
-  node: ObjectExpression,
-  code?: string,
-): Record<string, ModuleExport> {
-  let result: Record<string, ModuleExport> = {};
+function parseObjectExpression(node: ObjectExpression, code?: string): RecordExport {
+  const record: RecordExport = { type: "record", value: {} };
   for (const property of node.properties) {
-    if (property.type === "ObjectProperty" && property.key.type === "Identifier") {
+    if (property.type === "SpreadElement") {
+      record.hasSpread = true;
+    } else if (property.type === "ObjectProperty" && property.key.type === "StringLiteral") {
+      (record.quotedKeys ??= []).push(property.key.value);
+    } else if (property.type === "ObjectProperty" && property.key.type === "Identifier") {
       const key = property.key.name;
       const parsed = parseExportValueExpression(property.value as Expression, code);
       if (parsed) {
-        result[key] = parsed;
+        record.value[key] = parsed;
       }
     }
   }
-  return result;
+  return record;
 }
 
 /**
