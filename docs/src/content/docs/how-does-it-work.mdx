@@ -71,10 +71,10 @@ Turbopack uses a different approach than webpack. Instead of an inline match res
 </Tab>
 <Tab value="Vite">
 ```tsx title="output"
-import "virtual:yak-css:{{__MODULE_PATH__}}.css";
+import "./page.yak.css";
 ```
 
-For Vite, yak uses a virtual module system. The `{{__MODULE_PATH__}}` placeholder is replaced by the SWC plugin with the actual file path during transformation. The Vite plugin then resolves these virtual modules and serves the extracted CSS through Vite's standard CSS pipeline.
+For Vite, the SWC plugin imports the CSS as a file next to the source file. The Vite plugin resolves `./page.yak.css` in `src/page.tsx` to the module `src/page.tsx.yak.css`, which holds the extracted CSS. Vite's CSS pipeline then handles it like any other stylesheet, so relative `url()` paths and CSS hot reload work.
 
 </Tab>
 <Tab value="Rsbuild">

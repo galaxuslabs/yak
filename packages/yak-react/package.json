@@ -41,6 +41,7 @@
     "runtime",
     "withYak",
     "rsbuild",
+    "agent-rules.md",
     "LICENSE"
   ],
   "type": "module",

@@ -11,6 +11,8 @@ Works with **Next.js** (webpack and Turbopack), **Vite** 7+ (including Vite 8 wi
 
 > **Formerly next-yak.** Versions before 10 stay on npm as [`next-yak`](https://www.npmjs.com/package/next-yak). Run `npx next-yak migrate` to switch, and see the [migration guide](https://yak.style/docs/migration-from-next-yak) for the details.
 
+> **For AI coding agents.** yak differs from styled-components in ways that agents get wrong. Read [`agent-rules.md`](./agent-rules.md) in this package before you write styles: it lists those rules for the installed version. The [AI agents page](https://yak.style/docs/ai) explains how to add them to `AGENTS.md`.
+
 yak runs in production at [Digitec Galaxus](https://www.galaxus.ch), the largest e-commerce platform in Switzerland, across thousands of styled components.
 
 ## Features
