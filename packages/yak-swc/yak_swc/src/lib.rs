@@ -252,13 +252,14 @@ fn returned_import_error(name: &str) -> String {
 }
 
 fn returned_call_error(name: Option<String>) -> String {
-  let call = name.map_or("This call".to_string(), |name| {
-    format!("The call \"{name}()\"")
+  let call = name.map_or("this call".to_string(), |name| {
+    format!("a call like `{name}()`")
   });
   format!(
-    "{call} applies no styles when a function returns it.\n\
-     Return the css literals or mixins from the arrow function itself:\n\n\
-     ${{(p) => (p.$big ? large : small)}}\n\n\
+    "yak can't see the styles that {call} returns. That's why a function here can't return a call.\n\
+     If the call builds styles, make them a css constant and return that constant instead.\n\
+     If it only does something, like a check or logging, call it without returning its result. \
+     If the arrow function returns the call implicitly, use a block body and call it as a statement.\n\n\
      See https://yak.style/docs/troubleshooting#a-call-returned-from-a-function"
   )
 }
