@@ -1,5 +1,13 @@
 # @yak/react
 
+## 10.2.4
+
+### Patch Changes
+
+- Fixes a bug where a nested `css` lost its styles when a condition inside it was an empty string: ``const Box = styled.div<{ $open?: boolean; $label?: string }>`${({ $open, $label = "" }) => { const text = $label.trim(); return $open && css`color: green; ${text && css`font-weight: bold;`}`; }}` `` now sets `color: green` for `<Box $open $label="" />` ([#855](https://github.com/galaxuslabs/yak/pull/855)) Thanks @imeerkhurram!
+- Updated dependencies:
+  - @yak/swc@10.2.4
+
 ## 10.2.3
 
 ### Patch Changes
