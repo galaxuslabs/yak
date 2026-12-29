@@ -1415,6 +1415,7 @@ where
         &self.comments,
         self.strict_css_prop,
         self.fold_static,
+        self.minify,
       );
     }
   }
@@ -1646,10 +1647,14 @@ where
       _ => None,
     };
 
-    // dynamic css values compile to css variables set through the style prop
-    // which are not folded yet
+    // the usages of a Solid component with dynamic css values get them from
+    // the class name expression, see `try_register`
+    let sets_css_variables = !runtime_css_variables.is_empty()
+      || (class_names.as_ref()).is_some_and(|class_names| class_names.writes_style());
+    let folds_css_variables = class_names.is_some()
+      && self.yak_library_imports.as_ref().unwrap().runtime() == YakRuntime::Solid;
     if self.fold_static
-      && runtime_css_variables.is_empty()
+      && (!sets_css_variables || folds_css_variables)
       && self.current_declarator_init_span == Some(n.span)
     {
       if let Some(class_name) = transform.get_component_class_name() {

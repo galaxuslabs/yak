@@ -75,12 +75,13 @@ impl CSSProp {
     comments: &impl Comments,
     strict_css_prop: bool,
     fold_static: bool,
+    minify: bool,
   ) {
     if Self::is_noop_css_prop(&opening_element.attrs[self.index], yak_imports) {
       opening_element.attrs.remove(self.index);
       return;
     }
-    if fold_static && self.try_fold(opening_element, yak_imports, comments) {
+    if fold_static && self.try_fold(opening_element, yak_imports, comments, minify) {
       return;
     }
     // The parts are collected from borrowed attributes before anything is

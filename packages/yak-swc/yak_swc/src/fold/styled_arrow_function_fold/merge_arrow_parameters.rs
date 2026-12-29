@@ -128,6 +128,11 @@ impl FoldParams {
     Ident::new("style".into(), DUMMY_SP, self.ctxt())
   }
 
+  /// Returns true for the style parameter that `style_param` wrote
+  pub(super) fn is_style_param(&self, ident: &Ident) -> bool {
+    ident.sym == "style" && self.ctxt == Some(ident.ctxt)
+  }
+
   /// The third parameter, e.g. `({ theme }) => theme.dark` reads `theme.dark`
   pub(super) fn theme_param(&mut self) -> Ident {
     Ident::new("theme".into(), DUMMY_SP, self.ctxt())

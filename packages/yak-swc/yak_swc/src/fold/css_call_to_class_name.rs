@@ -7,14 +7,20 @@
 //! [styled arrow function fold](super::styled_arrow_function_fold) build on
 //! it, together with the JSX attribute builders at the bottom of the module
 
-use crate::utils::ast_helper::{binary, condition, str_expr, unwrap_type_casts};
+use crate::fold::style_attribute::{not, CssVariable};
+use crate::fold::styled_arrow_function_fold::is_css_value_call;
+use crate::utils::ast_helper::{
+  binary, condition, expr_to_template_string, str_expr, unwrap_type_casts,
+};
+use crate::utils::css_value_call::css_value_call;
 use crate::yak_imports::{YakImports, YakRuntime};
 use swc_core::{
   atoms::{wtf8::Wtf8Buf, Wtf8Atom},
   common::{Span, Spanned, DUMMY_SP},
   ecma::ast::{
-    ArrowExpr, ArrowFunctionBody, BinaryOp, CallExpr, Callee, CondExpr, Expr, IdentName, JSXAttr,
-    JSXAttrName, JSXAttrOrSpread, JSXAttrValue, JSXExpr, JSXExprContainer, Lit,
+    ArrowExpr, ArrowFunctionBody, BinaryOp, CallExpr, Callee, CondExpr, Expr, Ident, IdentName,
+    JSXAttr, JSXAttrName, JSXAttrOrSpread, JSXAttrValue, JSXExpr, JSXExprContainer, Lit, ObjectLit,
+    Prop, PropName, PropOrSpread,
   },
 };
 
@@ -22,18 +28,134 @@ use swc_core::{
 /// for the truthy branch and an optional class name for the falsy branch
 type ConditionSegment = (Box<Expr>, Wtf8Atom, Option<Wtf8Atom>);
 
+/// Collects the CSS variables of a css expression while `fold_css_expr` folds
+/// its class names:
+///
+/// ```js
+/// css({ "--yX": __yak_cssValue(() => x, "px") }, "yA")
+/// // class name: "yA"
+/// // variables:  "--yX": __yak_cssValue(x, "px")
+/// ```
+///
+/// Each value function runs in place, so its return value stands for it. The
+/// runtime turns the value of a function without a unit into text, and so does
+/// the fold: `` `${x}` `` with the plugin option `minify`, and
+/// `__yak_cssValue(x, "")` without it, which checks the value in development
+pub(super) struct CssVariables {
+  pub(super) variables: Vec<CssVariable>,
+  /// `__yak_cssValue`
+  helper: Ident,
+  minify: bool,
+  /// `true` once a value got the helper, so the caller adds its import
+  pub(super) uses_helper: bool,
+}
+
+impl CssVariables {
+  pub(super) fn new(yak_imports: &YakImports, minify: bool) -> Self {
+    Self {
+      variables: Vec::new(),
+      helper: yak_imports.yak_utility_ident("cssValue"),
+      minify,
+      uses_helper: false,
+    }
+  }
+
+  /// Adds the variables of a `{ "--yX": value }` argument
+  fn add_object(&mut self, object: &ObjectLit) -> Option<()> {
+    for prop in &object.props {
+      let PropOrSpread::Prop(prop) = prop else {
+        return None;
+      };
+      let Prop::KeyValue(variable) = &**prop else {
+        return None;
+      };
+      if !matches!(variable.key, PropName::Str(_) | PropName::Ident(_)) {
+        return None;
+      }
+      let value = self.fold_value(&variable.value)?;
+      self.variables.push(CssVariable {
+        key: variable.key.clone(),
+        value,
+        condition: None,
+      });
+    }
+    Some(())
+  }
+
+  /// `() => x` -> `` `${x}` `` and
+  /// `__yak_cssValue(() => x, "px")` -> `__yak_cssValue(x, "px")`
+  fn fold_value(&mut self, value: &Expr) -> Option<Box<Expr>> {
+    match unwrap_type_casts(value) {
+      Expr::Arrow(arrow) => {
+        let returned = returned_value(arrow)?;
+        Some(if self.minify {
+          expr_to_template_string(returned)
+        } else {
+          self.uses_helper = true;
+          Box::new(css_value_call(*returned, self.helper.clone(), "", false))
+        })
+      }
+      Expr::Call(call) if is_css_value_call(call) => {
+        let mut call = call.clone();
+        let first = call.args.first_mut()?;
+        if first.spread.is_some() {
+          return None;
+        }
+        let Expr::Arrow(arrow) = unwrap_type_casts(&first.expr) else {
+          return None;
+        };
+        first.expr = returned_value(arrow)?;
+        Some(Box::new(Expr::Call(call)))
+      }
+      _ => None,
+    }
+  }
+
+  /// Puts every variable from `start` on under a condition
+  fn add_condition(&mut self, start: usize, test: &Expr) {
+    for variable in &mut self.variables[start..] {
+      let test = Box::new(test.clone());
+      variable.condition = Some(match variable.condition.take() {
+        Some(inner) => binary(BinaryOp::LogicalAnd, test, inner),
+        None => test,
+      });
+    }
+  }
+}
+
+/// The value a function without parameters returns, e.g. `x` for `() => x`
+///
+/// The runtime calls a returned function again, which the fold does not
+fn returned_value(arrow: &ArrowExpr) -> Option<Box<Expr>> {
+  if !arrow.params.is_empty() || arrow.is_async || arrow.is_generator {
+    return None;
+  }
+  let ArrowFunctionBody::Expr(body) = &*arrow.body else {
+    return None;
+  };
+  if matches!(unwrap_type_casts(body), Expr::Arrow(_) | Expr::Fn(_)) {
+    return None;
+  }
+  Some(body.clone())
+}
+
 /// Folds a compiled css expression into a className expression and the spans
-/// of the folded css calls
+/// of the folded css calls. The CSS variables it sets go to `variables`
 /// Returns `None` if the expression is not statically foldable
 pub(super) fn fold_css_expr(
   expr: &Expr,
   yak_imports: &YakImports,
+  variables: &mut CssVariables,
 ) -> Option<(Box<Expr>, Vec<Span>)> {
   match unwrap_type_casts(expr) {
-    Expr::Call(call) => fold_css_call(call, yak_imports),
+    Expr::Call(call) => fold_css_call(call, yak_imports, variables),
     Expr::Cond(cond) => {
-      let (cons, mut folded_call_spans) = fold_css_branch(&cond.cons, yak_imports)?;
-      let (alt, alt_folded_call_spans) = fold_css_branch(&cond.alt, yak_imports)?;
+      let start = variables.variables.len();
+      let (cons, mut folded_call_spans) = fold_css_branch(&cond.cons, yak_imports, variables)?;
+      variables.add_condition(start, &cond.test);
+      let start = variables.variables.len();
+      let (alt, alt_folded_call_spans) = fold_css_branch(&cond.alt, yak_imports, variables)?;
+      variables.add_condition(start, &not(&cond.test));
       folded_call_spans.extend(alt_folded_call_spans);
       let class_name_expr = Box::new(Expr::Cond(CondExpr {
         span: cond.span,
@@ -64,11 +186,15 @@ pub(super) fn fold_css_expr(
 
 /// Folds one branch of a css prop ternary: either a foldable css expression or
 /// a falsy value, which applies no styles and therefore yields no class name
-fn fold_css_branch(expr: &Expr, yak_imports: &YakImports) -> Option<(Box<Expr>, Vec<Span>)> {
+fn fold_css_branch(
+  expr: &Expr,
+  yak_imports: &YakImports,
+  variables: &mut CssVariables,
+) -> Option<(Box<Expr>, Vec<Span>)> {
   if is_falsy_css_value(expr) {
     return Some((str_expr("".into()), Vec::new()));
   }
-  fold_css_expr(expr, yak_imports)
+  fold_css_expr(expr, yak_imports, variables)
 }
 
 /// Matches the falsy css prop values `false`, `null` and `undefined`
@@ -86,8 +212,12 @@ fn is_falsy_css_value(expr: &Expr) -> bool {
 
 /// Folds one compiled `css(...)` call: one optional static class string plus
 /// zero or more `() => cond && css("x")` or `() => cond ? css("x") : css("y")`
-/// condition arrows
-fn fold_css_call(call: &CallExpr, yak_imports: &YakImports) -> Option<(Box<Expr>, Vec<Span>)> {
+/// condition arrows, and the `{ "--yX": value }` objects of its CSS variables
+fn fold_css_call(
+  call: &CallExpr,
+  yak_imports: &YakImports,
+  variables: &mut CssVariables,
+) -> Option<(Box<Expr>, Vec<Span>)> {
   if !is_yak_css_callee(&call.callee, yak_imports) {
     return None;
   }
@@ -104,8 +234,9 @@ fn fold_css_call(call: &CallExpr, yak_imports: &YakImports) -> Option<(Box<Expr>
         }
         base = Some(class_name.value.clone());
       }
-      Expr::Arrow(arrow) => segments.push(fold_condition_arrow(arrow, yak_imports)?),
-      // dynamic values and mixin references are not foldable
+      Expr::Arrow(arrow) => segments.push(fold_condition_arrow(arrow, yak_imports, variables)?),
+      Expr::Object(object) => variables.add_object(object)?,
+      // mixin references are not foldable
       _ => return None,
     }
   }
@@ -147,32 +278,73 @@ fn append_condition_segment(
 /// Matches the compiled condition shapes `() => cond && css("x")` and
 /// `() => cond ? css("x") : css("y")` and returns the condition expression
 /// plus the static class name(s)
-fn fold_condition_arrow(arrow: &ArrowExpr, yak_imports: &YakImports) -> Option<ConditionSegment> {
+fn fold_condition_arrow(
+  arrow: &ArrowExpr,
+  yak_imports: &YakImports,
+  variables: &mut CssVariables,
+) -> Option<ConditionSegment> {
   if !arrow.params.is_empty() || arrow.is_async || arrow.is_generator {
     return None;
   }
   let ArrowFunctionBody::Expr(body) = &*arrow.body else {
     return None;
   };
-  fold_condition_body(body, yak_imports)
+  fold_condition_body(body, yak_imports, variables)
 }
 
 /// Matches the condition shapes `cond && css("x")` and
 /// `cond ? css("x") : css("y")` and returns the condition expression
 /// plus the static class name(s)
-fn fold_condition_body(body: &Expr, yak_imports: &YakImports) -> Option<ConditionSegment> {
+fn fold_condition_body(
+  body: &Expr,
+  yak_imports: &YakImports,
+  variables: &mut CssVariables,
+) -> Option<ConditionSegment> {
   match unwrap_type_casts(body) {
     Expr::Bin(bin) if bin.op == BinaryOp::LogicalAnd => {
-      let class_name = pure_static_css_class(&bin.right, yak_imports)?;
+      let start = variables.variables.len();
+      let class_name = static_css_class(&bin.right, yak_imports, variables)?;
+      variables.add_condition(start, &bin.left);
       Some((bin.left.clone(), class_name, None))
     }
     Expr::Cond(cond) => {
-      let cons_class = pure_static_css_class(&cond.cons, yak_imports)?;
-      let alt_class = pure_static_css_class(&cond.alt, yak_imports)?;
+      let start = variables.variables.len();
+      let cons_class = static_css_class(&cond.cons, yak_imports, variables)?;
+      variables.add_condition(start, &cond.test);
+      let start = variables.variables.len();
+      let alt_class = static_css_class(&cond.alt, yak_imports, variables)?;
+      variables.add_condition(start, &not(&cond.test));
       Some((cond.test.clone(), cons_class, Some(alt_class)))
     }
     _ => None,
   }
+}
+
+/// Matches a `css("x", { "--yX": value })` call: at most one static class
+/// string, and the objects of its CSS variables, which go to `variables`
+fn static_css_class(
+  expr: &Expr,
+  yak_imports: &YakImports,
+  variables: &mut CssVariables,
+) -> Option<Wtf8Atom> {
+  let Expr::Call(call) = unwrap_type_casts(expr) else {
+    return None;
+  };
+  if !is_yak_css_callee(&call.callee, yak_imports) {
+    return None;
+  }
+  let mut class_name: Option<Wtf8Atom> = None;
+  for arg in &call.args {
+    if arg.spread.is_some() {
+      return None;
+    }
+    match unwrap_type_casts(&arg.expr) {
+      Expr::Lit(Lit::Str(value)) if class_name.is_none() => class_name = Some(value.value.clone()),
+      Expr::Object(object) => variables.add_object(object)?,
+      _ => return None,
+    }
+  }
+  Some(class_name.unwrap_or_else(|| "".into()))
 }
 
 /// Matches a `css("x")` call carrying exactly one static class string
