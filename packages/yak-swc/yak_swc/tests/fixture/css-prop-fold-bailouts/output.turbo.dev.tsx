@@ -3,7 +3,7 @@
 // the bail-out that keeps it on the runtime path
 import { css, __yak_mergeCssProp } from "@yak/react/internal";
 import "data:text/css;base64,LmlucHV0X0xvZ2ljYWxBbmRfbTd1QkJ1IHsKICBjb2xvcjogYmx1ZTsKfS5pbnB1dF9NYW55U2VnbWVudHNfbTd1QkJ1IHsKICBjb2xvcjogYmxhY2s7Cn0KLmlucHV0X01hbnlTZWdtZW50c19fYV9tN3VCQnUgewogIGNvbG9yOiByZWQ7Cn0KLmlucHV0X01hbnlTZWdtZW50c19fYl9tN3VCQnUgewogIGZvbnQtd2VpZ2h0OiBib2xkOwp9LmlucHV0X1Rlcm5hcnlVbmRlZmluZWRfbTd1QkJ1IHsKICBjb2xvcjogYmx1ZTsKfS5pbnB1dF9Mb2dpY2FsQW5kRHluYW1pY19tN3VCQnUgewogIGNvbG9yOiB2YXIoLS1pbnB1dF9Mb2dpY2FsQW5kRHluYW1pY19fY29sb3JfbTd1QkJ1KTsKfQ==";
-// folds: a top level `&&` becomes `on ? "class" : ""`
+// folds: a top level `&&` becomes `on ? "class" : undefined`
 // the fold has to keep the /*YAK Extracted CSS:*/ comment the loader parses,
 // otherwise the component ships unstyled
 const LogicalAnd = ({ on }: {
@@ -12,7 +12,7 @@ const LogicalAnd = ({ on }: {
 .input_LogicalAnd_m7uBBu {
   color: blue;
 }
-*/ on ? "input_LogicalAnd_m7uBBu" : ""}/>;
+*/ on ? "input_LogicalAnd_m7uBBu" : undefined}/>;
 // folds: several condition segments in one template concatenate
 const ManySegments = ({ a, b }: {
     a: boolean;

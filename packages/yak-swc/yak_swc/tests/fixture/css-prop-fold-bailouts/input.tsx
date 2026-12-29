@@ -3,7 +3,7 @@
 // the bail-out that keeps it on the runtime path
 import { css } from "@yak/react";
 
-// folds: a top level `&&` becomes `on ? "class" : ""`
+// folds: a top level `&&` becomes `on ? "class" : undefined`
 // the fold has to keep the /*YAK Extracted CSS:*/ comment the loader parses,
 // otherwise the component ships unstyled
 const LogicalAnd = ({ on }: { on: boolean }) => (
