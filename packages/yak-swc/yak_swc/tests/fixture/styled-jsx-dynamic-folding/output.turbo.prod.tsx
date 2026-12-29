@@ -144,7 +144,7 @@ const Themed = /*YAK Extracted CSS:
   color: red;
 }
 */ /*#__PURE__*/ __yak.__yak_strong(1, ({ $accent }, style, theme)=>"ym7uBBuV" + (theme.highContrast && $accent ? " ym7uBBuW" : ""));
-// usages bail: the mixin carries a css variable set through the style prop
+// the css variable of the mixin goes into the style attribute of the usage
 const NestedCssVariable = /*YAK Extracted CSS:
 .ym7uBBuY {
   width: var(--ym7uBBuZ);
@@ -343,7 +343,9 @@ const AsyncPage = async ()=><div className={((__yak_$v)=>"ym7uBBuH" + (__yak_$v 
 const NotOptimizable = ()=><>
     <IconContainer {...props}>bails: spread</IconContainer>
     <Themed $accent>bails: theme access</Themed>
-    <NestedCssVariable $active $size={12}>bails: nested css variable</NestedCssVariable>
+    <div className={"ym7uBBuX" + (true ? " ym7uBBuY" : "")} style={{
+        "--ym7uBBuZ": true ? /*#__PURE__*/ __yak_cssValue(12, "px") : void 0
+    }}>folds: nested css variable</div>
     <DynamicExtended $active>bails: dynamic wrapped component</DynamicExtended>
     <DynamicAttrs $active>bails: dynamic attrs</DynamicAttrs>
     <ClassNameBail className="user">bails: className access</ClassNameBail>

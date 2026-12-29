@@ -65,14 +65,13 @@ const WithSpread = ()=><div {...__yak_mergeCssProp(/*YAK Extracted CSS:
   color: olive;
 }
 */ /*#__PURE__*/ css("ym7uBBu9"), props)}/>;
-// bails: a runtime css variable is a mixed static/dynamic segment the fold
-// cannot flatten, so the whole prop stays on the runtime path
+// folds: the css variable goes into the style attribute
 const MixedDynamic = ({ color }: {
     color: string;
-})=><div {...__yak_mergeCssProp(/*YAK Extracted CSS:
+})=><div className={/*YAK Extracted CSS:
 .ym7uBBuA {
   color: var(--ym7uBBuB);
 }
-*/ /*#__PURE__*/ css({
-        "--ym7uBBuB": ()=>color
-    }, "ym7uBBuA"))}/>;
+*/ "ym7uBBuA"} style={{
+        "--ym7uBBuB": `${color}`
+    }}/>;

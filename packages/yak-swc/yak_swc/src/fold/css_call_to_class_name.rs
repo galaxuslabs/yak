@@ -7,6 +7,7 @@
 //! [styled arrow function fold](super::styled_arrow_function_fold) build on
 //! it, together with the JSX attribute builders at the bottom of the module
 
+use crate::fold::can_inline_prop_value::can_run_twice;
 use crate::fold::style_attribute::{not, CssVariable};
 use crate::fold::styled_arrow_function_fold::is_css_value_call;
 use crate::utils::ast_helper::{
@@ -48,6 +49,13 @@ pub(super) struct CssVariables {
   minify: bool,
   /// `true` once a value got the helper, so the caller adds its import
   pub(super) uses_helper: bool,
+  /// `false` once the condition of a variable has a call, e.g. `on()` in
+  /// `() => on() && css("yB", { "--yX": ... })`. The fold reads the condition
+  /// one time for the class name and one time for each variable
+  pub(super) conditions_can_run_twice: bool,
+  /// `false` once a value function returns a value with a call, e.g. `f()`
+  /// in `() => f()`. Such a value has to stay at the place of the css prop
+  pub(super) values_can_move: bool,
 }
 
 impl CssVariables {
@@ -57,6 +65,8 @@ impl CssVariables {
       helper: yak_imports.yak_utility_ident("cssValue"),
       minify,
       uses_helper: false,
+      conditions_can_run_twice: true,
+      values_can_move: true,
     }
   }
 
@@ -88,6 +98,7 @@ impl CssVariables {
     match unwrap_type_casts(value) {
       Expr::Arrow(arrow) => {
         let returned = returned_value(arrow)?;
+        self.values_can_move &= can_run_twice(&returned);
         Some(if self.minify {
           expr_to_template_string(returned)
         } else {
@@ -104,7 +115,9 @@ impl CssVariables {
         let Expr::Arrow(arrow) = unwrap_type_casts(&first.expr) else {
           return None;
         };
-        first.expr = returned_value(arrow)?;
+        let returned = returned_value(arrow)?;
+        self.values_can_move &= can_run_twice(&returned);
+        first.expr = returned;
         Some(Box::new(Expr::Call(call)))
       }
       _ => None,
@@ -113,6 +126,9 @@ impl CssVariables {
 
   /// Puts every variable from `start` on under a condition
   fn add_condition(&mut self, start: usize, test: &Expr) {
+    if start < self.variables.len() {
+      self.conditions_can_run_twice &= can_run_twice(test);
+    }
     for variable in &mut self.variables[start..] {
       let test = Box::new(test.clone());
       variable.condition = Some(match variable.condition.take() {

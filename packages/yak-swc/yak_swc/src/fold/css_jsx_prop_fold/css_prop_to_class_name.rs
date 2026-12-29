@@ -37,9 +37,15 @@ impl CSSProp {
   /// It bails out if the element has a `style` that is no object literal of
   /// plain keys, e.g. a variable or an object with a spread
   ///
-  /// Only Solid folds a css prop with CSS variables. Solid runs the expression
-  /// of each attribute again when a signal in it changes, so a value can move
-  /// to the `style` attribute and a condition can run one more time
+  /// React evaluates each attribute one time, in source order, so for React
+  /// it also bails out if the fold would change that:
+  /// - a CSS variable in a nested `css` reads its condition a second time, so
+  ///   the condition must be free of calls: `() => on() && css("b", { "--v": ... })`
+  /// - next to a `style` attribute, the value moves to the place of that
+  ///   attribute, so the value must be free of calls
+  ///
+  /// Solid runs the expression of each attribute again when a signal in it
+  /// changes, so it has no such limit
   pub(super) fn try_fold(
     &self,
     opening_element: &mut JSXOpeningElement,
@@ -130,7 +136,10 @@ impl CSSProp {
         style_object_literal(attr)?.props.clone()
       }
     };
-    if runtime == YakRuntime::React {
+    if runtime == YakRuntime::React
+      && (!variables.conditions_can_run_twice
+        || style_index.is_some() && !variables.values_can_move)
+    {
       return None;
     }
     let style = style_object(props, variables.variables);

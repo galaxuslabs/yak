@@ -38,16 +38,16 @@
 //! (no constant folding for literal values like `<Box $active>` - the minifier
 //! simplifies `"yB" + (true ? " yA" : "")` in production)
 //!
-//! For Solid, the CSS variables of a component go into the `style` attribute.
-//! Solid compiles each key of the object to its own update:
+//! The CSS variables of a component go into the `style` attribute:
 //! ```jsx
 //! const Dot = styled.div`left: ${({ $x }) => $x}px;`;
-//! <Dot $x={x()} />
+//! <Dot $x={x} />
 //! ```
 //! becomes
 //! ```jsx
-//! <div class="yD" style={{ "--yD1": __yak_cssValue(x(), "px") }} />
+//! <div className="yD" style={{ "--yD1": __yak_cssValue(x, "px") }} />
 //! ```
+//! Solid compiles each key of that object to its own update
 
 use std::borrow::Cow;
 
@@ -578,21 +578,29 @@ impl FoldVisitor<'_> {
     let attr_values = attr_value_map(attrs);
     let mut binder = ParamBinder::default();
     let (values, bindings) = binder.split(&dynamic.props, attrs, &attr_values);
-    let (style, bindings) = if dynamic.style.is_empty() {
-      (None, bindings)
+    let (style, bindings, style_needs_wrap) = if dynamic.style.is_empty() {
+      (None, bindings, false)
     } else {
-      let style = fold_style(attrs, dynamic, &values, bindings)?;
-      (Some(style.attr), style.class_name_bindings)
+      let style = fold_style(attrs, dynamic, &values, bindings, self.runtime)?;
+      (
+        Some(style.attr),
+        style.class_name_bindings,
+        style.needs_wrap,
+      )
     };
     let mut class_name = dynamic.class_name.clone();
     class_name.visit_mut_with(&mut BakeParams { values: &values });
-    let shape = select_shape(
-      attrs,
-      &attr_values,
-      &bindings,
-      class_name_index,
-      self.runtime,
-    );
+    let shape = if style_needs_wrap {
+      FoldShape::ElementWrap
+    } else {
+      select_shape(
+        attrs,
+        &attr_values,
+        &bindings,
+        class_name_index,
+        self.runtime,
+      )
+    };
     Some(match shape {
       FoldShape::Inline => DynamicFold {
         class_name,
@@ -616,6 +624,12 @@ impl FoldVisitor<'_> {
         // which Solid compiles to an effect, so they stay reactive. Here
         // the usage keeps the runtime component.
         if self.runtime == YakRuntime::Solid {
+          return None;
+        }
+        // the element-wrap moves each value with a call to its arguments, but
+        // the CSS variables have to follow the keys of the style object:
+        // `<Dot style={{ width: f() }} $x={g()} />`
+        if style.is_some() && attr_purity(&attr_values, "style") < Purity::Reorder {
           return None;
         }
         let read: FxHashSet<Atom> = binder.bound.keys().cloned().collect();
@@ -709,8 +723,8 @@ impl FoldVisitor<'_> {
 /// `style={{ color: "red" }}` -> `style={{ color: "red", "--yD1": ... }}`
 ///
 /// `bindings` holds every value that can not be written at each of its reads,
-/// e.g. the call in `$x={x()}`. `solid_style` says what the fold does with
-/// them. Only Solid registers a component with CSS variables.
+/// e.g. the call in `$x={f()}`. `react_style` and `solid_style` say what each
+/// runtime does with them.
 ///
 /// Returns `None` if the usage has a `style` that is no object literal of
 /// plain keys. Such a usage keeps the runtime component
@@ -719,6 +733,7 @@ fn fold_style(
   dynamic: &DynamicClassName,
   values: &FxHashMap<Id, Cow<'_, Expr>>,
   bindings: Vec<Binding>,
+  runtime: YakRuntime,
 ) -> Option<FoldedStyle> {
   let user_style = attrs.iter().enumerate().find_map(|(index, attr)| match attr {
     JSXAttrOrSpread::JSXAttr(attr)
@@ -747,10 +762,13 @@ fn fold_style(
     dynamic,
     reads,
   };
-  solid_style(&source, values, bindings)
+  match runtime {
+    YakRuntime::React => Some(react_style(&source, values, bindings)),
+    YakRuntime::Solid => solid_style(&source, values, bindings),
+  }
 }
 
-/// What the fold builds the `style` attribute from
+/// What both runtimes build the `style` attribute from
 struct StyleSource<'a> {
   /// the `style` object literal of the usage, with the index of its attribute
   user_style: Option<(usize, &'a ObjectLit)>,
@@ -787,6 +805,26 @@ impl StyleSource<'_> {
       Some((index, _)) => StyleFold::Replace(index, style),
       None => StyleFold::Insert(style),
     }
+  }
+}
+
+/// React evaluates each attribute one time, in source order. So a usage where
+/// the style reads a bound value takes the element-wrap, which binds every
+/// value one time and in source order. The class name and the style then read
+/// the parameters:
+/// `((__yak_$x) => <div className="yD" style={{ "--yD1": __yak_cssValue(__yak_$x, "px") }} />)(f())`
+fn react_style(
+  source: &StyleSource,
+  values: &FxHashMap<Id, Cow<'_, Expr>>,
+  bindings: Vec<Binding>,
+) -> FoldedStyle {
+  let needs_wrap = bindings
+    .iter()
+    .any(|binding| source.read(binding).is_some());
+  FoldedStyle {
+    attr: source.attr(source.object(values)),
+    class_name_bindings: bindings,
+    needs_wrap,
   }
 }
 
@@ -845,6 +883,7 @@ fn solid_style(
   Some(FoldedStyle {
     attr: source.attr(style),
     class_name_bindings,
+    needs_wrap: false,
   })
 }
 
@@ -853,6 +892,9 @@ struct FoldedStyle {
   attr: StyleFold,
   /// the bindings the class name expression has to bind
   class_name_bindings: Vec<Binding>,
+  /// `true` when the style reads a bound value, so only the element-wrap
+  /// keeps the count and the order of the evaluations. React only
+  needs_wrap: bool,
 }
 
 /// How an expression reads each parameter

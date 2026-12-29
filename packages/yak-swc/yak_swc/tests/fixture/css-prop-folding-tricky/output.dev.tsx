@@ -1,4 +1,4 @@
-import { css, __yak_mergeCssProp } from "@yak/react/internal";
+import { css, __yak_mergeCssProp, __yak_cssValue } from "@yak/react/internal";
 import "./input.yak.css!=!./input?./input.yak.css";
 const on = Math.random() > 0.5;
 const big = Math.random() > 0.5;
@@ -65,14 +65,13 @@ const WithSpread = ()=><div {...__yak_mergeCssProp(/*YAK Extracted CSS:
   color: olive;
 }
 */ /*#__PURE__*/ css("input_WithSpread_m7uBBu"), props)}/>;
-// bails: a runtime css variable is a mixed static/dynamic segment the fold
-// cannot flatten, so the whole prop stays on the runtime path
+// folds: the css variable goes into the style attribute
 const MixedDynamic = ({ color }: {
     color: string;
-})=><div {...__yak_mergeCssProp(/*YAK Extracted CSS:
+})=><div className={/*YAK Extracted CSS:
 .input_MixedDynamic_m7uBBu {
   color: var(--input_MixedDynamic__color_m7uBBu);
 }
-*/ /*#__PURE__*/ css({
-        "--input_MixedDynamic__color_m7uBBu": ()=>color
-    }, "input_MixedDynamic_m7uBBu"))}/>;
+*/ "input_MixedDynamic_m7uBBu"} style={{
+        "--input_MixedDynamic__color_m7uBBu": /*#__PURE__*/ __yak_cssValue(color, "")
+    }}/>;

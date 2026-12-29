@@ -1,4 +1,4 @@
-import { css, __yak_mergeCssProp, __yak_cssValue } from "@yak/react/internal";
+import { css, __yak_cssValue } from "@yak/react/internal";
 import "./input.yak.css!=!./input?./input.yak.css";
 // folds: both arms are fully static
 const Elem = ({ active }: {
@@ -32,22 +32,22 @@ const Elem2 = ({ active, big }: {
 }
 */ "ym7uBBu4"}/>;
 };
-// stays on the runtime path: one arm holds a dynamic value
+// folds: the css variable of one arm goes into the style attribute
 const Elem3 = ({ active, width }: {
     active: boolean;
     width: number;
 })=>{
-    return <div {...__yak_mergeCssProp(active ? /*YAK Extracted CSS:
+    return <div className={active ? /*YAK Extracted CSS:
 .ym7uBBu5 {
   width: var(--ym7uBBu6);
 }
-*/ /*#__PURE__*/ css({
-        "--ym7uBBu6": /*#__PURE__*/ __yak_cssValue(()=>width, "px")
-    }, "ym7uBBu5") : /*YAK Extracted CSS:
+*/ "ym7uBBu5" : /*YAK Extracted CSS:
 .ym7uBBu7 {
   color: blue;
 }
-*/ /*#__PURE__*/ css("ym7uBBu7"))}/>;
+*/ "ym7uBBu7"} style={{
+        "--ym7uBBu6": active ? /*#__PURE__*/ __yak_cssValue(width, "px") : void 0
+    }}/>;
 };
 // folds: an empty arm becomes an empty string instead of a dead class
 const Elem4 = ({ active }: {

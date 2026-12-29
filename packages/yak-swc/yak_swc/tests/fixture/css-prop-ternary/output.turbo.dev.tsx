@@ -1,4 +1,4 @@
-import { css, __yak_mergeCssProp, __yak_cssValue } from "@yak/react/internal";
+import { css, __yak_cssValue } from "@yak/react/internal";
 import "data:text/css;base64,LmlucHV0X0VsZW1fbTd1QkJ1IHsKICBjb2xvcjogcmVkOwp9LmlucHV0X0VsZW1fbTd1QkJ1LTAxIHsKICBjb2xvcjogYmx1ZTsKfS5pbnB1dF9FbGVtMl9tN3VCQnUgewogIGNvbG9yOiByZWQ7Cn0KLmlucHV0X0VsZW0yX19iaWdfbTd1QkJ1IHsKICBmb250LXNpemU6IDIwcHg7Cn0uaW5wdXRfRWxlbTJfbTd1QkJ1LTAxIHsKICBjb2xvcjogYmx1ZTsKfS5pbnB1dF9FbGVtM19tN3VCQnUgewogIHdpZHRoOiB2YXIoLS1pbnB1dF9FbGVtM19fd2lkdGhfbTd1QkJ1KTsKfS5pbnB1dF9FbGVtM19tN3VCQnUtMDEgewogIGNvbG9yOiBibHVlOwp9LmlucHV0X0VsZW00X203dUJCdS0wMSB7CiAgY29sb3I6IGJsdWU7Cn0uaW5wdXRfRWxlbTZfX25vdF9hY3RpdmVfbTd1QkJ1IHsKICBjb2xvcjogYmx1ZTsKfQ==";
 // folds: both arms are fully static
 const Elem = ({ active }: {
@@ -32,22 +32,22 @@ const Elem2 = ({ active, big }: {
 }
 */ "input_Elem2_m7uBBu-01"}/>;
 };
-// stays on the runtime path: one arm holds a dynamic value
+// folds: the css variable of one arm goes into the style attribute
 const Elem3 = ({ active, width }: {
     active: boolean;
     width: number;
 })=>{
-    return <div {...__yak_mergeCssProp(active ? /*YAK Extracted CSS:
+    return <div className={active ? /*YAK Extracted CSS:
 .input_Elem3_m7uBBu {
   width: var(--input_Elem3__width_m7uBBu);
 }
-*/ /*#__PURE__*/ css({
-        "--input_Elem3__width_m7uBBu": /*#__PURE__*/ __yak_cssValue(()=>width, "px")
-    }, "input_Elem3_m7uBBu") : /*YAK Extracted CSS:
+*/ "input_Elem3_m7uBBu" : /*YAK Extracted CSS:
 .input_Elem3_m7uBBu-01 {
   color: blue;
 }
-*/ /*#__PURE__*/ css("input_Elem3_m7uBBu-01"))}/>;
+*/ "input_Elem3_m7uBBu-01"} style={{
+        "--input_Elem3__width_m7uBBu": active ? /*#__PURE__*/ __yak_cssValue(width, "px") : void 0
+    }}/>;
 };
 // folds: an empty arm becomes an empty string instead of a dead class
 const Elem4 = ({ active }: {

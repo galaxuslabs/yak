@@ -86,8 +86,7 @@ const WithSpread = () => (
   />
 );
 
-// bails: a runtime css variable is a mixed static/dynamic segment the fold
-// cannot flatten, so the whole prop stays on the runtime path
+// folds: the css variable goes into the style attribute
 const MixedDynamic = ({ color }: { color: string }) => (
   <div
     css={css`

@@ -23,7 +23,7 @@ export const Title = styled.h1`
   font-size: 2rem;
 `;
 
-// bails: dynamic css
+// the css variable goes into the style attribute of the usage
 const Dynamic = styled.div<{ $color: string }>`
   color: ${({ $color }) => $color};
 `;
@@ -194,7 +194,7 @@ const NotOptimizable = () => (
   <>
     <Card {...props}>bails: spread</Card>
     <Card theme={props.theme}>bails: theme</Card>
-    <Dynamic $color="red">bails</Dynamic>
+    <Dynamic $color="red">folds: dynamic css</Dynamic>
     <WithAttrs>bails</WithAttrs>
     <ExtendedLowercase>bails: lowercase wrapped component</ExtendedLowercase>
     <ExtendedMutable>bails: reassignable wrapped component</ExtendedMutable>
