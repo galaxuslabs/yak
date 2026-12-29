@@ -26,7 +26,7 @@ export const Title = /*YAK EXPORTED STYLED:Title:ym7uBBu3*//*YAK Extracted CSS:
   font-size: 2rem;
 }
 */ /*#__PURE__*/ __yak.__yak_h1("ym7uBBu3");
-// bails: dynamic css
+// the css variable goes into the style attribute of the usage
 const Dynamic = /*YAK Extracted CSS:
 .ym7uBBu4 {
   color: var(--ym7uBBu5);
@@ -220,7 +220,9 @@ const Conditional = props.flag ? /*YAK Extracted CSS:
 const NotOptimizable = ()=><>
     <Card {...props}>bails: spread</Card>
     <Card theme={props.theme}>bails: theme</Card>
-    <Dynamic $color="red">bails</Dynamic>
+    <div className="ym7uBBu4" style={{
+        "--ym7uBBu5": `${"red"}`
+    }}>folds: dynamic css</div>
     <WithAttrs>bails</WithAttrs>
     <ExtendedLowercase>bails: lowercase wrapped component</ExtendedLowercase>
     <ExtendedMutable>bails: reassignable wrapped component</ExtendedMutable>

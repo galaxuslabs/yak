@@ -122,8 +122,7 @@ impl StyledFold {
   ///   `reads_only_attributes`
   /// - a usage of a component with a dynamic CSS value, e.g.
   ///   `width: ${({ $x }) => $x}px;`, gets the CSS variables as a `style`
-  ///   object. The caller passes such a component only for Solid, and only
-  ///   with `folded`
+  ///   object. The caller skips such a component when it has no `folded`
   pub(crate) fn try_register(
     &mut self,
     declaration: Option<&ScopedVariableReference>,

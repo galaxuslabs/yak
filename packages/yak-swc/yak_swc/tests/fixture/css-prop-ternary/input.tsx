@@ -39,7 +39,7 @@ const Elem2 = ({ active, big }: { active: boolean; big: boolean }) => {
   );
 };
 
-// stays on the runtime path: one arm holds a dynamic value
+// folds: the css variable of one arm goes into the style attribute
 const Elem3 = ({ active, width }: { active: boolean; width: number }) => {
   return (
     <div

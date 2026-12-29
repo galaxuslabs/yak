@@ -107,7 +107,7 @@ const Themed = styled.strong<{ $accent?: boolean }>`
   ${({ theme, $accent }) => theme.highContrast && $accent && css`color: red;`}
 `;
 
-// usages bail: the mixin carries a css variable set through the style prop
+// the css variable of the mixin goes into the style attribute of the usage
 const NestedCssVariable = styled.div<{ $active?: boolean; $size: number }>`
   ${({ $active, $size }) =>
     $active &&
@@ -294,7 +294,7 @@ const NotOptimizable = () => (
   <>
     <IconContainer {...props}>bails: spread</IconContainer>
     <Themed $accent>bails: theme access</Themed>
-    <NestedCssVariable $active $size={12}>bails: nested css variable</NestedCssVariable>
+    <NestedCssVariable $active $size={12}>folds: nested css variable</NestedCssVariable>
     <DynamicExtended $active>bails: dynamic wrapped component</DynamicExtended>
     <DynamicAttrs $active>bails: dynamic attrs</DynamicAttrs>
     <ClassNameBail className="user">bails: className access</ClassNameBail>

@@ -174,7 +174,7 @@ const Themed = /*YAK Extracted CSS:
 */ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_strong(1, ({ $accent }, style, theme)=>"input_Themed_m7uBBu" + (theme.highContrast && $accent ? " input_Themed___m7uBBu" : "")), {
     "displayName": "Themed"
 });
-// usages bail: the mixin carries a css variable set through the style prop
+// the css variable of the mixin goes into the style attribute of the usage
 const NestedCssVariable = /*YAK Extracted CSS:
 .input_NestedCssVariable__\$active_m7uBBu {
   width: var(--input_NestedCssVariable__width_m7uBBu);
@@ -397,7 +397,9 @@ const AsyncPage = async ()=><div className={((__yak_$v)=>"input_Boxed_m7uBBu" + 
 const NotOptimizable = ()=><>
     <IconContainer {...props}>bails: spread</IconContainer>
     <Themed $accent>bails: theme access</Themed>
-    <NestedCssVariable $active $size={12}>bails: nested css variable</NestedCssVariable>
+    <div className={"input_NestedCssVariable_m7uBBu" + (true ? " input_NestedCssVariable__$active_m7uBBu" : "")} style={{
+        "--input_NestedCssVariable__width_m7uBBu": true ? /*#__PURE__*/ __yak_cssValue(12, "px") : void 0
+    }}>folds: nested css variable</div>
     <DynamicExtended $active>bails: dynamic wrapped component</DynamicExtended>
     <DynamicAttrs $active>bails: dynamic attrs</DynamicAttrs>
     <ClassNameBail className="user">bails: className access</ClassNameBail>

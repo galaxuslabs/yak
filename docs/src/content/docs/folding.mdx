@@ -353,15 +353,15 @@ A conditional css prop keeps its condition, and the branch toggles class names:
 </div>
 </SideBySide>
 
-The css prop keeps the render-time merge (`__yak_mergeCssProp`) when the element already has a `className`, spreads props, or carries a dynamic value (a css variable). A css prop that points at a `css` mixin declared elsewhere is a compile error, because the mixin carries no class name of its own.
+The css prop keeps the render-time merge (`__yak_mergeCssProp`) when the element already has a `className` or spreads props. A dynamic value (a css variable) goes into the `style` attribute. The merge stays when the element has a `style` that is not an object literal, or when the fold would run a function call a second time. A css prop that points at a `css` mixin declared elsewhere is a compile error, because the mixin carries no class name of its own.
 
 ## The decision
 
 Folding happens only when the result is provable. The compiler walks the questions below, and every "no" keeps the runtime wrapper. A skipped usage costs a little render time, never correctness.
 
-![Decision flow for folding a styled component usage: it folds only when the component is a same-file top-level const, styles a plain element or a static component, toggles css blocks at most, and passes every prop as a plain JSX attribute. Otherwise the runtime wrapper stays.](/img/folding-decision.svg)
+![Decision flow for folding a styled component usage: it folds only when the component is a same-file top-level const, styles a plain element or a static component, toggles css blocks or computes css values at most, and passes every prop as a plain JSX attribute. Otherwise the runtime wrapper stays.](/img/folding-decision.svg)
 
-Reading it top to bottom: the usage folds when the component is a same-file top-level `const`, styles a plain element or a fully static `styled(Component)`, does nothing dynamic beyond toggling `css` blocks, and takes every prop it reads straight from a JSX attribute. When a toggled value cannot safely run twice, the fold binds it once instead of dropping to the wrapper: in a small function when only the class name needs it, or around the whole element when the DOM needs it too or when an impure attribute sits between bound props and their order must hold. Anything else keeps the wrapper: an import, a `let`, a spread, a `theme`, `.attrs()`, dynamic css values, or a prop that is renamed or defaulted.
+Reading it top to bottom: the usage folds when the component is a same-file top-level `const`, styles a plain element or a fully static `styled(Component)`, does nothing dynamic beyond toggling `css` blocks and setting css values, and takes every prop it reads straight from a JSX attribute. When a toggled value cannot safely run twice, the fold binds it once instead of dropping to the wrapper: in a small function when only the class name needs it, or around the whole element when the DOM needs it too or when an impure attribute sits between bound props and their order must hold. Anything else keeps the wrapper: an import, a `let`, a spread, a `theme`, `.attrs()`, a `style` that is not an object literal, or a prop that is renamed or defaulted.
 
 ## Turning it off
 
