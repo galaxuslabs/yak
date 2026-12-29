@@ -10,5 +10,9 @@ pub(crate) mod styled_arrow_function_fold;
 /// `<Button $primary />` to `<button className="yB yB1" />`
 pub(crate) mod styled_jsx_fold;
 
+/// How often and where a value can run, shared by the JSX folds
+pub(crate) mod can_inline_prop_value;
 /// `css("yB1")` to the class names it stands for, shared by the three folds
 pub(crate) mod css_call_to_class_name;
+/// The `style` attribute with the CSS variables, shared by the JSX folds
+pub(crate) mod style_attribute;

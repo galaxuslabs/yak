@@ -50,8 +50,11 @@ use crate::utils::native_elements::VALID_ELEMENTS;
 use crate::variable_visitor::ScopedVariableReference;
 use crate::yak_imports::{YakImports, YakRuntime};
 
-mod can_inline_prop_value;
 mod jsx_to_plain_element;
+mod split_style_writes;
+
+use self::split_style_writes::split_style_writes;
+use crate::fold::style_attribute::CssVariable;
 
 /// What a foldable JSX usage is rewritten to
 #[derive(Debug, PartialEq)]
@@ -87,8 +90,12 @@ struct FoldableComponent {
 struct DynamicClassName {
   class_name: Box<Expr>,
   /// The props the expression reads, in order of their first read, with the
-  /// parameter that stands for each in `class_name`
+  /// parameter that stands for each in `class_name` and in `style`
   props: Vec<(Atom, Ident)>,
+  /// The CSS variables the component sets, with their values over the same
+  /// parameters, e.g. `"--yB1"` and `__yak_cssValue($x, "px")`. A usage puts
+  /// them into the `style` attribute
+  style: Vec<CssVariable>,
 }
 
 /// The registry of foldable styled components and the driver of their fold
@@ -113,6 +120,10 @@ impl StyledFold {
   ///   them. A component with runtime expressions registers only when that
   ///   expression exists and reads nothing but plain attributes, see
   ///   `reads_only_attributes`
+  /// - a usage of a component with a dynamic CSS value, e.g.
+  ///   `width: ${({ $x }) => $x}px;`, gets the CSS variables as a `style`
+  ///   object. The caller passes such a component only for Solid, and only
+  ///   with `folded`
   pub(crate) fn try_register(
     &mut self,
     declaration: Option<&ScopedVariableReference>,
@@ -130,7 +141,8 @@ impl StyledFold {
     let Some(target) = Self::fold_target(tag) else {
       return;
     };
-    let dynamic = if runtime_expressions.is_empty() {
+    let writes_style = folded.is_some_and(|folded| folded.writes_style());
+    let dynamic = if runtime_expressions.is_empty() && !writes_style {
       None
     } else {
       // dynamic styled(Component) wrappers keep the runtime path - the $prop
@@ -141,9 +153,18 @@ impl StyledFold {
       let Some(folded) = folded.filter(|folded| reads_only_attributes(folded)) else {
         return;
       };
+      let (class_name, style) = if writes_style {
+        let Some(split) = split_style_writes(folded) else {
+          return;
+        };
+        split
+      } else {
+        (Box::new(folded.class_name().clone()), Vec::new())
+      };
       Some(DynamicClassName {
-        class_name: Box::new(folded.class_name().clone()),
+        class_name,
         props: folded.props().to_vec(),
+        style,
       })
     };
     let previous = self.components.insert(
@@ -329,12 +350,10 @@ impl StyledFold {
 /// `true` when every value the class name expression reads is a JSX attribute
 /// of the usage, so a usage can put the attribute values in its place
 ///
-/// The runtime passes the theme, and the expression writes CSS variables to the
-/// style prop, neither of which a plain element has. See
+/// The runtime passes the theme, which a plain element does not have. See
 /// `is_runtime_injected_prop` for the props the runtime passes differently
 fn reads_only_attributes(folded: &FoldedClassNames) -> bool {
   !folded.reads_theme()
-    && !folded.writes_style()
     && !folded
       .props()
       .iter()

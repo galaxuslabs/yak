@@ -37,6 +37,17 @@
 //! ```
 //! (no constant folding for literal values like `<Box $active>` - the minifier
 //! simplifies `"yB" + (true ? " yA" : "")` in production)
+//!
+//! For Solid, the CSS variables of a component go into the `style` attribute.
+//! Solid compiles each key of the object to its own update:
+//! ```jsx
+//! const Dot = styled.div`left: ${({ $x }) => $x}px;`;
+//! <Dot $x={x()} />
+//! ```
+//! becomes
+//! ```jsx
+//! <div class="yD" style={{ "--yD1": __yak_cssValue(x(), "px") }} />
+//! ```
 
 use std::borrow::Cow;
 
@@ -45,19 +56,20 @@ use swc_core::{
   atoms::{Atom, Wtf8Atom},
   common::{SyntaxContext, DUMMY_SP},
   ecma::ast::{
-    ArrowExpr, ArrowFunctionBody, BinaryOp, Bool, CallExpr, Callee, Expr, ExprOrSpread, Id, Ident,
-    Invalid, JSXAttr, JSXAttrName, JSXAttrOrSpread, JSXAttrValue, JSXElement, JSXElementChild,
-    JSXElementName, JSXEmptyExpr, JSXExpr, JSXExprContainer, Lit, Module, Number, Pat, UnaryExpr,
-    UnaryOp,
+    ArrowExpr, ArrowFunctionBody, BinExpr, BinaryOp, Bool, CallExpr, Callee, CondExpr, Expr,
+    ExprOrSpread, Function, Id, Ident, Invalid, JSXAttr, JSXAttrName, JSXAttrOrSpread,
+    JSXAttrValue, JSXElement, JSXElementChild, JSXElementName, JSXEmptyExpr, JSXExpr,
+    JSXExprContainer, Lit, Module, Number, ObjectLit, OptChainExpr, Pat, UnaryExpr, UnaryOp,
   },
-  ecma::visit::{VisitMut, VisitMutWith},
+  ecma::visit::{Visit, VisitMut, VisitMutWith, VisitWith},
 };
 
-use super::can_inline_prop_value::{purity, Purity};
 use super::{DynamicClassName, FoldTarget, FoldableComponent};
+use crate::fold::can_inline_prop_value::{purity, Purity};
 use crate::fold::css_call_to_class_name::{
   class_name_attr, expr_attr_value, merge_class_names, with_leading_space,
 };
+use crate::fold::style_attribute::{style_attr, style_object, style_object_literal};
 use crate::utils::ast_helper::{binary, str_expr, str_lit};
 use crate::yak_imports::{YakImports, YakRuntime};
 
@@ -125,6 +137,20 @@ impl FoldVisitor<'_> {
         ))));
       }
     }
+    // an existing style attribute changes before the className is placed,
+    // while the attribute indices still hold
+    let new_style = match plan.style {
+      Some(StyleFold::Replace(index, value)) => {
+        let JSXAttrOrSpread::JSXAttr(attr) = &mut n.opening.attrs[index] else {
+          // fold_style only records the index of a plain JSXAttr
+          unreachable!("style index points at a JSXAttr");
+        };
+        attr.value = Some(value);
+        None
+      }
+      Some(StyleFold::Insert(value)) => Some(value),
+      None => None,
+    };
     match plan.class_name {
       ClassNameFold::Insert(index, value) => n
         .opening
@@ -144,6 +170,9 @@ impl FoldVisitor<'_> {
     // be a yak component which still has to read them for its own classes
     if matches!(component.target, FoldTarget::Native(_)) {
       n.opening.attrs.retain(|attr| !is_transient_prop(attr));
+    }
+    if let Some(value) = new_style {
+      n.opening.attrs.push(style_attr(value));
     }
     plan.bindings
   }
@@ -236,9 +265,21 @@ enum ClassNameFold {
   Replace(usize, JSXAttrValue),
 }
 
+/// How the CSS variables of the component are added to the folded element
+enum StyleFold {
+  /// No style attribute - add `style={{ "--yX": value }}` as the last attribute
+  Insert(JSXAttrValue),
+  /// The usage has `style={{ color: "red" }}` at this index - the CSS
+  /// variables follow its keys in the same object
+  Replace(usize, JSXAttrValue),
+}
+
 /// What the visitor has to do to a foldable usage
 struct FoldPlan {
   class_name: ClassNameFold,
+  /// the style attribute with the CSS variables of the component, `None` for
+  /// a component without CSS variables
+  style: Option<StyleFold>,
   /// the values the parent binds around the element, in attribute source
   /// order - empty unless the usage takes the element-wrap
   bindings: Vec<Binding>,
@@ -247,6 +288,8 @@ struct FoldPlan {
 /// The folded class name of a dynamic component at one usage
 struct DynamicFold {
   class_name: Box<Expr>,
+  /// see `FoldPlan::style`
+  style: Option<StyleFold>,
   /// where the className is inserted when the usage passes none
   slot: usize,
   /// the values the element-wrap binds, empty for the other shapes
@@ -257,6 +300,7 @@ struct DynamicFold {
 
 /// One prop value which stays bound as a parameter because inlining it at every
 /// read site would change how often it runs
+#[derive(Clone)]
 struct Binding {
   /// the prop this stands in for, e.g. `$tilt`
   name: Atom,
@@ -462,11 +506,12 @@ impl FoldVisitor<'_> {
     }
     let class_name_index = class_name_attr.map(|(index, _)| index);
     let mut user_class_name = class_name_attr.and_then(|(_, attr)| attr.value.clone());
-    let (yak_class, slot, bindings) = match &component.dynamic {
+    let (yak_class, slot, bindings, style) = match &component.dynamic {
       None => (
         YakClassName::Static(component.class_name.clone()),
         attrs.len(),
         Vec::new(),
+        None,
       ),
       Some(dynamic) => {
         let fold = self.fold_dynamic(attrs, dynamic, class_name_index)?;
@@ -475,11 +520,12 @@ impl FoldVisitor<'_> {
         if let Some(param) = fold.user_class_name_param {
           user_class_name = Some(expr_attr_value(Box::new(Expr::Ident(param))));
         }
-        (
-          YakClassName::Dynamic(fold.class_name),
-          fold.slot,
-          fold.bindings,
-        )
+        let yak_class = match *fold.class_name {
+          // a component with CSS variables and no condition: `"yB"`
+          Expr::Lit(Lit::Str(class_name)) => YakClassName::Static(class_name.value),
+          class_name => YakClassName::Dynamic(Box::new(class_name)),
+        };
+        (yak_class, fold.slot, fold.bindings, fold.style)
       }
     };
     // every bail has to happen before this: merging registers the
@@ -506,12 +552,14 @@ impl FoldVisitor<'_> {
       };
       return Some(FoldPlan {
         class_name: ClassNameFold::Insert(slot, value),
+        style,
         bindings,
       });
     };
     let value = self.merge_class_name(&user_class_name?, yak_class)?;
     Some(FoldPlan {
       class_name: ClassNameFold::Replace(index, value),
+      style,
       bindings,
     })
   }
@@ -530,6 +578,12 @@ impl FoldVisitor<'_> {
     let attr_values = attr_value_map(attrs);
     let mut binder = ParamBinder::default();
     let (values, bindings) = binder.split(&dynamic.props, attrs, &attr_values);
+    let (style, bindings) = if dynamic.style.is_empty() {
+      (None, bindings)
+    } else {
+      let style = fold_style(attrs, dynamic, &values, bindings)?;
+      (Some(style.attr), style.class_name_bindings)
+    };
     let mut class_name = dynamic.class_name.clone();
     class_name.visit_mut_with(&mut BakeParams { values: &values });
     let shape = select_shape(
@@ -542,6 +596,7 @@ impl FoldVisitor<'_> {
     Some(match shape {
       FoldShape::Inline => DynamicFold {
         class_name,
+        style,
         slot: attrs.len(),
         bindings: Vec::new(),
         user_class_name_param: None,
@@ -551,6 +606,7 @@ impl FoldVisitor<'_> {
       FoldShape::ClassNameIife => DynamicFold {
         slot: class_name_slot(attrs, &bindings, class_name_index),
         class_name: bind_params(class_name, bindings),
+        style,
         bindings: Vec::new(),
         user_class_name_param: None,
       },
@@ -571,6 +627,7 @@ impl FoldVisitor<'_> {
         // the parameters stay in the class name: the wrap binds them
         DynamicFold {
           class_name,
+          style,
           slot: attrs.len(),
           bindings,
           user_class_name_param,
@@ -641,6 +698,227 @@ impl FoldVisitor<'_> {
       }
       _ => None,
     }
+  }
+}
+
+/// The `style` attribute of a usage of a component with CSS variables, e.g.
+/// `<Dot $x={x} />` -> `style={{ "--yD1": __yak_cssValue(x, "px") }}`
+///
+/// A `style` object literal of the usage keeps its keys, and the CSS variables
+/// follow them, like the runtime writes them to a copy of the style prop:
+/// `style={{ color: "red" }}` -> `style={{ color: "red", "--yD1": ... }}`
+///
+/// `bindings` holds every value that can not be written at each of its reads,
+/// e.g. the call in `$x={x()}`. `solid_style` says what the fold does with
+/// them. Only Solid registers a component with CSS variables.
+///
+/// Returns `None` if the usage has a `style` that is no object literal of
+/// plain keys. Such a usage keeps the runtime component
+fn fold_style(
+  attrs: &[JSXAttrOrSpread],
+  dynamic: &DynamicClassName,
+  values: &FxHashMap<Id, Cow<'_, Expr>>,
+  bindings: Vec<Binding>,
+) -> Option<FoldedStyle> {
+  let user_style = attrs.iter().enumerate().find_map(|(index, attr)| match attr {
+    JSXAttrOrSpread::JSXAttr(attr)
+      if matches!(&attr.name, JSXAttrName::Ident(name) if name.sym == "style") =>
+    {
+      Some((index, attr))
+    }
+    _ => None,
+  });
+  let user_style = match user_style {
+    Some((index, attr)) => Some((index, style_object_literal(attr)?)),
+    None => None,
+  };
+  let mut reads = ParamReads::default();
+  for variable in &dynamic.style {
+    match &variable.condition {
+      Some(test) => {
+        test.visit_with(&mut reads);
+        reads.in_condition(|reads| variable.value.visit_with(reads));
+      }
+      None => variable.value.visit_with(&mut reads),
+    }
+  }
+  let source = StyleSource {
+    user_style,
+    dynamic,
+    reads,
+  };
+  solid_style(&source, values, bindings)
+}
+
+/// What the fold builds the `style` attribute from
+struct StyleSource<'a> {
+  /// the `style` object literal of the usage, with the index of its attribute
+  user_style: Option<(usize, &'a ObjectLit)>,
+  dynamic: &'a DynamicClassName,
+  /// how the CSS variables read each parameter of the component
+  reads: ParamReads,
+}
+
+impl StyleSource<'_> {
+  /// The read of the parameter that stands for the prop of `binding`
+  fn read(&self, binding: &Binding) -> Option<(Id, &ParamRead)> {
+    let (_, param) = (self.dynamic.props.iter()).find(|(name, _)| *name == binding.name)?;
+    let param = param.to_id();
+    let read = self.reads.reads.get(&param)?;
+    Some((param, read))
+  }
+
+  /// The style object, with `values` in place of the parameters
+  fn object(&self, values: &FxHashMap<Id, Cow<'_, Expr>>) -> Box<Expr> {
+    let mut variables = self.dynamic.style.clone();
+    for variable in &mut variables {
+      variable.value.visit_mut_with(&mut BakeParams { values });
+      variable
+        .condition
+        .visit_mut_with(&mut BakeParams { values });
+    }
+    let user_props = self.user_style.map(|(_, style)| style.props.clone());
+    style_object(user_props.unwrap_or_default(), variables)
+  }
+
+  fn attr(&self, style: Box<Expr>) -> StyleFold {
+    let style = expr_attr_value(style);
+    match self.user_style {
+      Some((index, _)) => StyleFold::Replace(index, style),
+      None => StyleFold::Insert(style),
+    }
+  }
+}
+
+/// Solid compiles each key of the object literal to an update of its own, so
+/// one changed prop sets one CSS variable. Solid calls a prop value again for
+/// each read of the prop, and the runtime reads each prop one time per update
+/// of the class names and one time per update of the style. The fold keeps
+/// that count:
+/// - if the style reads each bound value one time, outside of a condition,
+///   each is written at its read: `{ "--yD1": __yak_cssValue(x(), "px") }`
+/// - otherwise they become arguments, so each runs one time per update:
+///   `((__yak_$on, __yak_$x) => ({ "--yD1": __yak_$on ? ... : void 0 }))(on(), x())`
+///
+/// Returns `None` if a value that stays on the element can not be written at
+/// its read, e.g. `width={f()}` for `({ width }) => width`
+fn solid_style(
+  source: &StyleSource,
+  values: &FxHashMap<Id, Cow<'_, Expr>>,
+  bindings: Vec<Binding>,
+) -> Option<FoldedStyle> {
+  let mut class_name_reads = ParamReads::default();
+  source.dynamic.class_name.visit_with(&mut class_name_reads);
+
+  let mut class_name_bindings = Vec::new();
+  // each bound value the style reads, with the parameter of the style values
+  let mut style_bindings: Vec<(Id, Binding)> = Vec::new();
+  // `true` while each of these values can be written at its one read
+  let mut writes_at_read = true;
+  for binding in bindings {
+    let Some((_, param)) = (source.dynamic.props.iter()).find(|(name, _)| *name == binding.name)
+    else {
+      continue;
+    };
+    let param = param.to_id();
+    if let Some((_, read)) = source.read(&binding) {
+      if !binding.name.starts_with('$') {
+        return None;
+      }
+      writes_at_read &= read.count == 1 && !read.in_condition;
+      style_bindings.push((param.clone(), binding.clone()));
+    }
+    if class_name_reads.reads.contains_key(&param) {
+      class_name_bindings.push(binding);
+    }
+  }
+  let style = if writes_at_read {
+    let mut style_values = values.clone();
+    for (param, binding) in &style_bindings {
+      style_values.insert(param.clone(), Cow::Owned(Expr::clone(&binding.value)));
+    }
+    source.object(&style_values)
+  } else {
+    let bindings = style_bindings.into_iter().map(|(_, binding)| binding);
+    bind_params(source.object(values), bindings.collect())
+  };
+  Some(FoldedStyle {
+    attr: source.attr(style),
+    class_name_bindings,
+  })
+}
+
+/// What `fold_style` returns
+struct FoldedStyle {
+  attr: StyleFold,
+  /// the bindings the class name expression has to bind
+  class_name_bindings: Vec<Binding>,
+}
+
+/// How an expression reads each parameter
+#[derive(Default)]
+struct ParamReads {
+  reads: FxHashMap<Id, ParamRead>,
+  /// above zero inside a part of the expression that does not always run one
+  /// time: a branch, the right side of `&&`, `||` or `??`, a function
+  conditions: u32,
+}
+
+struct ParamRead {
+  count: u32,
+  in_condition: bool,
+}
+
+impl ParamReads {
+  fn in_condition(&mut self, visit: impl FnOnce(&mut Self)) {
+    self.conditions += 1;
+    visit(self);
+    self.conditions -= 1;
+  }
+}
+
+impl Visit for ParamReads {
+  fn visit_ident(&mut self, ident: &Ident) {
+    let in_condition = self.conditions > 0;
+    let read = self.reads.entry(ident.to_id()).or_insert(ParamRead {
+      count: 0,
+      in_condition: false,
+    });
+    read.count += 1;
+    read.in_condition |= in_condition;
+  }
+
+  fn visit_cond_expr(&mut self, cond: &CondExpr) {
+    cond.test.visit_with(self);
+    self.in_condition(|reads| {
+      cond.cons.visit_with(reads);
+      cond.alt.visit_with(reads);
+    });
+  }
+
+  fn visit_bin_expr(&mut self, bin: &BinExpr) {
+    bin.left.visit_with(self);
+    let is_logical = matches!(
+      bin.op,
+      BinaryOp::LogicalAnd | BinaryOp::LogicalOr | BinaryOp::NullishCoalescing
+    );
+    if is_logical {
+      self.in_condition(|reads| bin.right.visit_with(reads));
+    } else {
+      bin.right.visit_with(self);
+    }
+  }
+
+  fn visit_opt_chain_expr(&mut self, chain: &OptChainExpr) {
+    self.in_condition(|reads| chain.visit_children_with(reads));
+  }
+
+  fn visit_arrow_expr(&mut self, arrow: &ArrowExpr) {
+    self.in_condition(|reads| arrow.visit_children_with(reads));
+  }
+
+  fn visit_function(&mut self, function: &Function) {
+    self.in_condition(|reads| function.visit_children_with(reads));
   }
 }
 

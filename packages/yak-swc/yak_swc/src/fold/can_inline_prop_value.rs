@@ -11,7 +11,7 @@ use swc_core::ecma::ast::*;
 /// How freely the fold may treat a value's evaluation - each level includes
 /// everything the levels below it allow
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) enum Purity {
+pub(crate) enum Purity {
   /// observable effects (calls, `new`, `i++`, assignments, `await`): evaluated
   /// exactly once, exactly where attribute position evaluated it
   Impure,
@@ -35,7 +35,7 @@ pub(super) enum Purity {
 /// observe the extra reads. Gating them would turn `$c={colors[status]}` - one
 /// of the most common prop shapes there is - into an IIFE, and an effectful
 /// getter during render already violates React's own purity rule
-pub(super) fn purity(expr: &Expr) -> Purity {
+pub(crate) fn purity(expr: &Expr) -> Purity {
   match unwrap_type_casts(expr) {
     Expr::Lit(_) | Expr::Ident(_) => Purity::Dup,
     Expr::Member(member) => member_purity(member),
@@ -234,6 +234,13 @@ fn jsx_children_purity(children: &[JSXElementChild]) -> Purity {
       .min()
       .unwrap_or(Purity::Dup),
   )
+}
+
+/// Returns true for a value without an effect and without an identity, e.g.
+/// `on` or `sizes[size]`. Such a value gives the same result when it runs
+/// two times, or at another place of the element
+pub(crate) fn can_run_twice(expr: &Expr) -> bool {
+  purity(expr) == Purity::Dup
 }
 
 #[cfg(test)]

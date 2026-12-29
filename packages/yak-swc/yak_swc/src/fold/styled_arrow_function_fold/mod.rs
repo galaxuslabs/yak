@@ -1,5 +1,6 @@
 use self::block_body_to_expr::{block_body_to_expr, BodyEnd};
 use self::fold_class_name_condition::join_folded_class_names;
+pub(crate) use self::fold_css_variable_function::is_css_value_call;
 use self::fold_css_variable_function::{create_folded_css_variable_definition, CssValueText};
 use self::merge_arrow_parameters::FoldParams;
 use crate::utils::ast_helper::{str_expr, unwrap_type_casts};
@@ -69,6 +70,12 @@ impl FoldedClassNames {
   /// See the `writes_style` field
   pub(crate) fn writes_style(&self) -> bool {
     self.writes_style
+  }
+
+  /// Returns true for the parameter the expression writes CSS variables to,
+  /// e.g. `style` in `(style["--yX"] = $x, "")`
+  pub(crate) fn is_style_param(&self, ident: &Ident) -> bool {
+    self.params.is_style_param(ident)
   }
 
   /// The props the expression reads, in order of their first read, with the

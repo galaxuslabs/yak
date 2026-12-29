@@ -182,7 +182,7 @@ impl CssValueText {
 }
 
 /// `__yak_cssValue(...)`, the helper that adds the unit to a CSS variable
-pub(super) fn is_css_value_call(call: &CallExpr) -> bool {
+pub(crate) fn is_css_value_call(call: &CallExpr) -> bool {
   matches!(&call.callee, Callee::Expr(callee) if matches!(&**callee, Expr::Ident(ident) if ident.sym == "__yak_cssValue"))
 }
 
