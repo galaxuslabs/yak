@@ -3,7 +3,7 @@
 // the bail-out that keeps it on the runtime path
 import { css, __yak_mergeCssProp } from "@yak/react/internal";
 import "data:text/css;base64,LnltN3VCQnUgewogIGNvbG9yOiBibHVlOwp9LnltN3VCQnUxIHsKICBjb2xvcjogYmxhY2s7Cn0KLnltN3VCQnUyIHsKICBjb2xvcjogcmVkOwp9Ci55bTd1QkJ1MyB7CiAgZm9udC13ZWlnaHQ6IGJvbGQ7Cn0ueW03dUJCdTQgewogIGNvbG9yOiBibHVlOwp9LnltN3VCQnU1IHsKICBjb2xvcjogdmFyKC0teW03dUJCdTYpOwp9";
-// folds: a top level `&&` becomes `on ? "class" : ""`
+// folds: a top level `&&` becomes `on ? "class" : undefined`
 // the fold has to keep the /*YAK Extracted CSS:*/ comment the loader parses,
 // otherwise the component ships unstyled
 const LogicalAnd = ({ on }: {
@@ -12,7 +12,7 @@ const LogicalAnd = ({ on }: {
 .ym7uBBu {
   color: blue;
 }
-*/ on ? "ym7uBBu" : ""}/>;
+*/ on ? "ym7uBBu" : undefined}/>;
 // folds: several condition segments in one template concatenate
 const ManySegments = ({ a, b }: {
     a: boolean;
