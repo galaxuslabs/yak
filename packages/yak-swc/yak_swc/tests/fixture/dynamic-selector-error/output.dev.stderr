@@ -1,0 +1,7 @@
+  x Dynamic values are not supported in selectors, because the selector must be known at build time.
+   ,-[input.js:4:1]
+ 3 | const Box = styled.div<{ $state: string }>`
+ 4 |   &:${({ $state }) => $state} {
+   :       ^^^^^^^^^^^^^^^^^^^^^^
+ 5 |     color: red;
+   `----

@@ -1,7 +1,7 @@
 use base64::prelude::BASE64_STANDARD;
 use base64::Engine;
 use css_in_js_parser::{find_char, parse_css, to_css, CommentStateType};
-use css_in_js_parser::{CssError, Declaration, ParsedCss, ParserState};
+use css_in_js_parser::{CssError, Declaration, ParsedCss, ParserState, StatementBoundary};
 use rustc_hash::FxHashMap;
 use serde::Deserialize;
 use std::ops::Deref;
@@ -513,6 +513,9 @@ where
     // Scoped to this literal so a reused variable is always declared by the
     // same component which reads it
     let mut css_variable_dedup = CssVariableDedup::default();
+    // Runtime interpolations in the current incomplete CSS statement.
+    // If the statement ends by opening a selector block, they were in a selector.
+    let mut pending_selector_spans: Vec<Span> = vec![];
     // When moving units into css variables it has to be removed from the next css code
     // e.g. styled.button`left: ${({$x}) => $x}px;` -> `left: var(--left);`
     let mut css_code_offset: usize = 0;
@@ -553,7 +556,24 @@ where
         declarations: new_declarations,
         errors,
         unclosed_bracket,
+        first_boundary,
       } = parse_quasi(&css_code, css_code_offset, css_state);
+      if let Some(boundary) = first_boundary {
+        if boundary == StatementBoundary::Selector {
+          for span in pending_selector_spans.drain(..) {
+            HANDLER.with(|handler| {
+              handler
+                .struct_span_err(
+                  span,
+                  "Dynamic values are not supported in selectors, because the selector must be known at build time.",
+                )
+                .emit();
+            });
+          }
+        } else {
+          pending_selector_spans.clear();
+        }
+      }
       if !self.expanding_constant_mixin {
         for error in errors {
           let span = css_error_span(quasi, css_code_offset, &error);
@@ -878,6 +898,13 @@ ${{() => {var}}};\n",
           self.current_css_state.clone_from(&css_state);
 
           let is_inside_property_value = css_state.as_ref().unwrap().is_inside_property_value;
+          let is_inside_incomplete_statement = css_state
+            .as_ref()
+            .is_some_and(|state| !state.pending_css_segment.trim().is_empty());
+          if is_inside_incomplete_statement {
+            pending_selector_spans.push(expr.span());
+          }
+
           let is_inside_at_rule = css_state.as_ref().unwrap().is_inside_at_rule;
 
           // Reject dynamic interpolations inside at-rule queries
