@@ -101,6 +101,17 @@ impl Declaration {
   }
 }
 
+/// The first scope opening or statement end in a `parse_css` call
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StatementBoundary {
+  /// A `{` opened a selector scope
+  Selector,
+  /// A `{` opened an at-rule scope
+  AtRule,
+  /// A `;` or `}` ended the current statement
+  End,
+}
+
 /// The result of `parse_css`
 #[must_use]
 #[derive(Debug)]
@@ -114,6 +125,11 @@ pub struct ParsedCss {
   /// e.g. @media (min-width: 600px {
   ///             ^
   pub unclosed_bracket: Option<usize>,
+  /// The first statement boundary reached in this css string
+  /// `None` if the string ends in the middle of a statement, unless it
+  /// continues a statement from a previous `parse_css` call in which case
+  /// the boundary resolving that pending statement is still reported
+  pub first_boundary: Option<StatementBoundary>,
 }
 
 #[cfg(test)]
@@ -171,6 +187,7 @@ pub fn parse_css(css_string: &str, initial_state: Option<ParserState>) -> Parsed
   let mut state = initial_state.unwrap_or_default();
   // The error offsets start at `css_string`
   let pending_css_segment_length = state.pending_css_segment.len();
+  let continues_pending_statement = !state.pending_css_segment.trim().is_empty();
 
   // Prepend any pending CSS segment from the previous state
   let css_to_parse = if !state.pending_css_segment.is_empty() {
@@ -191,6 +208,7 @@ pub fn parse_css(css_string: &str, initial_state: Option<ParserState>) -> Parsed
   let mut back_slashes = 0;
   let mut declarations = Vec::new();
   let mut errors = Vec::new();
+  let mut first_boundary = None;
   // Byte position of the current property
   let mut property_start = 0;
   // Byte position of the outermost open `(` or `{` in a value or an at-rule
@@ -335,6 +353,9 @@ pub fn parse_css(css_string: &str, initial_state: Option<ParserState>) -> Parsed
     // .foo { color: black }
     //                     ^
     else if current_character == '}' {
+      if first_boundary.is_none() {
+        first_boundary = Some(StatementBoundary::End);
+      }
       if is_missing_colon(&state) {
         errors.push(CssError::MissingColon {
           start: offset(property_start),
@@ -373,6 +394,13 @@ pub fn parse_css(css_string: &str, initial_state: Option<ParserState>) -> Parsed
     // @media (max-width: 600px) {
     //                           ^
     else if current_character == '{' {
+      if first_boundary.is_none() {
+        first_boundary = Some(if state.is_inside_at_rule {
+          StatementBoundary::AtRule
+        } else {
+          StatementBoundary::Selector
+        });
+      }
       // e.g. color: red; { color: blue; }
       //                  ^
       if current_code.trim().is_empty() {
@@ -399,6 +427,9 @@ pub fn parse_css(css_string: &str, initial_state: Option<ParserState>) -> Parsed
     // color: red;
     //           ^
     else if current_character == ';' {
+      if first_boundary.is_none() {
+        first_boundary = Some(StatementBoundary::End);
+      }
       if is_missing_colon(&state) {
         errors.push(CssError::MissingColon {
           start: offset(property_start),
@@ -482,6 +513,11 @@ pub fn parse_css(css_string: &str, initial_state: Option<ParserState>) -> Parsed
   } else {
     state.pending_css_segment.clear();
   }
+  // The boundary of the pending statement from a previous call is still
+  // needed by the caller even if this call starts another incomplete statement.
+  if !continues_pending_statement && !state.pending_css_segment.trim().is_empty() {
+    first_boundary = None;
+  }
 
   ParsedCss {
     state,
@@ -491,6 +527,7 @@ pub fn parse_css(css_string: &str, initial_state: Option<ParserState>) -> Parsed
     unclosed_bracket: open_bracket_position
       .filter(|&position| position >= pending_css_segment_length)
       .map(offset),
+    first_boundary,
   }
 }
 
@@ -936,5 +973,76 @@ mod tests {
     assert_eq!(fourth.unclosed_bracket, None);
     assert_eq!(fourth.state.paren_depth, 0);
     assert!(fourth.errors.is_empty());
+  }
+
+  #[test]
+  fn test_statement_boundary() {
+    assert_eq!(
+      parse_css(".foo {", None).first_boundary,
+      Some(StatementBoundary::Selector)
+    );
+    assert_eq!(
+      parse_css("@media (min-width: 768px) {", None).first_boundary,
+      Some(StatementBoundary::AtRule)
+    );
+    assert_eq!(
+      parse_css("color: red;", None).first_boundary,
+      Some(StatementBoundary::End)
+    );
+    assert_eq!(
+      parse_css("}", None).first_boundary,
+      Some(StatementBoundary::End)
+    );
+    assert_eq!(parse_css(".foo { color:", None).first_boundary, None);
+  }
+
+  #[test]
+  fn test_statement_boundary_incremental_selector() {
+    let first = parse_css("&: ", None);
+    assert_eq!(first.first_boundary, None);
+    assert!(!first.state.pending_css_segment.trim().is_empty());
+
+    let second = parse_css(" { color: red; }", Some(first.state));
+    assert_eq!(second.first_boundary, Some(StatementBoundary::Selector));
+    assert!(second.errors.is_empty());
+  }
+
+  #[test]
+  fn test_statement_boundary_incremental_property() {
+    let first = parse_css("color: ", None);
+    assert_eq!(first.first_boundary, None);
+    assert!(!first.state.pending_css_segment.trim().is_empty());
+
+    let second = parse_css("red;", Some(first.state));
+    assert_eq!(second.first_boundary, Some(StatementBoundary::End));
+    assert_eq!(second.declarations.len(), 1);
+    assert_eq!(second.declarations[0].property, "color");
+    assert_eq!(second.declarations[0].value.trim(), "red");
+  }
+
+  #[test]
+  fn test_statement_boundary_incremental_at_rule() {
+    let first = parse_css("@media ", None);
+    assert_eq!(first.first_boundary, None);
+    assert!(!first.state.pending_css_segment.trim().is_empty());
+
+    let second = parse_css("(min-width: 768px) {", Some(first.state));
+    assert_eq!(second.first_boundary, Some(StatementBoundary::AtRule));
+    assert!(second.errors.is_empty());
+  }
+
+  #[test]
+  fn test_statement_boundary_preserved_when_next_statement_is_incomplete() {
+    // e.g. `background: ${value}; &:` is split into "background: ", "; &:" and " {"
+    let first = parse_css("background: ", None);
+    assert_eq!(first.first_boundary, None);
+
+    let second = parse_css("; &: ", Some(first.state));
+    assert_eq!(second.first_boundary, Some(StatementBoundary::End));
+    assert!(!second.state.pending_css_segment.trim().is_empty());
+
+    let third = parse_css(" { color: red; }", Some(second.state));
+    assert_eq!(third.first_boundary, Some(StatementBoundary::Selector));
+    assert!(third.errors.is_empty());
   }
 }
