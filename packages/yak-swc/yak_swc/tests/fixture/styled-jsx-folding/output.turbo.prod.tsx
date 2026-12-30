@@ -58,7 +58,7 @@ export const FancyTitle = /*YAK EXPORTED STYLED:FancyTitle:ym7uBBu9*//*YAK Extra
   letter-spacing: 1px;
 }
 */ /*#__PURE__*/ __yak.__yak_h1("ym7uBBu3 ym7uBBu9");
-// folds to the wrapped component: a cross-file parent never collapses
+// cross-file parent: never collapses, usages without $props still fold
 const ExtendedImport = /*YAK Extracted CSS:
 .ym7uBBuA {
   color: silver;
@@ -196,9 +196,10 @@ const Optimizable = ({ active }: {
       folds to the attrs parent, which strips the $prop at runtime
     </WithAttrs>
     <Later className="ym7uBBuJ">folds to the later-declared parent, chain not collapsed</Later>
-    <ImportedCard $on={active} className="ym7uBBuA">
-      folds to the imported component, which may read the $prop
-    </ImportedCard>
+    <ExtendedImport $on={active}>
+      keeps the wrapper because the imported component may be a yak component
+    </ExtendedImport>
+    <ImportedCard className="ym7uBBuA">folds to the imported component without $props</ImportedCard>
     <div className="ym7uBBuQ">folds with mixin</div>
   </>;
 // bails: wrapped in React.memo - the HOC result must not fold to a bare DOM element

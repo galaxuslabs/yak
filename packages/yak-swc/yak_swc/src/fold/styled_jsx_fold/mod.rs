@@ -45,7 +45,7 @@ use swc_core::{
 
 use crate::fold::css_call_to_class_name::merge_class_names;
 use crate::fold::styled_arrow_function_fold::FoldedClassNames;
-use crate::utils::ast_helper::str_expr;
+use crate::utils::ast_helper::{str_expr, unwrap_type_casts};
 use crate::utils::native_elements::VALID_ELEMENTS;
 use crate::variable_visitor::ScopedVariableReference;
 use crate::yak_imports::{YakImports, YakRuntime};
@@ -58,8 +58,43 @@ mod jsx_to_plain_element;
 enum FoldTarget {
   /// A native DOM element, e.g. `div` for `styled.div`
   Native(Atom),
-  /// The wrapped component, e.g. `Card` for `styled(Card)`
-  Component(Ident),
+  /// The wrapped component, e.g. `Card` for `styled(Card)`, with what is known
+  /// about whether it is a yak component
+  Component(Ident, ComponentKind),
+}
+
+/// How a folded `styled(Component)` target forwards transient `$` props
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum ComponentKind {
+  /// A same-file yak component - keeps `$` props for its own class names
+  Yak,
+  /// A same-file non-yak component - drops `$` props like the runtime does
+  Ordinary,
+  /// Unknown at compile time, e.g. an import - usages with `$` props keep the
+  /// runtime wrapper
+  Unknown,
+}
+
+impl FoldTarget {
+  /// Whether a fold to this target has to remove `$` props like the runtime
+  /// removes them before the DOM element or a non-yak component
+  fn drops_transient_props(&self) -> bool {
+    match self {
+      FoldTarget::Native(_) => true,
+      FoldTarget::Component(_, kind) => *kind == ComponentKind::Ordinary,
+    }
+  }
+}
+
+/// One same-file module binding relevant to classifying a `styled(Component)`
+/// target
+enum DeclaredBinding {
+  /// A direct `const X = styled...` declaration
+  Yak,
+  /// A function or class component declaration
+  Ordinary,
+  /// `const X = Other`
+  Alias(Id),
 }
 
 /// A styled component whose JSX usages can be folded into their [`FoldTarget`]
@@ -97,9 +132,23 @@ struct DynamicClassName {
 #[derive(Debug, Default)]
 pub struct StyledFold {
   components: FxHashMap<Id, FoldableComponent>,
+  /// Same-file bindings initialized directly with a styled literal - they are
+  /// yak components which may still read `$` props at runtime
+  yak_components: FxHashSet<Id>,
 }
 
 impl StyledFold {
+  /// Records a same-file binding initialized directly with a styled literal,
+  /// whether or not its usages are foldable
+  pub(crate) fn mark_yak_component(&mut self, declaration: Option<&ScopedVariableReference>) {
+    let Some(declaration) = declaration else {
+      return;
+    };
+    if declaration.parts.len() == 1 {
+      self.yak_components.insert(declaration.id.clone());
+    }
+  }
+
   /// Registers a styled component if its JSX usages are foldable:
   /// - `declaration` is a plain variable, e.g. `Card` in
   ///   `const Card = styled.div`...``
@@ -135,7 +184,7 @@ impl StyledFold {
     } else {
       // dynamic styled(Component) wrappers keep the runtime path - the $prop
       // forwarding semantics depend on the wrapped component
-      if matches!(target, FoldTarget::Component(_)) {
+      if matches!(target, FoldTarget::Component(..)) {
         return;
       }
       let Some(folded) = folded.filter(|folded| reads_only_attributes(folded)) else {
@@ -187,14 +236,62 @@ impl StyledFold {
   fn resolve(&mut self, module: &Module) -> Vec<Collapse> {
     let immutable = Self::immutable_bindings(module);
     let collapses = self.collapse_chains(&immutable);
+    let declared = Self::declared_bindings(module, &self.yak_components);
+    for component in self.components.values_mut() {
+      if let FoldTarget::Component(target, kind) = &mut component.target {
+        *kind = resolve_component_kind(&target.to_id(), &declared, &mut FxHashSet::default());
+      }
+    }
     self.components.retain(|id, component| {
       immutable.contains_key(id)
         && match &component.target {
           FoldTarget::Native(_) => true,
-          FoldTarget::Component(target) => immutable.contains_key(&target.to_id()),
+          FoldTarget::Component(target, _) => immutable.contains_key(&target.to_id()),
         }
     });
     collapses
+  }
+
+  /// Classifies same-file top-level bindings as yak components, ordinary
+  /// function/class components, or aliases of another binding
+  ///
+  /// Anything else - imports, HOC calls, conditional bindings - stays absent
+  /// and is treated as unknown, which keeps `$` props on the runtime path
+  fn declared_bindings(
+    module: &Module,
+    yak_components: &FxHashSet<Id>,
+  ) -> FxHashMap<Id, DeclaredBinding> {
+    let mut bindings: FxHashMap<Id, DeclaredBinding> = yak_components
+      .iter()
+      .map(|id| (id.clone(), DeclaredBinding::Yak))
+      .collect();
+    for item in &module.body {
+      let var = match item {
+        ModuleItem::Stmt(Stmt::Decl(Decl::Var(var))) => var,
+        ModuleItem::ModuleDecl(ModuleDecl::ExportDecl(export)) => match &export.decl {
+          Decl::Var(var) => var,
+          _ => continue,
+        },
+        _ => continue,
+      };
+      for declarator in &var.decls {
+        let (Pat::Ident(name), Some(init)) = (&declarator.name, &declarator.init) else {
+          continue;
+        };
+        let id = name.to_id();
+        if yak_components.contains(&id) {
+          // already recorded while its styled literal was transformed
+          continue;
+        }
+        let binding = match unwrap_type_casts(init) {
+          Expr::Arrow(_) | Expr::Fn(_) | Expr::Class(_) => DeclaredBinding::Ordinary,
+          Expr::Ident(alias) => DeclaredBinding::Alias(alias.to_id()),
+          _ => continue,
+        };
+        bindings.insert(id, binding);
+      }
+    }
+    bindings
   }
 
   /// Collapses every `styled(Parent)` chain whose parent is a same-file, fully
@@ -207,7 +304,7 @@ impl StyledFold {
   fn collapse_chains(&mut self, immutable: &FxHashMap<Id, u32>) -> Vec<Collapse> {
     let mut collapses = Vec::new();
     for (id, component) in &self.components {
-      let FoldTarget::Component(parent) = &component.target else {
+      let FoldTarget::Component(parent, _) = &component.target else {
         continue;
       };
       let mut seen = FxHashSet::default();
@@ -269,7 +366,7 @@ impl StyledFold {
           Expr::Ident(component) => component
             .sym
             .starts_with(|c: char| c.is_ascii_uppercase())
-            .then(|| FoldTarget::Component(component.clone())),
+            .then(|| FoldTarget::Component(component.clone(), ComponentKind::Unknown)),
           _ => None,
         }
       }
@@ -392,7 +489,7 @@ fn resolve_chain(
   }
   match &component.target {
     FoldTarget::Native(element) => Some((element.clone(), component.class_name.clone())),
-    FoldTarget::Component(parent) => {
+    FoldTarget::Component(parent, _) => {
       let parent_id = parent.to_id();
       // a parent declared after the child hits the const temporal dead zone at
       // module eval - collapsing it would mask that `ReferenceError`
@@ -409,6 +506,24 @@ fn resolve_chain(
         merge_class_names(&parent_class, &component.class_name),
       ))
     }
+  }
+}
+
+/// Resolves a same-file binding through aliases to how its `$` props are
+/// handled
+fn resolve_component_kind(
+  id: &Id,
+  bindings: &FxHashMap<Id, DeclaredBinding>,
+  seen: &mut FxHashSet<Id>,
+) -> ComponentKind {
+  if !seen.insert(id.clone()) {
+    return ComponentKind::Unknown;
+  }
+  match bindings.get(id) {
+    Some(DeclaredBinding::Yak) => ComponentKind::Yak,
+    Some(DeclaredBinding::Ordinary) => ComponentKind::Ordinary,
+    Some(DeclaredBinding::Alias(alias)) => resolve_component_kind(alias, bindings, seen),
+    None => ComponentKind::Unknown,
   }
 }
 
@@ -567,7 +682,8 @@ mod tests {
     // styled(Component)
     assert!(matches!(
       StyledFold::fold_target(&call(ident("styled"), vec![ident("Component")])),
-      Some(FoldTarget::Component(component)) if component.sym == *"Component"
+      Some(FoldTarget::Component(component, ComponentKind::Unknown))
+        if component.sym == *"Component"
     ));
     // styled.customElement
     assert_eq!(

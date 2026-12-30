@@ -1646,6 +1646,13 @@ where
       _ => None,
     };
 
+    if transform.get_component_class_name().is_some()
+      && self.current_declarator_init_span == Some(n.span)
+    {
+      self
+        .styled_fold
+        .mark_yak_component(self.current_variable_name.as_ref());
+    }
     // dynamic css values compile to css variables set through the style prop
     // which are not folded yet
     if self.fold_static
