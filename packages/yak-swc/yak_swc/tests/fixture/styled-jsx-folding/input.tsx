@@ -48,7 +48,7 @@ export const FancyTitle = styled(Title)`
   letter-spacing: 1px;
 `;
 
-// folds to the wrapped component: a cross-file parent never collapses
+// cross-file parent: never collapses, usages without $props still fold
 const ExtendedImport = styled(ImportedCard)`
   color: silver;
 `;
@@ -170,8 +170,9 @@ const Optimizable = ({ active }: { active?: boolean }) => (
     </OfAttrs>
     <OfLater>folds to the later-declared parent, chain not collapsed</OfLater>
     <ExtendedImport $on={active}>
-      folds to the imported component, which may read the $prop
+      keeps the wrapper because the imported component may be a yak component
     </ExtendedImport>
+    <ExtendedImport>folds to the imported component without $props</ExtendedImport>
     <BoxWithMixin>folds with mixin</BoxWithMixin>
   </>
 );

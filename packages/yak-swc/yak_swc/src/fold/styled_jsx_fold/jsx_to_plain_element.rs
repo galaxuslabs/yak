@@ -54,7 +54,7 @@ use swc_core::{
 };
 
 use super::can_inline_prop_value::{purity, Purity};
-use super::{DynamicClassName, FoldTarget, FoldableComponent};
+use super::{ComponentKind, DynamicClassName, FoldTarget, FoldableComponent};
 use crate::fold::css_call_to_class_name::{
   class_name_attr, expr_attr_value, merge_class_names, with_leading_space,
 };
@@ -103,13 +103,23 @@ impl FoldVisitor<'_> {
     if n.opening.type_args.is_some() {
       return Vec::new();
     }
+    // An unknown target may be a yak component which reads the $prop for its
+    // own class names. Only the runtime wrapper knows how to forward it.
+    // Bail before fold_attrs so no mergeClassNames import is left behind.
+    if matches!(
+      &component.target,
+      FoldTarget::Component(_, ComponentKind::Unknown)
+    ) && n.opening.attrs.iter().any(is_transient_prop)
+    {
+      return Vec::new();
+    }
     let Some(plan) = self.fold_attrs(&n.opening.attrs, component) else {
       return Vec::new();
     };
     let tag = match &component.target {
       FoldTarget::Native(tag) => Ident::new(tag.clone(), ident.span, SyntaxContext::empty()),
       // keep the target's syntax context so the reference stays hygienic
-      FoldTarget::Component(target) => Ident::new(target.sym.clone(), ident.span, target.ctxt),
+      FoldTarget::Component(target, _) => Ident::new(target.sym.clone(), ident.span, target.ctxt),
     };
     n.opening.name = JSXElementName::Ident(tag.clone());
     if let Some(closing) = &mut n.closing {
@@ -138,11 +148,12 @@ impl FoldVisitor<'_> {
         attr.value = Some(value);
       }
     }
-    // the runtime strips every $prop before the element, so a fold to a plain
-    // element has to as well - the class-toggling expressions already consumed
-    // the ones they read at compile time. A component target keeps them: it may
-    // be a yak component which still has to read them for its own classes
-    if matches!(component.target, FoldTarget::Native(_)) {
+    // the runtime strips every $prop before the DOM element or a non-yak
+    // component, so a fold to either has to as well - the class-toggling
+    // expressions already consumed the ones they read at compile time. A yak
+    // component target keeps them: it still has to read them for its own
+    // classes. Unknown targets never reach here with a $prop.
+    if component.target.drops_transient_props() {
       n.opening.attrs.retain(|attr| !is_transient_prop(attr));
     }
     plan.bindings
@@ -420,7 +431,8 @@ impl FoldVisitor<'_> {
   /// All other attributes (style, ref, event handlers) are forwarded
   /// unchanged - a fully static styled component passes them through to the
   /// DOM element or the wrapped component. $props are dropped from a fold to a
-  /// plain element, like the runtime drops them before the DOM
+  /// plain element or an ordinary component, like the runtime drops them
+  /// before the DOM or a non-yak component
   fn fold_attrs(
     &mut self,
     attrs: &[JSXAttrOrSpread],
