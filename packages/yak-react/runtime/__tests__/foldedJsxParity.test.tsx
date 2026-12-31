@@ -27,10 +27,7 @@ const ExtendedCard = styledFn(Card)("extendedCardClass");
 const ExtendedCardTwice = styledFn(ExtendedCard)("extendedTwiceClass");
 
 const renderedHtml = (element) => render(element).container.innerHTML;
-// sorted because the runtime puts the incoming className first while the
-// fold puts the static class first - the class names are unique so the
-// order is irrelevant
-const renderedClassNames = (element) => [...render(element).container.firstChild.classList].sort();
+const renderedClassNames = (element) => render(element).container.firstChild.className;
 
 it("renders the same DOM as a plain usage", () => {
   expect(renderedHtml(<div className="yakClass">hi</div>)).toEqual(renderedHtml(<Card>hi</Card>));
@@ -71,6 +68,27 @@ it("renders the same DOM as the wrapped component with the static class", () => 
 it("renders the same class names as a wrapped yak component", () => {
   expect(renderedClassNames(<Card className="extendedCardClass">hi</Card>)).toEqual(
     renderedClassNames(<ExtendedCard>hi</ExtendedCard>),
+  );
+});
+
+it("renders the same class names as a wrapped yak component with a className", () => {
+  expect(renderedClassNames(<Card className="extendedCardClass user" />)).toEqual(
+    renderedClassNames(<ExtendedCard className="user" />),
+  );
+});
+
+it("renders the same class names as a wrapped yak component with attrs", () => {
+  const WithAttrs = styledFn("div").attrs({ className: "attrsClass" })("yakClass");
+  const ExtendedWithAttrs = styledFn(WithAttrs)("extendedClass");
+  expect(renderedClassNames(<WithAttrs className="extendedClass user" />)).toEqual(
+    renderedClassNames(<ExtendedWithAttrs className="user" />),
+  );
+});
+
+it("renders the same class names as a wrapped yak component with a condition", () => {
+  const ExtendedToggle = styledFn(Toggle)("extendedClass");
+  expect(renderedClassNames(<Toggle $active className="extendedClass user" />)).toEqual(
+    renderedClassNames(<ExtendedToggle $active className="user" />),
   );
 });
 

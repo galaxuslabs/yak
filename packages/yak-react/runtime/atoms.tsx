@@ -33,5 +33,5 @@ export const atoms = <T,>(
   // the collected classes are passed as css()'s static class name,
   // only the dynamic atoms stay functions
   // @ts-expect-error the internal implementation of css is not typed
-  return css(staticClasses.value, ...dynamicFunctions);
+  return css(staticClasses.generated, ...dynamicFunctions);
 };

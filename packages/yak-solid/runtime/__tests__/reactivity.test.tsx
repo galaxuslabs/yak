@@ -139,11 +139,11 @@ it("should react to incoming class changes on static components", () => {
   const container = renderInto(() => <Component class={extra()} />);
 
   const element = container.querySelector("input")!;
-  expect(element.className).toBe("a cssClass");
+  expect(element.className).toBe("cssClass a");
 
   setExtra("b");
   flush();
-  expect(element.className).toBe("b cssClass");
+  expect(element.className).toBe("cssClass b");
 });
 
 it("should support subtree overrides through YakThemeContext", () => {
@@ -195,7 +195,7 @@ it("reads a receiver-dependent getter through its props when a styled(Component)
 
   const element = container.querySelector("input")!;
   expect(element.getAttribute("aria-label")).toBe("first");
-  expect(element.className).toBe("own cssClass");
+  expect(element.className).toBe("cssClass own");
 
   setLabel("second");
   flush();

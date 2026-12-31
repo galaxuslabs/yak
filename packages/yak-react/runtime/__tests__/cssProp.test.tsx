@@ -17,7 +17,7 @@ it("forwards foreign props alongside the merged className", async () => {
     onClick,
     "aria-label": "Save",
     disabled: true,
-    className: "btn yakCss1",
+    className: "yakCss1 btn",
   });
 });
 
@@ -30,7 +30,7 @@ it("merge properties when className is set", async () => {
       { className: "btn btn-primary" },
     ),
   ).toMatchObject({
-    className: "btn btn-primary yakCss1",
+    className: "yakCss1 btn btn-primary",
     style: { "--yak-var1": "0.5rem" },
   });
 });
@@ -60,7 +60,7 @@ it("merge properties when spreaded property is set", async () => {
       { className: "container mx-auto" },
     ),
   ).toMatchObject({
-    className: "container mx-auto yakClass1 yakClass2",
+    className: "yakClass1 yakClass2 container mx-auto",
     style: { "--yak-var1": "1200px" },
   });
 });
@@ -75,7 +75,7 @@ it("merge properties when class name and style is set", async () => {
       { className: "text-lg font-semibold", style: { lineHeight: "1.6" } },
     ),
   ).toMatchObject({
-    className: "text-lg font-semibold yakClass1 yakClass2",
+    className: "yakClass1 yakClass2 text-lg font-semibold",
     style: { lineHeight: "1.6", "--yak-var1": "#1f2937" },
   });
 });
@@ -90,7 +90,7 @@ it("merge properties when class name, style and spreaded property is set", async
       { className: "flex items-center", style: { gap: "1rem" } },
     ),
   ).toMatchObject({
-    className: "flex items-center yakClass1 yakClass2",
+    className: "yakClass1 yakClass2 flex items-center",
     style: { gap: "1rem", "--yak-var1": "4rem" },
   });
 });
@@ -101,7 +101,7 @@ it("merge properties with atoms using conditional classes", async () => {
       className: "w-full",
     }),
   ).toMatchObject({
-    className: "w-full p-4 rounded-md bg-white shadow-sm",
+    className: "p-4 rounded-md bg-white shadow-sm w-full",
   });
 });
 
@@ -121,7 +121,7 @@ it("merge properties with atoms using callback and conditional classes", async (
     ),
   ).toMatchObject({
     className:
-      "relative border border-gray-200 hover:border-gray-300 focus:ring-2 focus:ring-blue-500",
+      "border border-gray-200 hover:border-gray-300 focus:ring-2 focus:ring-blue-500 relative",
     style: { "--ring-offset": "2px" },
   });
 });
@@ -137,7 +137,7 @@ it("merge properties with atoms callback only", async () => {
       { className: "grid" },
     ),
   ).toMatchObject({
-    className: "grid grid-cols-3 gap-4 md:grid-cols-6",
+    className: "grid-cols-3 gap-4 md:grid-cols-6 grid",
     style: { "--grid-gap": "1rem" },
   });
 });
@@ -155,7 +155,7 @@ it("merge properties with css wrapping atoms", async () => {
       { className: "card" },
     ),
   ).toMatchObject({
-    className: "card yakClass1 bg-white rounded-lg shadow-md p-6 hover:shadow-lg",
+    className: "yakClass1 bg-white rounded-lg shadow-md p-6 hover:shadow-lg card",
     style: { "--card-transition": "all 0.2s ease" },
   });
 });
@@ -178,7 +178,7 @@ it("merge properties with css, atoms, and function combination", async () => {
     ),
   ).toMatchObject({
     className:
-      "btn yakClass1 px-4 py-2 rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none yakClass2 yakClass3",
+      "yakClass1 px-4 py-2 rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none yakClass2 yakClass3 btn",
     style: {
       cursor: "pointer",
       "--btn-focus-ring": "0 0 0 3px rgba(59, 130, 246, 0.1)",
@@ -204,7 +204,7 @@ it("merge properties with nested css and atoms removing classes", async () => {
     ),
   ).toMatchObject({
     className:
-      "base-input border border-gray-300 rounded-md focus:border-blue-500 focus:ring-1 focus:ring-blue-500",
+      "border border-gray-300 rounded-md focus:border-blue-500 focus:ring-1 focus:ring-blue-500 base-input",
     style: {
       "--input-padding": "0.75rem",
       "--yak-var1": "1rem",
@@ -230,7 +230,7 @@ it("merge properties with complex atoms manipulation", async () => {
     ),
   ).toMatchObject({
     className:
-      "modal fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center animate-fadeIn",
+      "fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center animate-fadeIn modal",
     style: {
       "--modal-backdrop-blur": "blur(4px)",
       backdropFilter: "blur(4px)",
@@ -253,7 +253,7 @@ it("merge properties with responsive design classes", async () => {
       { className: "w-full" },
     ),
   ).toMatchObject({
-    className: "w-full sm:w-1/2 md:w-1/3 lg:w-1/4 p-4 xl:w-1/5 2xl:w-1/6",
+    className: "sm:w-1/2 md:w-1/3 lg:w-1/4 p-4 xl:w-1/5 2xl:w-1/6 w-full",
     style: { "--responsive-padding": "clamp(0.5rem, 2vw, 1rem)" },
   });
 });
@@ -279,7 +279,7 @@ it("merge properties with form styling", async () => {
     ),
   ).toMatchObject({
     className:
-      "form-control yakClass1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400 text-gray-900",
+      "yakClass1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400 text-gray-900 form-control",
     style: {
       minHeight: "40px",
       "--input-transition": "border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out",
@@ -312,7 +312,7 @@ it("merge properties with dark mode and state variants", async () => {
     ),
   ).toMatchObject({
     className:
-      "theme-card yakClass1 bg-white dark:bg-gray-800 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 border border-gray-200 dark:border-gray-700",
+      "yakClass1 bg-white dark:bg-gray-800 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 border border-gray-200 dark:border-gray-700 theme-card",
     style: {
       "--card-shadow": "0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)",
       "--card-shadow-dark":
@@ -373,7 +373,7 @@ describe("a css prop which can not apply styles", () => {
 describe("sources in JSX order", () => {
   it("lets a later source win and appends the css classes", () => {
     expect(mergeCssProp(css("yakCss1"), { className: "a" }, { className: "b" })).toEqual({
-      className: "b yakCss1",
+      className: "yakCss1 b",
     });
   });
 
@@ -381,7 +381,7 @@ describe("sources in JSX order", () => {
     const onClick = () => {};
     const spread = { className: "b", onClick };
     expect(mergeCssProp(css("yakCss1"), { className: "a" }, spread, { className: "c" })).toEqual({
-      className: "c yakCss1",
+      className: "yakCss1 c",
       onClick,
     });
   });

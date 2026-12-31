@@ -158,15 +158,10 @@ const yakStyled: StyledInternal = (Component, attrs) => {
           const filteredProps = removeNonDomProperties(source) as {
             className?: string;
           };
-          // The incoming class names come first, like in the dynamic function:
-          // styled(styled.div("a"))("b") with className="in" renders "in a b".
+          // The incoming class names come last, like in the dynamic function:
+          // styled(styled.div("a"))("b") with className="in" renders "a b in".
           // A component without any class name renders no class attribute
-          const incoming = source.className;
-          filteredProps.className = staticClassName
-            ? incoming
-              ? incoming + " " + staticClassName
-              : staticClassName
-            : incoming || undefined;
+          filteredProps.className = mergeClassNames(staticClassName, source.className);
           return createElement(Target, filteredProps);
         }
       : fold
@@ -205,13 +200,12 @@ const yakStyled: StyledInternal = (Component, attrs) => {
                   : contextTheme
                 : undefined,
             );
-            const incoming = source.className;
             return createElement(
               Target,
               foldedDomProperties(
                 source,
                 contextTheme,
-                incoming ? incoming + " " + className : className,
+                mergeClassNames(className, source.className),
                 style,
               ),
             );
@@ -255,7 +249,7 @@ const yakStyled: StyledInternal = (Component, attrs) => {
               : combinedProps.style;
             runtimeStyleProcessor(combinedProps, classNames, styles as React.CSSProperties);
 
-            combinedProps.className = classNames.value || undefined;
+            combinedProps.className = classNames.toString() || undefined;
             if (styles !== combinedProps.style) {
               combinedProps.style = styles;
             }
@@ -338,7 +332,7 @@ const removeNonDomProperties = <T extends Record<string, unknown>>(obj: T, theme
 const foldedDomProperties = (
   obj: Record<string, unknown>,
   theme: unknown,
-  className: string,
+  className: string | undefined,
   style: React.CSSProperties | undefined,
 ) => {
   const result: Record<string, unknown> = {};

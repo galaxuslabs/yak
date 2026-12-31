@@ -50,7 +50,7 @@ export const mergeCssProp = (
     const classes = new Classes(normalizeClass(classOwner?.class));
     // a falsy css prop applies no styles, e.g. `css={on && css`...`}` with `on` false
     if (cssProp) cssProp({}, classes, {} as StyleObject);
-    return classes.value || undefined;
+    return classes.toString() || undefined;
   };
   const mergedStyle = (): StyleObject | undefined => {
     const base = styleOwner?.style as StyleObject | undefined;

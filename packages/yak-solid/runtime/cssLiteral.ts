@@ -16,29 +16,44 @@ export const yakComponentSymbol = Symbol.for("@yak/solid:component");
  * same string
  */
 export class Classes implements ClassCollector {
-  value: string;
-  constructor(initial?: string) {
-    this.value = initial || "";
+  generated = "";
+  /** the names of the author, which render after the generated names */
+  incoming: string;
+  constructor(incoming?: string) {
+    this.incoming = incoming || "";
   }
   add(name: string) {
-    if (!this.value) {
-      this.value = name;
+    if (!this.generated && !this.incoming) {
+      this.generated = name;
     } else if (!this.has(name)) {
-      this.value += " " + name;
+      this.generated += (this.generated && " ") + name;
     }
   }
   has(name: string) {
-    return (" " + this.value + " ").includes(" " + name + " ");
+    return hasName(this.generated, name) || hasName(this.incoming, name);
   }
   delete(name: string) {
     if (this.has(name)) {
-      this.value = this.value
-        .split(" ")
-        .filter((existing) => existing !== name)
-        .join(" ");
+      this.generated = withoutName(this.generated, name);
+      this.incoming = withoutName(this.incoming, name);
     }
   }
+  toString() {
+    return joinClassNames(this.generated, this.incoming);
+  }
 }
+
+export const hasName = (names: string, name: string) =>
+  // almost always false, and builds no string
+  names.includes(name) && (" " + names + " ").includes(" " + name + " ");
+
+export const joinClassNames = (a: string, b: string) => (a && b ? a + " " + b : a || b);
+
+const withoutName = (names: string, name: string) =>
+  names
+    .split(" ")
+    .filter((existing) => existing !== name)
+    .join(" ");
 
 export type ComponentStyles<TProps> = (props: TProps) => {
   class: string;

@@ -1,4 +1,5 @@
 import type { YakTheme } from "./index.ts";
+import { mergeClassNames } from "./internals/mergeClassNames.js";
 import { ClassNameCollector, RuntimeStyleProcessor, StyleFunction } from "./publicStyledApi.js";
 
 export const yakComponentSymbol = Symbol("yak");
@@ -12,25 +13,34 @@ export const yakComponentSymbol = Symbol("yak");
  * removes classes; `delete` removes every occurrence
  */
 export class ClassNames implements ClassNameCollector {
-  value: string;
-  constructor(initial?: string) {
-    this.value = initial || "";
+  generated = "";
+  /** The class names of the caller, which render after the generated ones */
+  incoming: string;
+  constructor(incoming?: string) {
+    this.incoming = incoming || "";
   }
   add(className: string) {
-    this.value += (this.value && " ") + className;
+    this.generated += (this.generated && " ") + className;
   }
   has(className: string) {
-    return (" " + this.value + " ").includes(" " + className + " ");
+    return (" " + this.generated + " " + this.incoming + " ").includes(" " + className + " ");
   }
   delete(className: string) {
     if (this.has(className)) {
-      this.value = this.value
-        .split(" ")
-        .filter((existing) => existing !== className)
-        .join(" ");
+      this.generated = withoutClassName(this.generated, className);
+      this.incoming = withoutClassName(this.incoming, className);
     }
   }
+  toString() {
+    return mergeClassNames(this.generated, this.incoming) ?? "";
+  }
 }
+
+const withoutClassName = (classNames: string, className: string) =>
+  classNames
+    .split(" ")
+    .filter((existing) => existing !== className)
+    .join(" ");
 
 export type ComponentStyles<TProps> = (props: TProps) => {
   className: string;

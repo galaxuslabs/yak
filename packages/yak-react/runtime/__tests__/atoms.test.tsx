@@ -6,7 +6,7 @@ import type { RuntimeStyleProcessor } from "../publicStyledApi";
 const classNamesOf = (processor: unknown, props: Record<string, unknown> = {}) => {
   const classNames = new ClassNames();
   (processor as RuntimeStyleProcessor<unknown>)(props, classNames, {});
-  return classNames.value;
+  return classNames.toString();
 };
 
 describe("atoms", () => {
