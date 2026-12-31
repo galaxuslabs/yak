@@ -58,7 +58,7 @@ use super::{DynamicClassName, FoldTarget, FoldableComponent};
 use crate::fold::css_call_to_class_name::{
   class_name_attr, expr_attr_value, merge_class_names, with_leading_space,
 };
-use crate::utils::ast_helper::{binary, str_expr, str_lit};
+use crate::utils::ast_helper::{binary, str_expr, str_lit, unwrap_type_casts};
 use crate::yak_imports::{YakImports, YakRuntime};
 
 /// Rewrites every foldable JSX usage of the registered components in the module
@@ -101,6 +101,15 @@ impl FoldVisitor<'_> {
     // native elements can't take type arguments and the wrapper's type
     // parameters don't match the wrapped component's
     if n.opening.type_args.is_some() {
+      return Vec::new();
+    }
+    // The React runtime removes undefined props before calling a component
+    // target. A direct JSX fold cannot preserve that distinction, so leave
+    // usages with values that may be undefined on the runtime path.
+    if self.runtime == YakRuntime::React
+      && matches!(&component.target, FoldTarget::Component(_))
+      && !react_component_props_are_defined(&n.opening.attrs, &n.children)
+    {
       return Vec::new();
     }
     let Some(plan) = self.fold_attrs(&n.opening.attrs, component) else {
@@ -222,6 +231,90 @@ fn is_transient_prop(attr: &JSXAttrOrSpread) -> bool {
       name: JSXAttrName::Ident(name),
       ..
     }) if name.sym.starts_with('$')
+  )
+}
+
+/// Whether a folded React component target receives only values that cannot be
+/// removed by the runtime's undefined-prop filter
+///
+/// `$` prop forwarding is handled separately, `className` is merged with the
+/// generated class, and `key` is handled by React rather than passed in
+/// component props. Every other value has to be statically known as defined;
+/// JSX children are props too, and can be explicitly undefined.
+fn react_component_props_are_defined(
+  attrs: &[JSXAttrOrSpread],
+  children: &[JSXElementChild],
+) -> bool {
+  attrs.iter().all(react_component_attr_is_defined)
+    && children.iter().all(react_component_child_is_defined)
+}
+
+fn react_component_attr_is_defined(attr: &JSXAttrOrSpread) -> bool {
+  let JSXAttrOrSpread::JSXAttr(attr) = attr else {
+    // Spreads already bail in `fold_attrs`; keep this check conservative too.
+    return false;
+  };
+  let JSXAttrName::Ident(name) = &attr.name else {
+    return false;
+  };
+  if name.sym.starts_with('$') || name.sym == "className" || name.sym == "key" {
+    return true;
+  }
+  match &attr.value {
+    None => true,
+    Some(value) => jsx_attr_value_is_defined(value),
+  }
+}
+
+fn jsx_attr_value_is_defined(value: &JSXAttrValue) -> bool {
+  match value {
+    JSXAttrValue::Str(_) | JSXAttrValue::JSXElement(_) | JSXAttrValue::JSXFragment(_) => true,
+    JSXAttrValue::JSXExprContainer(container) => match &container.expr {
+      JSXExpr::Expr(expr) => expr_is_statically_defined(expr),
+      JSXExpr::JSXEmptyExpr(_) => false,
+      #[cfg(swc_ast_unknown)]
+      _ => false,
+    },
+    #[cfg(swc_ast_unknown)]
+    _ => false,
+  }
+}
+
+fn react_component_child_is_defined(child: &JSXElementChild) -> bool {
+  match child {
+    JSXElementChild::JSXText(_)
+    | JSXElementChild::JSXElement(_)
+    | JSXElementChild::JSXFragment(_) => true,
+    JSXElementChild::JSXExprContainer(container) => match &container.expr {
+      // Comments and empty expressions don't create a children prop.
+      JSXExpr::JSXEmptyExpr(_) => true,
+      JSXExpr::Expr(expr) => expr_is_statically_defined(expr),
+      #[cfg(swc_ast_unknown)]
+      _ => false,
+    },
+    // A spread child can produce an undefined value, so keep the wrapper.
+    JSXElementChild::JSXSpreadChild(_) => false,
+    #[cfg(swc_ast_unknown)]
+    _ => false,
+  }
+}
+
+/// A conservative whitelist: these expression forms always produce a value
+/// when they complete. Identifiers, calls, logical expressions and other
+/// unknown forms may evaluate to `undefined`.
+fn expr_is_statically_defined(expr: &Expr) -> bool {
+  matches!(
+    unwrap_type_casts(expr),
+    Expr::Lit(_)
+      | Expr::Array(_)
+      | Expr::Object(_)
+      | Expr::Fn(_)
+      | Expr::Arrow(_)
+      | Expr::Class(_)
+      | Expr::New(_)
+      | Expr::Tpl(_)
+      | Expr::JSXElement(_)
+      | Expr::JSXFragment(_)
   )
 }
 
