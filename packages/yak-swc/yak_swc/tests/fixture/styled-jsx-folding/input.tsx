@@ -132,7 +132,15 @@ const BoxWithMixin = styled.div`
   ${mixin};
 `;
 
-const Optimizable = ({ active }: { active?: boolean }) => (
+const Optimizable = ({
+  active,
+  type,
+  child,
+}: {
+  active?: boolean;
+  type?: "button" | "submit";
+  child?: string;
+}) => (
   <>
     <Card>folds</Card>
     <Card style={{ margin: 1 }} onClick={() => {}} ref={someRef} data-x="1">
@@ -172,6 +180,9 @@ const Optimizable = ({ active }: { active?: boolean }) => (
     <ExtendedImport $on={active}>
       folds to the imported component, which may read the $prop
     </ExtendedImport>
+    <ExtendedImport type={type}>an optional prop keeps the runtime filter</ExtendedImport>
+    <ExtendedImport type="submit">a defined prop still folds</ExtendedImport>
+    <ExtendedImport>{child}</ExtendedImport>
     <BoxWithMixin>folds with mixin</BoxWithMixin>
   </>
 );

@@ -156,8 +156,10 @@ const BoxWithMixin = /*YAK Extracted CSS:
   color: red;
 }
 */ /*#__PURE__*/ __yak.__yak_div("ym7uBBuQ");
-const Optimizable = ({ active }: {
+const Optimizable = ({ active, type, child }: {
     active?: boolean;
+    type?: "button" | "submit";
+    child?: string;
 })=><>
     <div className="ym7uBBu1">folds</div>
     <div style={{
@@ -199,6 +201,9 @@ const Optimizable = ({ active }: {
     <ImportedCard $on={active} className="ym7uBBuA">
       folds to the imported component, which may read the $prop
     </ImportedCard>
+    <ExtendedImport type={type}>an optional prop keeps the runtime filter</ExtendedImport>
+    <ImportedCard type="submit" className="ym7uBBuA">a defined prop still folds</ImportedCard>
+    <ExtendedImport>{child}</ExtendedImport>
     <div className="ym7uBBuQ">folds with mixin</div>
   </>;
 // bails: wrapped in React.memo - the HOC result must not fold to a bare DOM element
