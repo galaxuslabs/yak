@@ -251,6 +251,15 @@ fn returned_import_error(name: &str) -> String {
   )
 }
 
+/// Emitted for a mixin declared inside a function, e.g. a component or a helper:
+/// const Button = () => { const highlight = css`color: red;`; ... }
+/// Only a mixin of the module scope can be used by name, so this one compiles
+/// to an empty `css()`
+const FUNCTION_MIXIN_ERROR: &str =
+  "This mixin is declared inside a function, so it applies no styles.\n\
+   Move it out of the function to the top level of the file.\n\n\
+   See https://yak.style/docs/troubleshooting#a-mixin-declared-in-a-function";
+
 fn returned_call_error(name: Option<String>) -> String {
   let call = name.map_or("This call".to_string(), |name| {
     format!("The call \"{name}()\"")
@@ -1574,12 +1583,21 @@ where
       )),
 
       // CSS Mixin e.g. const highlight = css`color: red;`
-      "css" if is_top_level => Box::new(TransformCssMixin::new(
-        &mut self.naming_convention,
-        current_variable_id.clone(),
-        is_exported,
-        self.inside_element_with_css_attribute,
-      )),
+      "css" if is_top_level => {
+        if self.function_depth > 0 && !self.inside_element_with_css_attribute {
+          HANDLER.with(|handler| {
+            handler
+              .struct_span_err(n.tag.span(), FUNCTION_MIXIN_ERROR)
+              .emit();
+          });
+        }
+        Box::new(TransformCssMixin::new(
+          &mut self.naming_convention,
+          current_variable_id.clone(),
+          is_exported,
+          self.inside_element_with_css_attribute,
+        ))
+      }
       // CSS Inline mixin e.g. styled.button`${() => css`color: red;`}`
       "css" => Box::new(TransformNestedCss::new(
         &mut self.naming_convention,
