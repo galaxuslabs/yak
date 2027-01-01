@@ -59,8 +59,9 @@ export const mergeCssProp = (
   } else {
     delete result.style;
   }
-  if (classNames.value) {
-    result.className = classNames.value;
+  const className = classNames.toString();
+  if (className) {
+    result.className = className;
   } else {
     delete result.className;
   }

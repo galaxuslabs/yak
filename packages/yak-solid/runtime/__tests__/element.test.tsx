@@ -30,11 +30,37 @@ it("should print a fixed class through the element", () => {
   expect(element.textContent).toBe("text");
 });
 
-it("should put the class of the author before the generated names", () => {
+it("should put the class of the author after the generated names", () => {
   const Button = button(0, ({ $on }) => "yB" + ($on ? " yB1" : ""));
   const container = renderInto(() => <Button class="mine" $on />);
 
-  expect(container.querySelector("button")!.className).toBe("mine yB yB1");
+  expect(container.querySelector("button")!.className).toBe("yB yB1 mine");
+});
+
+it("should give a folded wrapper of an attrs component the class order of the chain", () => {
+  const Card = button.attrs({ class: "extra" })("yB");
+  const Fancy = styled(Card)("yC");
+  const folded = renderInto(() => <Card class="yC mine" />);
+  const chain = renderInto(() => <Fancy class="mine" />);
+
+  expect(chain.querySelector("button")!.className).toBe("yB yC mine extra");
+  expect(folded.querySelector("button")!.className).toBe("yB yC mine extra");
+});
+
+it("should not repeat a class that the attrs function hands back", () => {
+  const Button = button.attrs((props) => ({ ...props }))("yB");
+  const container = renderInto(() => <Button class="mine" />);
+
+  expect(container.querySelector("button")!.className).toBe("yB mine");
+});
+
+it("should let a css piece remove a class of the author", () => {
+  const Button = button("yB", (_, classes) => {
+    classes.delete("mine");
+  });
+  const container = renderInto(() => <Button class="mine other" />);
+
+  expect(container.querySelector("button")!.className).toBe("yB other");
 });
 
 it("should keep $-props and the theme away from the element", () => {
@@ -104,7 +130,7 @@ it("should print a tag with attrs through the element", () => {
   const container = renderInto(() => <Button class="mine" $on data-id="1" />);
 
   const element = container.querySelector("button")!;
-  expect(element.className).toBe("mine yB");
+  expect(element.className).toBe("yB mine");
   expect(element.type).toBe("button");
   expect(element.getAttributeNames().sort()).toEqual(["class", "data-id", "type"]);
   expect(calls).toBe(1);
@@ -121,7 +147,7 @@ it("should follow an attrs function that adds a key later", () => {
 
   setOn(true);
   flush();
-  expect(element.className).toBe("extra yB");
+  expect(element.className).toBe("yB extra");
   expect(element.title).toBe("on");
   expect(container.querySelector("button")).toBe(element);
 });
@@ -132,7 +158,7 @@ it("should print a block that is not folded through the element", () => {
   const container = renderInto(() => <Button class="mine" $on $x={x()} style="color: red" />);
 
   const element = container.querySelector("button")!;
-  expect(element.className).toBe("mine yB yB1");
+  expect(element.className).toBe("yB yB1 mine");
   expect(element.style.getPropertyValue("--yB2")).toBe("1px");
   expect(element.style.color).toBe("red");
   expect(element.getAttributeNames().sort()).toEqual(["class", "style"]);
@@ -154,7 +180,7 @@ it("should keep constant attrs on the folded path", () => {
   const container = renderInto(() => <Button class="mine" $x={x()} data-id="1" />);
 
   const element = container.querySelector("button")!;
-  expect(element.className).toBe("mine extra yB yB1");
+  expect(element.className).toBe("yB yB1 mine extra");
   expect(element.style.color).toBe("red");
   expect(element.style.getPropertyValue("--yB2")).toBe("1px");
   expect(element.getAttributeNames().sort()).toEqual(["class", "data-id", "style", "type"]);
@@ -185,7 +211,7 @@ it("should let attrs of a child win over attrs of its parent", () => {
   const container = renderInto(() => <Child />);
 
   const element = container.querySelector("button")!;
-  expect(element.className).toBe("extra yB yC");
+  expect(element.className).toBe("yB yC extra");
   expect(element.type).toBe("button");
   expect(element.title).toBe("child");
 });

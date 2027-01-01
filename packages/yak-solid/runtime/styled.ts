@@ -1,4 +1,4 @@
-import { css, Classes, yakComponentSymbol } from "./cssLiteral.js";
+import { css, Classes, hasName, joinClassNames, yakComponentSymbol } from "./cssLiteral.js";
 import type {
   AnyComponent,
   Styled,
@@ -81,7 +81,7 @@ const runtimeResolver = (run: CompiledStyleProcessor<unknown>): CssResolver => {
   if (run.$dynamic) return { run, flags: FOLD_STYLE };
   const collected = new Classes();
   run(undefined, collected);
-  return foldedResolver(0, collected.value);
+  return foldedResolver(0, collected.generated);
 };
 
 const chainResolvers = (own: CssResolver, parent?: CssResolver): CssResolver => {
@@ -176,25 +176,28 @@ const foldedAttrsComponent = (
     attrs,
     attrsSetTheme ? (key) => key !== "theme" && isStyledOnlyKey(key) : isStyledOnlyKey,
   );
-  const fixedClass =
-    resolver.fixedClass === undefined ? undefined : joinClassNames(attrsClass, resolver.fixedClass);
+  const fixedClass = resolver.fixedClass;
   return (props) => {
     const theme = attrsSetTheme ? attrs.theme : themed ? themeOf(props) : undefined;
     // a fixed class needs no view of the props
     const view = fixedClass === undefined ? merge(props, attrs) : props;
     const rest = merge(omit(props, isStyledOnlyKey), attrsRest);
     return print(
-      fixedClass === undefined
-        ? () => joinClassNames(attrsClass, fold(view, unusedStyle, theme))
-        : () => fixedClass,
+      () =>
+        joinClassNames(
+          fixedClass ?? fold(view, unusedStyle, theme),
+          joinClassNames(normalizeClass(props.class), attrsClass),
+        ),
       writesStyle || attrs.style
-        ? (p) => {
-            const style = { ...toStyleObject(p.style), ...toStyleObject(attrs.style) };
+        ? () => {
+            const style = { ...toStyleObject(props.style), ...toStyleObject(attrs.style) };
             if (writesStyle) fold(view, style, theme);
             return style;
           }
-        : propsStyle,
-      props,
+        : () => props.style,
+      // the class of the attrs goes after `props.class`, so the class names
+      // hold both already
+      emptyProps,
       () => rest,
     );
   };
@@ -271,9 +274,11 @@ const computeStyles = (
 ) => {
   const attrs = attrsFn?.(propsWithTheme);
   const authorClass = normalizeClass(props.class);
-  const classes = new Classes(authorClass);
   const attrsClass = normalizeClass(attrs?.class);
-  if (attrsClass) classes.add(attrsClass);
+  const classes = new Classes(
+    // attrs like (props) => ({ ...props }) hand the class of the author back
+    hasName(authorClass, attrsClass) ? authorClass : joinClassNames(authorClass, attrsClass),
+  );
   // a resolver without the style flag writes no style values, so the style
   // object of the author passes through without a copy
   const style =
@@ -288,7 +293,7 @@ const computeStyles = (
     style as StyleObject,
   );
   return {
-    class: classes.value || undefined,
+    class: classes.toString() || undefined,
     style: style && hasKeys(style) ? style : undefined,
     attrs,
   };
@@ -346,7 +351,7 @@ const classAndStyleProps = (
 };
 
 export const elementClass = (classNames: (props: Props) => string, props: Props) =>
-  joinClassNames(normalizeClass(props.class), classNames(props)) || undefined;
+  joinClassNames(classNames(props), normalizeClass(props.class)) || undefined;
 
 const themeOf = (props: Props) => {
   const provider = useTheme();
@@ -361,8 +366,6 @@ const isStyledOnlyKey = (key: PropertyKey) =>
   key === "class" ||
   key === "style" ||
   key === "theme";
-
-const joinClassNames = (a: string, b: string) => (a && b ? a + " " + b : a || b);
 
 const propsStyle = (props: Props) => props.style;
 

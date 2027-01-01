@@ -469,13 +469,29 @@ describe("ClassNames collector", () => {
     classNames.add("a");
     classNames.add("b");
     classNames.add("a");
-    expect(classNames.value).toBe("a b a");
+    expect(classNames.toString()).toBe("a b a");
   });
 
   it("does not deduplicate against the incoming className", () => {
     const classNames = new ClassNames("a");
     classNames.add("a");
-    expect(classNames.value).toBe("a a");
+    expect(classNames.toString()).toBe("a a");
+  });
+
+  it("puts the incoming className after the added class names", () => {
+    const classNames = new ClassNames("user");
+    classNames.add("a");
+    classNames.add("b");
+    expect(classNames.toString()).toBe("a b user");
+  });
+
+  it("finds and deletes incoming class names", () => {
+    const classNames = new ClassNames("user other");
+    classNames.add("a");
+    expect(classNames.has("user")).toBe(true);
+    classNames.delete("user");
+    expect(classNames.has("user")).toBe(false);
+    expect(classNames.toString()).toBe("a other");
   });
 
   it("deletes every occurrence of a duplicated class", () => {
@@ -484,6 +500,6 @@ describe("ClassNames collector", () => {
     classNames.add("b");
     classNames.add("a");
     classNames.delete("a");
-    expect(classNames.value).toBe("b");
+    expect(classNames.toString()).toBe("b");
   });
 });

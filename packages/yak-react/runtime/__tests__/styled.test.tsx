@@ -128,7 +128,7 @@ it("should concatenate classNames", () => {
   expect(container).toMatchInlineSnapshot(`
     <div>
       <input
-        class="className2 className1"
+        class="className1 className2"
       />
     </div>
   `);
@@ -569,13 +569,13 @@ describe("dynamic runtime function processing", () => {
     );
 
     expect(container).toMatchInlineSnapshot(`
-        <div>
-          <div
-            class="external-class runtime-class"
-            style="color: green; font-size: 18px;"
-          />
-        </div>
-      `);
+      <div>
+        <div
+          class="runtime-class external-class"
+          style="color: green; font-size: 18px;"
+        />
+      </div>
+    `);
   });
 
   it("should handle conditional runtime functions", () => {
