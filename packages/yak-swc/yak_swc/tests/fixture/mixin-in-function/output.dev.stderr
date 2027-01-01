@@ -1,0 +1,40 @@
+  x This mixin is declared inside a function, so it applies no styles.
+  | Move it out of the function to the top level of the file.
+  | 
+  | See https://yak.style/docs/troubleshooting#a-mixin-declared-in-a-function
+   ,-[input.js:5:1]
+ 4 | const Card = ({ active }: { active: boolean }) => {
+ 5 |   const highlight = css`
+   :                     ^^^
+ 6 |     color: red;
+   `----
+  x This mixin is declared inside a function, so it applies no styles.
+  | Move it out of the function to the top level of the file.
+  | 
+  | See https://yak.style/docs/troubleshooting#a-mixin-declared-in-a-function
+    ,-[input.js:14:1]
+ 13 |   const render = () => <div css={css`${() => active && highlight};`} />;
+ 14 |   const highlight = css`
+    :                     ^^^
+ 15 |     color: blue;
+    `----
+  x This mixin is declared inside a function, so it applies no styles.
+  | Move it out of the function to the top level of the file.
+  | 
+  | See https://yak.style/docs/troubleshooting#a-mixin-declared-in-a-function
+    ,-[input.js:22:1]
+ 21 | const getStyles = () => {
+ 22 |   return css`
+    :          ^^^
+ 23 |     color: green;
+    `----
+  x This mixin is declared inside a function, so it applies no styles.
+  | Move it out of the function to the top level of the file.
+  | 
+  | See https://yak.style/docs/troubleshooting#a-mixin-declared-in-a-function
+    ,-[input.js:29:1]
+ 28 | function createBox() {
+ 29 |   const padded = css`
+    :                  ^^^
+ 30 |     padding: 4px;
+    `----

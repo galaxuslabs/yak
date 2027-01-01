@@ -56,11 +56,3 @@ const PropertyValue = styled.div<{ $on?: boolean }>`
   padding: ${(p) => p.$on && spacing}px;
 `;
 
-
-// error: a mixin that a function declares, here a component
-const Component = ({ on }: { on: boolean }) => {
-  const inner = css`
-    color: green;
-  `;
-  return <div css={css`${() => on && inner};`} />;
-};
