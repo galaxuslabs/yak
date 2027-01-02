@@ -1,7 +1,7 @@
 import type { ESTree } from "@oxlint/plugins";
 import { createRule } from "../utils.js";
 import { calleeName, checkReturnedValues } from "./returnedValues.js";
-import { importsYak, isStyledOrCssTag } from "./utils.js";
+import { importsYak, isStyledOrCssTag, unwrapTypeCasts } from "./utils.js";
 
 const expected =
   "A function outside a CSS property in a styled/css literal has to return a css`...` literal or nothing.";
@@ -164,26 +164,26 @@ export const styledFunctionReturns = createRule("styled-function-returns", {
         case "Identifier":
         case "MemberExpression":
         case "ChainExpression": {
-          const { name, isLookup } = accessRoot(node);
-          if (name === undefined || !imports.has(name)) {
+          const { root, path } = memberAccess(node);
+          if (root === undefined || !imports.has(root)) {
             // a prop or a local constant can hold a css`...` literal, only an import surely fails
             return;
           }
-          const text = context.sourceCode.getText(node);
-          if (isLookup) {
-            context.report({ node, messageId: "importLookup", data: { name: text } });
+          if (path === undefined) {
+            const name = context.sourceCode.getText(node);
+            context.report({ node, messageId: "importLookup", data: { name } });
             return;
           }
-          const fixed = `${importedNames.css ?? "css"}\`\${${text}}\``;
+          const fixed = `${importedNames.css ?? "css"}\`\${${path}}\``;
           context.report({
             node,
             messageId: "importReturn",
-            data: { name: text, fixed },
+            data: { name: path, fixed },
             suggest: importedNames.css
               ? [
                   {
                     messageId: "wrapInCss",
-                    data: { name: text },
+                    data: { name: path },
                     fix: (fixer) => fixer.replaceText(node, fixed),
                   },
                 ]
@@ -221,22 +221,29 @@ export const styledFunctionReturns = createRule("styled-function-returns", {
 });
 
 /**
- * `mixins` for `mixins.large.focus`. A lookup is a path that yak can't read at
- * build time, like `mixins[name]` or `mixins?.large`
+ * The variable that a member access starts from and its path, through type
+ * casts and optional chains: `mixins` and `mixins.large` for
+ * `(mixins as Mixins)?.large`. The path is undefined if the runtime picks a
+ * key, like `mixins[name]`
  */
-function accessRoot(node: ESTree.Node): { name?: string; isLookup: boolean } {
-  let current = node;
-  let isLookup = false;
-  while (current.type === "MemberExpression" || current.type === "ChainExpression") {
-    if (current.type === "ChainExpression") {
-      isLookup = true;
-      current = current.expression;
-    } else {
-      isLookup ||= current.computed && current.property.type !== "Literal";
-      current = current.object;
-    }
+function memberAccess(node: ESTree.Expression): { root?: string; path?: string } {
+  const inner = unwrapTypeCasts(node.type === "ChainExpression" ? node.expression : node);
+  if (inner.type === "Identifier") {
+    return { root: inner.name, path: inner.name };
   }
-  return { name: current.type === "Identifier" ? current.name : undefined, isLookup };
+  if (inner.type !== "MemberExpression") {
+    return {};
+  }
+  const { root, path } = memberAccess(inner.object);
+  const { property } = inner;
+  const key = inner.computed
+    ? property.type === "Literal"
+      ? `[${property.raw}]`
+      : undefined
+    : property.type === "Identifier"
+      ? `.${property.name}`
+      : undefined;
+  return { root, path: path === undefined || key === undefined ? undefined : path + key };
 }
 
 /**

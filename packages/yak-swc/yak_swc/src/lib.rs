@@ -20,7 +20,7 @@ use swc_core::common::{BytePos, MultiSpan, Span, Spanned, SyntaxContext, DUMMY_S
 use swc_core::ecma::visit::{Fold, VisitMutWith};
 use swc_core::ecma::{ast::*, visit::VisitMut};
 use utils::ast_helper::{
-  extract_ident_and_parts, is_valid_tagged_tpl, member_root, unwrap_type_casts, TemplateIterator,
+  extract_ident_and_parts, is_valid_tagged_tpl, member_path, unwrap_type_casts, TemplateIterator,
 };
 use utils::cross_file_selectors::ImportType;
 use utils::css_value_call::css_value_call;
@@ -264,7 +264,7 @@ const FUNCTION_MIXIN_ERROR: &str =
 /// e.g. styled.div`${(p) => variants[p.$variant]}`
 const PICKED_MIXIN_ERROR: &str = "\
 yak can't see which mixin this function returns, so it would apply no styles.
-Name every mixin in the function, like a ternary or a switch does:
+Name every mixin in the function with a ternary or a switch:
 
 ${(p) => (p.$variant === \"primary\" ? css`${variants.primary}` : css`${variants.secondary}`)}
 
@@ -479,17 +479,17 @@ where
           returned_call_error(name.map(|name| name.to_readable_string()))
         }
         _ => {
-          let Some(root) = member_root(value) else {
+          let Some((root, path)) = member_path(value) else {
             continue;
           };
-          // `None` for a path that only the runtime knows, e.g. `variants[p.$variant]`
-          let name = extract_ident_and_parts(value, false);
           let is_imported = self
             .variables
             .get_imported_variable(&root.to_id())
             .is_some();
-          match name {
-            Some(name) if is_imported => returned_import_error(&name.to_readable_string()),
+          match path {
+            Some(path) if is_imported => returned_import_error(
+              &ScopedVariableReference::new(root.to_id(), path).to_readable_string(),
+            ),
             None
               if is_imported
                 || self.get_variable_value(root).is_some_and(|object| {

@@ -185,17 +185,46 @@ ruleTester.run("yak-styled-function-returns", rule, {
       ],
     },
     {
-      name: "an imported mixin picked with a computed key or an optional chain",
+      name: "an imported mixin picked with a computed key",
       code: code(
         'import { variants } from "./variants";',
         "styled.div`",
         "  ${({ $variant }) => variants[$variant]}",
         "  ${({ $on, $variant }) => $on && variants.group?.[$variant]}",
+        "  ${({ $variant }) => (variants as Variants)[$variant]}",
         "`;",
       ),
       errors: [
         { messageId: "importLookup", line: 4, data: { name: "variants[$variant]" } },
         { messageId: "importLookup", line: 5, data: { name: "variants.group?.[$variant]" } },
+        { messageId: "importLookup", line: 6, data: { name: "(variants as Variants)[$variant]" } },
+      ],
+    },
+    {
+      name: "an imported mixin behind an optional chain and a type cast",
+      code: code(
+        'import * as mixins from "./mixins";',
+        "styled.div`",
+        "  ${({ $on }) => $on && (mixins as Mixins)?.large}",
+        "`;",
+      ),
+      errors: [
+        {
+          messageId: "importReturn",
+          line: 4,
+          data: { name: "mixins.large", fixed: "css`${mixins.large}`" },
+          suggestions: [
+            {
+              messageId: "wrapInCss",
+              output: code(
+                'import * as mixins from "./mixins";',
+                "styled.div`",
+                "  ${({ $on }) => $on && css`${mixins.large}`}",
+                "`;",
+              ),
+            },
+          ],
+        },
       ],
     },
     {
