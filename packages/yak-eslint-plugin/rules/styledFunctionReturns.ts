@@ -1,7 +1,7 @@
 import type { ESTree } from "@oxlint/plugins";
 import { createRule } from "../utils.js";
 import { calleeName, checkReturnedValues } from "./returnedValues.js";
-import { importsYak, isStyledOrCssTag } from "./utils.js";
+import { importsYak, isStyledOrCssTag, unwrapTypeCasts } from "./utils.js";
 
 const expected =
   "A function outside a CSS property in a styled/css literal has to return a css`...` literal or nothing.";
@@ -52,6 +52,7 @@ export const styledFunctionReturns = createRule("styled-function-returns", {
       callReturnWithoutName: `yak can't see the styles that this call returns. ${callWhy} use that. If it only does something, like a check or logging, call it without returning its result. ${callDocs}`,
       taggedTemplateReturn: `${expected} Only a css\`...\` literal adds styles here, and this tagged template is none.`,
       importReturn: `${expected} A mixin from the same file works as is, but a mixin from another file needs a css\`...\` literal around it, or the build fails. Wrap \`{{name}}\` like \`{{fixed}}\`.`,
+      importLookup: `${expected} yak can't see which mixin \`{{name}}\` is, so the build fails. Name every mixin in the function with a ternary or a \`switch\`, like \`$variant === "primary" ? css\`\${variants.primary}\` : css\`\${variants.secondary}\`\`. See https://yak.style/docs/troubleshooting#a-mixin-picked-from-an-object`,
       wrapInCss: "Wrap `{{name}}` in a css`...` literal",
     },
     schema: [],
@@ -161,23 +162,28 @@ export const styledFunctionReturns = createRule("styled-function-returns", {
           context.report({ node, messageId: "invalidReturn", data: { kind: "An array" } });
           return;
         case "Identifier":
-        case "MemberExpression": {
-          const name = rootName(node);
-          if (name === undefined || !imports.has(name)) {
+        case "MemberExpression":
+        case "ChainExpression": {
+          const { root, path } = memberAccess(node);
+          if (root === undefined || !imports.has(root)) {
             // a prop or a local constant can hold a css`...` literal, only an import surely fails
             return;
           }
-          const text = context.sourceCode.getText(node);
-          const fixed = `${importedNames.css ?? "css"}\`\${${text}}\``;
+          if (path === undefined) {
+            const name = context.sourceCode.getText(node);
+            context.report({ node, messageId: "importLookup", data: { name } });
+            return;
+          }
+          const fixed = `${importedNames.css ?? "css"}\`\${${path}}\``;
           context.report({
             node,
             messageId: "importReturn",
-            data: { name: text, fixed },
+            data: { name: path, fixed },
             suggest: importedNames.css
               ? [
                   {
                     messageId: "wrapInCss",
-                    data: { name: text },
+                    data: { name: path },
                     fix: (fixer) => fixer.replaceText(node, fixed),
                   },
                 ]
@@ -214,13 +220,30 @@ export const styledFunctionReturns = createRule("styled-function-returns", {
   },
 });
 
-/** `mixins` for `mixins.large.focus`, and `undefined` for a computed access like `mixins[name]` */
-function rootName(node: ESTree.Node): string | undefined {
-  let current = node;
-  while (current.type === "MemberExpression" && !current.computed) {
-    current = current.object;
+/**
+ * The variable that a member access starts from and its path, through type
+ * casts and optional chains: `mixins` and `mixins.large` for
+ * `(mixins as Mixins)?.large`. The path is undefined if the runtime picks a
+ * key, like `mixins[name]`
+ */
+function memberAccess(node: ESTree.Expression): { root?: string; path?: string } {
+  const inner = unwrapTypeCasts(node.type === "ChainExpression" ? node.expression : node);
+  if (inner.type === "Identifier") {
+    return { root: inner.name, path: inner.name };
   }
-  return current.type === "Identifier" ? current.name : undefined;
+  if (inner.type !== "MemberExpression") {
+    return {};
+  }
+  const { root, path } = memberAccess(inner.object);
+  const { property } = inner;
+  const key = inner.computed
+    ? property.type === "Literal"
+      ? `[${property.raw}]`
+      : undefined
+    : property.type === "Identifier"
+      ? `.${property.name}`
+      : undefined;
+  return { root, path: path === undefined || key === undefined ? undefined : path + key };
 }
 
 /**

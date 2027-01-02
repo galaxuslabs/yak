@@ -20,7 +20,7 @@ use swc_core::common::{BytePos, MultiSpan, Span, Spanned, SyntaxContext, DUMMY_S
 use swc_core::ecma::visit::{Fold, VisitMutWith};
 use swc_core::ecma::{ast::*, visit::VisitMut};
 use utils::ast_helper::{
-  extract_ident_and_parts, is_valid_tagged_tpl, unwrap_type_casts, TemplateIterator,
+  extract_ident_and_parts, is_valid_tagged_tpl, member_path, unwrap_type_casts, TemplateIterator,
 };
 use utils::cross_file_selectors::ImportType;
 use utils::css_value_call::css_value_call;
@@ -260,6 +260,16 @@ const FUNCTION_MIXIN_ERROR: &str =
    Move it out of the function to the top level of the file.\n\n\
    See https://yak.style/docs/troubleshooting#a-mixin-declared-in-a-function";
 
+/// Emitted for a mixin that only the runtime could find,
+/// e.g. styled.div`${(p) => variants[p.$variant]}`
+const PICKED_MIXIN_ERROR: &str = "\
+yak can't see which mixin this function returns, so it would apply no styles.
+Name every mixin in the function with a ternary or a switch:
+
+${(p) => (p.$variant === \"primary\" ? css`${variants.primary}` : css`${variants.secondary}`)}
+
+See https://yak.style/docs/troubleshooting#a-mixin-picked-from-an-object";
+
 fn returned_call_error(name: Option<String>) -> String {
   let call = name.map_or("This call".to_string(), |name| {
     format!("The call \"{name}()\"")
@@ -449,12 +459,13 @@ where
       .expect("Internal error: yak_library_imports is None - this should be impossible as imports are parsed in the initial program visit before any other processing")
   }
 
-  /// Reports an imported value or a call that a function in the template
-  /// returns, e.g. `${(p) => p.$on && importedMixin}` or `${(p) => size(p.$big)}`.
+  /// Reports a mixin or a call that a function in the template returns, but
+  /// that applies no styles, e.g. `${(p) => p.$on && importedMixin}`,
+  /// `${(p) => variants[p.$variant]}` or `${(p) => size(p.$big)}`.
   /// The compiler copies the styles of a mixin into the template only where the
   /// template names it, so such a value applies no styles at runtime.
   /// `atoms()` calls are allowed, as they return class names
-  fn report_returned_imports(&mut self, expr: &Expr) {
+  fn report_lost_styles(&self, expr: &Expr) {
     for value in returned_values(expr) {
       let message = match value {
         Expr::Call(call) => {
@@ -468,23 +479,66 @@ where
           returned_call_error(name.map(|name| name.to_readable_string()))
         }
         _ => {
-          let Some(scoped_name) = extract_ident_and_parts(value, false) else {
+          let Some((root, path)) = member_path(value) else {
             continue;
           };
-          if self
+          let is_imported = self
             .variables
-            .get_imported_variable(&scoped_name.id)
-            .is_none()
-          {
-            continue;
+            .get_imported_variable(&root.to_id())
+            .is_some();
+          match path {
+            Some(path) if is_imported => returned_import_error(
+              &ScopedVariableReference::new(root.to_id(), path).to_readable_string(),
+            ),
+            None
+              if is_imported
+                || self.get_variable_value(root).is_some_and(|object| {
+                  // The css literals of an object in the function itself compile in place
+                  !expr.span().contains(object.span()) && self.holds_mixin(&object)
+                }) =>
+            {
+              PICKED_MIXIN_ERROR.to_string()
+            }
+            _ => continue,
           }
-          returned_import_error(&scoped_name.to_readable_string())
         }
       };
       HANDLER.with(|handler| {
         handler.struct_span_err(value.span(), &message).emit();
       });
     }
+  }
+
+  /// Checks if a value is a mixin, or an object with a mixin or an import in it
+  /// e.g. ``{ primary: css`color: red;`, secondary: imported }``
+  fn holds_mixin(&self, value: &Expr) -> bool {
+    match unwrap_type_casts(value) {
+      Expr::TaggedTpl(tpl) => is_valid_tagged_tpl(tpl, self.yak_imports().yak_css_idents()),
+      Expr::Object(object) => object.props.iter().any(|prop| match prop.as_prop() {
+        Some(prop) => match &**prop {
+          Prop::KeyValue(prop) => self.holds_mixin(&prop.value),
+          Prop::Shorthand(ident) => self.holds_mixin(&ident.clone().into()),
+          _ => false,
+        },
+        None => false,
+      }),
+      Expr::Ident(ident) => {
+        self
+          .variables
+          .get_imported_variable(&ident.to_id())
+          .is_some()
+          || self
+            .get_variable_value(ident)
+            .is_some_and(|value| value.is_tagged_tpl() && self.holds_mixin(&value))
+      }
+      _ => false,
+    }
+  }
+
+  fn get_variable_value(&self, ident: &Ident) -> Option<Box<Expr>> {
+    self
+      .variables
+      .get_const_value(&ScopedVariableReference::new(ident.to_id(), vec![]))
   }
 
   /// Try to get the component id of the current styled component mixin or animation
@@ -1029,7 +1083,7 @@ ${{() => {var}}};\n",
             .next_quasi
             .is_some_and(|quasi| quasi.raw.trim_start().starts_with('{'));
           if !is_inside_property_value && !starts_block {
-            self.report_returned_imports(expr);
+            self.report_lost_styles(expr);
           }
 
           let was_inside_runtime_expression = self.inside_runtime_expression;

@@ -154,6 +154,36 @@ pub fn create_member_prop_from_string(s: String) -> MemberProp {
   }
 }
 
+/// The variable that a member access starts from and its path, through type
+/// casts and optional chains, e.g. `mixins` and `["mixins", "large"]` for
+/// `(mixins as Mixins)?.large`.
+/// The path is `None` if the runtime picks a key, e.g. `variants[p.$variant]`
+pub fn member_path(expr: &Expr) -> Option<(&Ident, Option<Vec<Wtf8Atom>>)> {
+  let member = match unwrap_type_casts(expr) {
+    Expr::Ident(ident) => return Some((ident, Some(vec![ident.sym.clone().into()]))),
+    Expr::Member(member) => member,
+    Expr::OptChain(chain) => chain.base.as_member()?,
+    _ => return None,
+  };
+  let (root, path) = member_path(&member.obj)?;
+  let key = match &member.prop {
+    MemberProp::Ident(ident) => Some(ident.sym.clone().into()),
+    MemberProp::Computed(computed) => match &*computed.expr {
+      Expr::Lit(Lit::Str(str)) => Some(str.value.clone()),
+      Expr::Lit(Lit::Num(num)) => Some(Wtf8Atom::from(num.value.to_string())),
+      _ => None,
+    },
+    _ => None,
+  };
+  Some((
+    root,
+    path.zip(key).map(|(mut path, key)| {
+      path.push(key);
+      path
+    }),
+  ))
+}
+
 /// Extracts the identifier and member expression parts from an expression
 /// There are two use cases:
 /// 1. Member expressions (e.g., `colors.primary`) -> Some((colors#0, ["colors", "primary"]))

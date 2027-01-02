@@ -1,37 +1,22 @@
 import { atoms, css, styled, __yak_cssValue } from "@yak/react/internal";
 import { outlined, colors, spacing } from "./other";
-import * as mixins from "./mixins";
 import * as __yak from "@yak/react/internal";
 import "./input.yak.css!=!./input?./input.yak.css";
 const local = /*#__PURE__*/ css();
-const getMixin = ()=>outlined;
-// errors: an imported value that a function returns
-const Imported = /*#__PURE__*/ __yak.__yak_div("ym7uBBu1", (p)=>p.$on && outlined);
-const Namespace = /*#__PURE__*/ __yak.__yak_div("ym7uBBu2", (p)=>p.$on ? mixins.large : null);
-const Block = /*#__PURE__*/ __yak.__yak_div("ym7uBBu3", (p)=>{
-    if (p.$on) {
-        return outlined;
-    }
-    return null;
-});
-const Call = /*#__PURE__*/ __yak.__yak_div("ym7uBBu4", ()=>getMixin());
-const size = (big?: boolean)=>big ? local : null;
-const Helper = /*#__PURE__*/ __yak.__yak_div("ym7uBBu5", (p)=>size(p.$big));
-// allowed
 const Wrapped = /*YAK Extracted CSS:
-.ym7uBBu7 {
+.ym7uBBu2 {
   --yak-css-import: url("./other:outlined",mixin);
 }
-*/ /*#__PURE__*/ __yak.__yak_div(0, ({ $on })=>"ym7uBBu6" + ($on ? " ym7uBBu7" : ""));
+*/ /*#__PURE__*/ __yak.__yak_div(0, ({ $on })=>"ym7uBBu1" + ($on ? " ym7uBBu2" : ""));
 const Local = /*YAK Extracted CSS:
-.ym7uBBu9 {
+.ym7uBBu4 {
   outline: 3px solid red;
 }
-*/ /*#__PURE__*/ __yak.__yak_div(0, ({ $on })=>"ym7uBBu8" + ($on ? " ym7uBBu9" : ""));
-const Atoms = /*#__PURE__*/ __yak.__yak_div(0, ({ $on })=>"ym7uBBuA" + ($on ? " shadow-md" : ""));
+*/ /*#__PURE__*/ __yak.__yak_div(0, ({ $on })=>"ym7uBBu3" + ($on ? " ym7uBBu4" : ""));
+const Atoms = /*#__PURE__*/ __yak.__yak_div(0, ({ $on })=>"ym7uBBu5" + ($on ? " shadow-md" : ""));
 const PropertyValue = /*YAK Extracted CSS:
-.ym7uBBuB {
-  color: var(--ym7uBBuC);
-  padding: var(--ym7uBBuD);
+.ym7uBBu6 {
+  color: var(--ym7uBBu7);
+  padding: var(--ym7uBBu8);
 }
-*/ /*#__PURE__*/ __yak.__yak_div(2, ({ $on }, style)=>"ym7uBBuB" + (style["--ym7uBBuC"] = `${$on ? colors.primary : colors.secondary}`, style["--ym7uBBuD"] = /*#__PURE__*/ __yak_cssValue($on && spacing, "px"), ""));
+*/ /*#__PURE__*/ __yak.__yak_div(2, ({ $on }, style)=>"ym7uBBu6" + (style["--ym7uBBu7"] = `${$on ? colors.primary : colors.secondary}`, style["--ym7uBBu8"] = /*#__PURE__*/ __yak_cssValue($on && spacing, "px"), ""));

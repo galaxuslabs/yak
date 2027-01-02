@@ -1,4 +1,4 @@
-import { styled, css, __yak_cssValue } from "@yak/react/internal";
+import { atoms, styled, css, __yak_cssValue } from "@yak/react/internal";
 import * as __yak from "@yak/react/internal";
 import "./input.yak.css!=!./input?./input.yak.css";
 const buttonStyles = /*#__PURE__*/ css(({ $active })=>$active && /*#__PURE__*/ css("input_buttonStyles__$active_m7uBBu", {
@@ -60,4 +60,43 @@ export const CustomThemedButton = /*YAK EXPORTED STYLED:CustomThemedButton:input
     "--input_CustomThemedButton__width_m7uBBu": /*#__PURE__*/ __yak_cssValue(({ $letters })=>$letters * 10, "px")
 }), {
     "displayName": "CustomThemedButton"
+});
+const sizes = {
+    small: /*#__PURE__*/ css(),
+    large: /*#__PURE__*/ css()
+};
+const spacing = {
+    small: atoms("m-1"),
+    large: atoms("m-2")
+};
+export const Sized = /*YAK EXPORTED STYLED:Sized:input_Sized_m7uBBu*//*YAK Extracted CSS:
+.input_Sized___m7uBBu {
+  padding: 4px;
+}
+.input_Sized___m7uBBu-01 {
+  padding: 8px;
+}
+.input_Sized_small___m7uBBu {
+  top: 1px;
+}
+.input_Sized_large___m7uBBu {
+  top: 2px;
+}
+.input_styles_small___m7uBBu {
+  left: 1px;
+}
+.input_styles_large___m7uBBu {
+  left: 2px;
+}
+*/ /*#__PURE__*/ Object.assign(/*#__PURE__*/ __yak.__yak_button("input_Sized_m7uBBu", ({ $size })=>$size === "small" ? /*#__PURE__*/ css("input_Sized___m7uBBu") : /*#__PURE__*/ css("input_Sized___m7uBBu-01"), ({ $size })=>spacing[$size], ({ $size })=>({
+        small: /*#__PURE__*/ css("input_Sized_small___m7uBBu"),
+        large: /*#__PURE__*/ css("input_Sized_large___m7uBBu")
+    })[$size], ({ $size })=>{
+    const styles = {
+        small: /*#__PURE__*/ css("input_styles_small___m7uBBu"),
+        large: /*#__PURE__*/ css("input_styles_large___m7uBBu")
+    };
+    return styles[$size];
+}), {
+    "displayName": "Sized"
 });

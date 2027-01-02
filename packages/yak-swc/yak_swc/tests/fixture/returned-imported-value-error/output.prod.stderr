@@ -22,17 +22,29 @@
     :                     ^^^^^^^^^^^^
  18 | `;
     `----
+  x The imported value "mixins.large" applies no styles when a function returns it.
+  | A mixin from the same file works as is, but "mixins.large" is imported and needs a css literal around it:
+  | 
+  | ${(p) => p.$on && css`${mixins.large}`}
+  | 
+  | See https://yak.style/docs/troubleshooting#an-imported-mixin-returned-from-a-function
+    ,-[input.js:21:1]
+ 20 | const OptionalChain = styled.div<{ $on?: boolean }>`
+ 21 |   ${(p) => p.$on && mixins?.large}
+    :                     ^^^^^^^^^^^^^
+ 22 | `;
+    `----
   x The imported value "outlined" applies no styles when a function returns it.
   | A mixin from the same file works as is, but "outlined" is imported and needs a css literal around it:
   | 
   | ${(p) => p.$on && css`${outlined}`}
   | 
   | See https://yak.style/docs/troubleshooting#an-imported-mixin-returned-from-a-function
-    ,-[input.js:24:1]
- 23 |       if (p.$on) {
- 24 |         return outlined;
+    ,-[input.js:28:1]
+ 27 |       if (p.$on) {
+ 28 |         return outlined;
     :                ^^^^^^^^
- 25 |       }
+ 29 |       }
     `----
   x The call "getMixin()" applies no styles when a function returns it.
   | Return the css literals or mixins from the arrow function itself:
@@ -40,11 +52,11 @@
   | ${(p) => (p.$big ? large : small)}
   | 
   | See https://yak.style/docs/troubleshooting#a-call-returned-from-a-function
-    ,-[input.js:32:1]
- 31 | const Call = styled.div`
- 32 |   ${() => getMixin()}
+    ,-[input.js:37:1]
+ 36 | const Call = styled.div`
+ 37 |   ${() => getMixin()}
     :           ^^^^^^^^^^
- 33 | `;
+ 38 | `;
     `----
   x The call "size()" applies no styles when a function returns it.
   | Return the css literals or mixins from the arrow function itself:
@@ -52,9 +64,33 @@
   | ${(p) => (p.$big ? large : small)}
   | 
   | See https://yak.style/docs/troubleshooting#a-call-returned-from-a-function
-    ,-[input.js:38:1]
- 37 | const Helper = styled.div<{ $big?: boolean }>`
- 38 |   ${(p) => size(p.$big)};
+    ,-[input.js:43:1]
+ 42 | const Helper = styled.div<{ $big?: boolean }>`
+ 43 |   ${(p) => size(p.$big)};
     :            ^^^^^^^^^^^^
- 39 | `;
+ 44 | `;
+    `----
+  x yak can't see which mixin this function returns, so it would apply no styles.
+  | Name every mixin in the function with a ternary or a switch:
+  | 
+  | ${(p) => (p.$variant === "primary" ? css`${variants.primary}` : css`${variants.secondary}`)}
+  | 
+  | See https://yak.style/docs/troubleshooting#a-mixin-picked-from-an-object
+    ,-[input.js:52:1]
+ 51 | const ImportedLookup = styled.div<Lookup>`
+ 52 |   ${(p) => mixins?.[p.$key]};
+    :            ^^^^^^^^^^^^^^^^
+ 53 | `;
+    `----
+  x yak can't see which mixin this function returns, so it would apply no styles.
+  | Name every mixin in the function with a ternary or a switch:
+  | 
+  | ${(p) => (p.$variant === "primary" ? css`${variants.primary}` : css`${variants.secondary}`)}
+  | 
+  | See https://yak.style/docs/troubleshooting#a-mixin-picked-from-an-object
+    ,-[input.js:56:1]
+ 55 | const LocalLookup = styled.div<Lookup>`
+ 56 |   ${(p) => objectOfMixins[p.$key]};
+    :            ^^^^^^^^^^^^^^^^^^^^^^
+ 57 | `;
     `----
